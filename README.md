@@ -77,7 +77,8 @@ Page 1 has an attack bonus panel (bonus + Strength for melee, bonus + Dexterity 
 against large creatures reads +2 to ascending AC. The bonus is 19 minus the row of the Attack Rolls Table (p. 106),
 not 19 minus the class table's THAC0: the two agree down to THAC0 3, but where the class tables stop at 2 or 1 the
 row goes on improving, as on the ascending AC page (e.g. a 36th-level fighter has +22). Both copies of a class
-share the saved data, so the same character opens in either. Linked from the home page, the ascending AC page and
+share the saved data, so the same character opens in either. The home page lists one row per class with both links
+side by side (`reference.sheet_list()`); the ascending AC page and
 each sheet's screen note.
 
 ## Ruler sheets

@@ -2863,6 +2863,12 @@ section:target > h2, h3:target { color:var(--accent); }
   padding:.9rem .2rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
 .item:hover, .item:focus-visible { background:var(--hover); outline:none; }
 .item:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+/* a character sheet row holds two links (book THAC0 and ascending AC), so the row itself is not a link */
+.item.sheet:hover { background:none; }
+.item.sheet a.name { color:inherit; text-decoration:none; }
+.item.sheet .go { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; justify-content:flex-end; }
+.item.sheet .go a { color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }
+.item.sheet a:hover, .item.sheet a:focus-visible { border-bottom-color:var(--accent); outline:none; }
 .item .name { font-weight:800; font-size:1.3rem; line-height:1.15; }
 .item .name .en { display:block; font-weight:400; font-size:.78rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; text-align:right; }
 .item .desc { margin:0; }
@@ -2919,6 +2925,7 @@ footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
   .item .name { grid-column:1; }
   .item .go { grid-row:1; grid-column:2; align-self:baseline; }
   .item .desc, .item .meta { grid-column:1 / -1; }
+  .item.sheet .go { grid-row:auto; grid-column:1 / -1; justify-content:flex-start; }
 }
 @media (max-width:34rem) {
   .facts { grid-template-columns:1fr; }
@@ -3251,6 +3258,20 @@ HOWTO = """<div class="howto"><h3>איך מדפיסים דף רישום</h3><ol>
 <li>נייר A4, שוליים <b>ללא</b>, והדפסה דו-צדדית עם היפוך לאורך הצד הארוך.</li></ol></div>"""
 
 
+def sheet_list(character_rows, aac_rows, here="index.html"):
+    """Character sheets on the home page: one row per class with two links side by side, the book version (THAC0)
+    and the ascending AC copy. Not one big link like index_item(), since a row holds two."""
+    aac = {name: path for path, name in aac_rows}
+    out = ""
+    for path, name, en, desc, meta, label in character_rows:
+        links = f'<a href="{rel(path, here)}">THAC0 · כמו בספר ←</a>'
+        if name in aac:
+            links += f'<a href="{rel(aac[name], here)}">דרג״ש עולה ←</a>'
+        out += (f'<li><div class="item sheet"><a class="name" href="{rel(path, here)}">{name}<span class="en">{en}</span></a>'
+                f'<p class="desc">{desc}</p><p class="meta">{meta} · {label}</p><span class="go">{links}</span></div></li>')
+    return f'<ul class="list">{out}</ul>'
+
+
 def home_sections(character_rows, ruler_rows, aac_rows=()):
     rulers = {r[0]: r for r in ruler_rows}
     def lst(items):
@@ -3335,9 +3356,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
-                "והשאר בעיפרון ליד השולחן.") + lst(character_rows)
-         + (note(f'<b>בדרג״ש עולה</b> (עם תוסף התקפה במקום THAC0, ראו <a href="{AAC_PAGE}">{AAC_TITLE}</a>): '
-                 + aac_sheet_links(aac_rows, "index.html")) if aac_rows else "") + HOWTO),
+                "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
+                f'ותוסף התקפה (<a href="{AAC_PAGE}">{AAC_TITLE}</a>). מה שמוקלד משותף לשניהם.')
+         + sheet_list(character_rows, aac_rows) + HOWTO),
     ]
 
 
