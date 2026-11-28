@@ -1,7 +1,8 @@
 # Rules Cyclopedia in Hebrew: reference and record sheets
 
 A Hebrew web reference for the D&D Rules Cyclopedia (TSR 1071, 1991), plus printable A4 record sheets:
-character sheets (cleric, magic-user, thief, dwarf, with level tables up to 36) and dominion and army sheets.
+character sheets for all nine classes (cleric, fighter, magic-user, thief, dwarf, elf, halfling, druid, mystic,
+each with its level table) and dominion and army sheets.
 
 `index.html` is the home page. Every page has the same sidebar: a search box and a menu in the book's chapter order
 (chapter names from the Hebrew edition's contents, pp. 2-3): 1 character creation, 2 classes, 3 spells, 4 equipment, 5 other character abilities (weapon mastery,
@@ -54,6 +55,20 @@ clears. `?q=…` in the URL fills it.
 | Cleric | sheet, level table, turn undead, inventory, 2 spell pages |
 | Magic-user | sheet, level table, inventory, 4 spellbook pages |
 | Thief | sheet, level table, thief abilities, inventory |
+| Fighter | sheet, level table, inventory |
+| Elf | sheet, level table (1-10 and attack ranks, spells per day), inventory, 2 spellbook pages (magic-user spells 1-5) |
+| Halfling | sheet, level table (1-8 and attack ranks), inventory |
+| Druid | sheet, level table (9-36, the cleric's), inventory, 3 spell pages |
+| Mystic | sheet, level table (with AC, move, attacks, unarmed damage, new ability), mystic abilities, inventory |
+
+Interpretations on the new sheets, for the referee:
+- **Druid spells** (p. 28: "any spell that affects good or evil" is barred): the sheet leaves out גילוי רוע, הגנה מרוע,
+  הגנה מרוע בטווח 3 מ׳ and ביטול רוע. מילת קדושה (Holy Word) and ידיעת נטייה (Know Alignment) stay in, since they work
+  on alignment (law and chaos), not good and evil. Cleric and druid spells share one list per level, druid spells tagged.
+- **Druid level table** starts at 9th level, the earliest a cleric can become a druid; it is the cleric's table (p. 29).
+- **Mystic thief abilities** are the five the book names (p. 30), with the thief's percentages for the same level;
+  the sheet also has a line for acrobatics (3 × Dexterity + 2 × level, only for acrobat mystics).
+- **Elf spellbook** lists the magic-user spells of levels 1-5 only, the highest level an elf ever casts.
 
 ## Ruler sheets
 

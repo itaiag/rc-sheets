@@ -2971,8 +2971,9 @@ CLASS_LINKS = [("ref/classes.html", "במבט אחד")] + [("ref/" + c["file"], 
     ("ref/cleric.html#druid", "דרואיד"), ("ref/mystic.html", "מיסטיקן")]   # book order, druid p. 28 before mystic
 
 # Character sheets (built by make_sheets.py), book order of the classes.
-CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/magic-user.html", "קוסם"),
-                    ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד")]
+CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", "לוחם"), ("sheets/magic-user.html", "קוסם"),
+                    ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד"), ("sheets/elf.html", "אלף"),
+                    ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן")]
 
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3.
 MENU = [

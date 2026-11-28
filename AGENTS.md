@@ -43,7 +43,7 @@ Dice are written Hebrew style: `2ק6`, `1ק8+2`.
 ## Layout and files
 | File | Role |
 |---|---|
-| `make_sheets.py` | Builds `sheets/*.html`, then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. |
+| `make_sheets.py` | Builds `sheets/*.html` (one character sheet per class, `CLASSES`; demihumans' attack ranks via `demi_levels()`), then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. |
 | `data/tables.py`, `data/spells.py` | Transcribed class tables and spell lists (with page numbers). |
 | `rulers.py` / `rulers.js` / `rulers.css` | Dominion and army sheets: HTML builder, live calculations, styles. `write_pages()` returns the index rows. |
 | `reference.py` | Builds the home page `index.html`, the web reference `ref/*.html` (classes, spells, equipment) and `search-index.js`. `MENU` is the sidebar in book chapter order; `home_sections()` the home page; `search_index()` the search rows. Screen-first pages with their own inline CSS, not A4 sheets. |
@@ -133,6 +133,6 @@ Update `README.md` too.
   on its site; the Obsidian vault has its own copy of the BFRPG sheets in `.scripts/character_sheets/`.
 
 ## Possible next steps (ideas, not commitments — ask the owner which)
-A Siege Machine calculator on the army sheet (data in `data/siege.py`), character sheets for the remaining classes (fighter, elf, halfling, mystic, druid — their tables are in `data/tables.py`), weapon mastery tracker, a stronghold cost calculator (from `data/strongholds.py`),
+A Siege Machine calculator on the army sheet (data in `data/siege.py`), weapon mastery tracker, a stronghold cost calculator (from `data/strongholds.py`),
 spell reference cards, a printable one-sheet table screen for referee and players (the tables are on `ref/combat.html` and `ref/encounters.html`),
 printable monster stat cards, a calculator for magical item cost and chance of success, special treasure.

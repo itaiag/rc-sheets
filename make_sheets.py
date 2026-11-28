@@ -1,8 +1,9 @@
 """Generate printable Hebrew character sheets (A4, RTL) for the D&D Rules Cyclopedia.
 
 Writes into sheets/:
-    dwarf.html, cleric.html, magic-user.html, thief.html
-and index.html, a page that links to them.
+    cleric.html, fighter.html, magic-user.html, thief.html, dwarf.html, elf.html, halfling.html,
+    druid.html, mystic.html
+then reference.write_pages() builds index.html and the reference pages.
 
 Class tables live in data/tables.py and spells in data/spells.py, both transcribed from the
 Rules Cyclopedia. Hebrew terms follow the Basic Fantasy Hebrew glossary (bfrpg/translator).
@@ -21,7 +22,7 @@ import spells as SP  # noqa: E402
 import tables as T  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
-from bidi import dice, dice_in, ltr  # noqa: E402,F401
+from bidi import dice, dice_in, fix, ltr  # noqa: E402,F401
 
 OUT = HERE / "sheets"
 CSS = (HERE / "sheet.css").read_text(encoding="utf-8") + (HERE / "rulers.css").read_text(encoding="utf-8")
@@ -48,22 +49,63 @@ def hit_dice(level, die, extra):
 
 def human_levels(xp_table, die, extra, thac0, saves, spells=None):
     rows = []
-    for lv in range(1, 37):
+    for lv in range(1, min(36, len(xp_table)) + 1):
         rows.append(dict(level=str(lv), xp=xp(xp_table[lv - 1]), hd=hit_dice(lv, die, extra),
                          thac0=T.by_range(thac0, lv), saves=T.by_range(saves, lv),
                          spells=(spells or {}).get(lv)))
     return rows
 
 
-def dwarf_levels():
+def demi_levels(xp_table, die, extra, saves, ranks, spells=None):
+    """Dwarf, elf, halfling: levels up to the maximum, then attack ranks. The first rank comes with the
+    maximum level (same row), as in the book's tables; hit dice, saves and spells stay as at the maximum."""
+    last = len(xp_table)
+    spells = spells or {}
     rows = []
-    for lv in range(1, 12):
-        rows.append(dict(level=str(lv), rank="", xp=xp(T.DWARF_XP[lv - 1]), hd=hit_dice(lv, 8, 3),
-                         thac0=T.by_range(T.THAC0_FIGHTER, lv), saves=T.by_range(T.DWARF_SAVES, lv)))
-    for i, (rank, need) in enumerate(T.DWARF_RANKS):
-        rows.append(dict(level="12" if i == 0 else "", rank=T.RANK_HE[rank], xp=xp(need), hd=hit_dice(12, 8, 3),
-                         thac0=T.THAC0_RANK[rank], saves=T.by_range(T.DWARF_SAVES, 12), is_rank=i > 0))
+    for lv in range(1, last):
+        rows.append(dict(level=str(lv), rank="", xp=xp(xp_table[lv - 1]), hd=hit_dice(lv, die, extra),
+                         thac0=T.by_range(T.THAC0_FIGHTER, lv), saves=T.by_range(saves, lv), spells=spells.get(lv)))
+    for i, (rank, need) in enumerate(ranks):
+        rows.append(dict(level=str(last) if i == 0 else "", rank=T.RANK_HE[rank], xp=xp(need),
+                         hd=hit_dice(last, die, extra), thac0=T.THAC0_RANK[rank], saves=T.by_range(saves, last),
+                         spells=spells.get(last), is_rank=i > 0))
     return rows
+
+
+def dwarf_levels():
+    return demi_levels(T.DWARF_XP, 8, 3, T.DWARF_SAVES, T.DWARF_RANKS)
+
+
+def mystic_levels():
+    rows = human_levels(T.MYSTIC_XP, 6, 2, T.THAC0_FIGHTER, T.MYSTIC_SAVES)
+    for r in rows:
+        r["mystic"] = T.MYSTIC_TABLE[int(r["level"])]
+    return rows
+
+
+# A druid starts as a 9th-level cleric and keeps the cleric's tables (p. 29).
+DRUID_BANNED = {"Detect Evil", "Protection from Evil", "Protection from Evil 10' Radius", "Dispel Evil"}
+
+
+def druid_spells():
+    """Cleric spells except those that affect good or evil, plus the druidic spells (p. 28), tagged."""
+    out = {}
+    for lv in range(1, 8):
+        out[lv] = ([s for s in SP.CLERIC.get(lv, []) if s["en"] not in DRUID_BANNED]
+                   + [dict(s, druid=True) for s in SP.DRUID.get(lv, [])])
+    return out
+
+
+def mystic_cols(r):
+    ac, mv, at, dmg, ability = r["mystic"]
+    ac = ltr(f"−{-ac}") if ac < 0 else str(ac)
+    return [ac, str(mv), str(at), dice(dmg), ability]
+
+
+MYSTIC_HEAD = ["דרג״ש", "תנועה<br>(מ׳)", "התקפות", "נזק<br>בידיים", "יכולת חדשה"]
+
+# The five thief abilities a mystic uses as a thief of the same level (p. 30), by index in THIEF_SKILL_NAMES.
+MYSTIC_THIEF = [1, 2, 3, 4, 5]
 
 
 BOOK_HINT = ("<b>בספר:</b> סמנו בעט כל לחש שכתוב בספר הלחשים שלכם. "
@@ -138,7 +180,124 @@ CLASSES = {
             "<b>דרישה ראשית:</b> זריזות 13–15 נותנת <span class=\"num-ltr\">+5%</span> נק״נ, זריזות 16–18 נותנת <span class=\"num-ltr\">+10%</span>.",
         ],
     ),
+    # Fighter, pp. 16-18.
+    "fighter": dict(
+        name="לוחם", file="fighter.html", max_level="36",
+        hd="ק8; מדרגה 10: +2 נק״פ", prime="כוח", armor="כל שריון ומגן", weapons="כל נשק",
+        levels=human_levels(T.FIGHTER_XP, 8, 2, T.THAC0_FIGHTER, T.FIGHTER_SAVES),
+        about=[
+            "<b>תמרוני קרב:</b> תקיפה ברומח, וכיוון חנית כנגד הסתערות.",
+            "<b>דרגה 9 – אפשרויות הקרב של הלוחם:</b> מכה, הדיפה ופירוק מנשק (עמ׳ 104–105).",
+            "<b>התקפות מרובות:</b> אם מספיק לו לגלגל 2 (עם כל הבונוסים) כדי לפגוע ביריב, הלוחם תוקף אותו פעמיים "
+            "בסיבוב מדרגה 12, שלוש פעמים מדרגה 24 וארבע פעמים מדרגה 36.",
+            "<b>דרגה 9:</b> הלוחם נקרא אדון או גבירה ובוחר דרך: <b>לוחם בעל אדמות</b> מקבל אדמה ובונה עליה טירה, "
+            "ו<b>לוחם נודד</b> יכול להפוך לפאלאדין (סדר), לאביר (נייטרלי) או לנוקם (תוהו), עמ׳ 17–18.",
+            "<b>דרישה ראשית:</b> כוח 13–15 נותן +5% נק״נ, כוח 16–18 נותן +10%.",
+        ],
+    ),
+    # Elf, pp. 24-26.
+    "elf": dict(
+        name="אלף", file="elf.html", max_level="10, ואחריה דרגות התקפה",
+        hd="ק6; בדרגה 10: +2 נק״פ", prime="כוח ותבונה (ותבונה 9 לפחות)", armor="כל שריון ומגן", weapons="כל נשק",
+        levels=demi_levels(T.ELF_XP, 6, 2, T.ELF_SAVES, T.ELF_RANKS, T.ELF_SPELLS), ranks=True,
+        table_hint="דרגות 1–10 ודרגות התקפה",
+        spell_levels=5, spells={lv: SP.MU[lv] for lv in range(1, 6)},
+        spell_mode="book", spell_title="ספר הלחשים",
+        custom=("לחשים מיוחדים", "לחש שמצאתם במגילה או בספר עתיק"),
+        spell_hint=BOOK_HINT,
+        about=[
+            "<b>לחשים:</b> לחשי קוסם מעוצמה 1–5, עם ספר לחשים כמו של הקוסם, לפי הטבלה. "
+            "אחרי דרגה 10 מספר הלחשים לא עולה.",
+            "<b>זיוונות:</b> רואה חום בחושך עד 20 מ׳. <b>גילוי:</b> מוצא דלתות סודיות ונחבאות ב-1–2 בק6, "
+            "רק כשאומרים למנחה שמחפשים.",
+            "<b>שפות:</b> מדוברת, שפת הנטייה, ועוד אלפית, נולית, הובגובלינית ואורקית. "
+            "<b>חסין לשיתוק של גועל</b> (שיתוק אחר פועל כרגיל).",
+            "<b>תמרוני לוחם:</b> תקיפה ברומח, וכיוון חנית כנגד הסתערות. ב-850,000 נק״נ: אפשרויות הקרב של הלוחם "
+            "(מכה, הדיפה, פירוק מנשק) ושתי התקפות בסיבוב; ב-2,600,000 נק״נ: שלוש. אף פעם לא ארבע.",
+            "<b>ב-1,600,000 נק״נ:</b> חצי נזק מכל נשיפה, רבע בגלגול הצלה מוצלח (לפחות נקודה אחת).",
+            "<b>אחרי דרגה 10:</b> האלף לא עולה בדרגה, אבל צובר <b>דרגות התקפה</b> שמשפרות את ה-THAC0. "
+            "קוביות הפגיעה, הלחשים וגלגולי ההצלה נשארים כמו בדרגה 10.",
+            "<b>דרישה ראשית:</b> כוח 13 ומעלה ותבונה 13–15 נותנים +5% נק״נ; כוח 13 ומעלה ותבונה 16–18 נותנים +10%.",
+        ],
+    ),
+    # Halfling, pp. 26-27.
+    "halfling": dict(
+        name="זוטון", file="halfling.html", max_level="8, ואחריה דרגות התקפה",
+        hd="ק6", prime="כוח וזריזות (זריזות וכושר 9 לפחות)", armor="כל שריון ומגן, בגודל של זוטון",
+        weapons="נשק קטן; קשת קצרה ורובה-קשת קל",
+        levels=demi_levels(T.HALFLING_XP, 6, 0, T.HALFLING_SAVES, T.HALFLING_RANKS), ranks=True,
+        table_hint="דרגות 1–8 ודרגות התקפה",
+        about=[
+            "<b>בונוסים בקרב:</b> −2 לדירוג השריון מול יצורים גדולים מאדם (דרג״ש 6 נעשה 4); +1 להתקפה עם כלי "
+            "קליעים; +1 ליוזמה אישית. גדול מאדם: ענק או עצום בתיאור, חיה גדולה מאדם, או יצור לא דמוי-אדם "
+            "עם 4 קוביות פגיעה ומעלה.",
+            "<b>הסתתרות:</b> בלי לזוז. ביער ובסבך 90%; בתוך מבנה, בצל או מאחורי מחסה 33%. המנחה מגלגלת ק100. "
+            "אור חזק, או אור שהזוטון עצמו נושא, מבטלים את הסיכוי.",
+            "<b>תמרון לוחם:</b> כיוון חנית כנגד הסתערות. קטן מדי לתקיפה ברומח.",
+            "<b>ב-300,000 נק״נ:</b> חצי נזק מלחשים ומיכולות דמויות לחש (רבע בגלגול הצלה מוצלח).",
+            "<b>ב-900,000 נק״נ:</b> אפשרויות הקרב של הלוחם ושתי התקפות בסיבוב (פירוק מנשק לא עובד מול יריב ענק); "
+            "ב-3,000,000 נק״נ: שלוש. <b>ב-2,100,000 נק״נ:</b> חצי נזק מכל נשיפה (רבע בגלגול הצלה מוצלח).",
+            "<b>אחרי דרגה 8:</b> הזוטון לא עולה בדרגה, אבל צובר <b>דרגות התקפה</b> שמשפרות את ה-THAC0. "
+            "קוביות הפגיעה וגלגולי ההצלה נשארים כמו בדרגה 8. <b>מבצר:</b> בכל דרגה, כשיש כסף; בדרגה 8 נקרא שריף.",
+            "<b>דרישה ראשית:</b> כוח או זריזות 13 ומעלה נותנים +5% נק״נ; שניהם 13 ומעלה נותנים +10%.",
+        ],
+    ),
+    # Druid, pp. 28-29: a Neutral cleric of 9th level or more; the cleric's tables from 9th level on.
+    "druid": dict(
+        name="דרואיד", file="druid.html", max_level="36 (מדרגה 30 מנצחים דרואיד)",
+        hd="ק6; מדרגה 10: +1 נק״פ", prime="חוכמה (ונטייה נייטרלית)",
+        armor="שריון עור; מגן מעץ ועור בלבד", weapons="נשק קהה בלי חלקי מתכת",
+        levels=human_levels(T.CLERIC_XP, 6, 1, T.THAC0_CTD, T.CLERIC_SAVES, T.CLERIC_SPELLS)[8:],
+        table_hint="דרגות 9–36, כמו טבלת הכוהן",
+        spell_levels=7, spells=druid_spells(),
+        spell_mode="prepared", spell_title="הלחשים שלי",
+        custom=("לחשים נוספים", "לחש מיוחד שהמנחה העניקה לך"),
+        spell_hint=("הדרואיד מתפלל אחרי שינה טובה ומקבל את לחשיו, כמו כוהן. הוא בוחר מלחשי הכוהנים (חוץ מלחשים "
+                    "של טוב ורע) ומלחשי הדרואידים, המסומנים <span class=\"tag light\">דרואיד</span>. "
+                    "<b>הכנתי היום:</b> סמנו בעיפרון את הלחשים שבחרתם להיום, לפי מספר הלחשים ליום בטבלה. "
+                    "לחש שהוטל נעלם, אז מוחקים את הסימון."),
+        about=[
+            "<b>איך נעשים דרואיד:</b> כוהן נייטרלי בדרגות 9–29 גר ביער ומתבודד 1ק4 חודשים, ודרואיד בדרגה גבוהה "
+            "בוחן ומלמד אותו. הדרגה ונקודות הניסיון נשארים, והטבלה ממשיכה כמו של הכוהן.",
+            "<b>לחשים:</b> לחשי כוהנים, חוץ מלחשים שקשורים בטוב ורע (גילוי רוע, הגנה מרוע, הגנה מרוע בטווח 3 מ׳, "
+            "ביטול רוע), ובנוסף לחשי דרואידים. לא יותר לחשים ביום מכוהן.",
+            "<b>בלי מתכת:</b> שריון עור, מגן מעץ ומעור, ונשק קהה בלי חלקי מתכת. נשק מעץ בלבד עולה 50% יותר.",
+            "<b>אין גירוש אל-מתים.</b> הדרואיד גר בסביבה טבעית ולא בעיר, שומר על היער שלו ומעניש מי שהורס "
+            "אותו בכוונה. במלחמות הסדר והתוהו הוא לא צד.",
+            "<b>שינוי נטייה:</b> שומר על יכולות הכוהן ועל לחשי הכוהנים המותרים לדרואיד, ומאבד את לחשי הדרואידים "
+            "עד שהוא חוזר לנטייה נייטרלית. הגירוש לא חוזר.",
+            "<b>דרגות 30–36:</b> יש רק 9 דרואידים בדרגה 30, 7 בדרגה 31, 5 ב-32, 4 ב-33, 3 ב-34, 2 ב-35 ודרואיד גדול "
+            "אחד ב-36. כדי לעלות מנצחים דרואיד מהדרגה החדשה בקסם ובקרב בלי נשק; המפסיד יורד לנקודה אחת לפני הדרגה.",
+            "<b>דרישה ראשית:</b> חוכמה 13–15 נותנת +5% נק״נ, חוכמה 16–18 נותנת +10%.",
+        ],
+    ),
+    # Mystic, pp. 29-31.
+    "mystic": dict(
+        name="מיסטיקן", file="mystic.html", max_level="16",
+        hd="ק6; מדרגה 10: +2 נק״פ", prime="כוח וזריזות (חוכמה וזריזות 13 לפחות)",
+        armor="אסור שריון, מגן וחפצי קסם מגוננים", weapons="כל נשק; לרוב ידיים חשופות",
+        levels=mystic_levels(), extra=(MYSTIC_HEAD, mystic_cols), table_hint="דרגות 1–16",
+        about=[
+            "<b>בטבלה:</b> דירוג השריון, התנועה (מ׳ לתור), ההתקפות בסיבוב (בידיים, בנשק לקרב פנים אל פנים או "
+            "בנשק מוטל, לא בכלי קליעים) והנזק בידיים חשופות. מוסיפים בונוס כוח לנזק.",
+            "<b>יכולות גנב:</b> כמו גנב באותה דרגה: מציאת מלכודות, פירוק מלכודות, טיפוס על קירות, תנועה חרישית "
+            "והתחבאות בצללים (עמוד 3). <b>יכולות מיסטיקן</b> חדשות בדרגות 2–16, גם הן בעמוד 3.",
+            "<b>תמרוני לוחם:</b> כיוון חנית כנגד הסתערות (לא תקיפה ברומח). בדרגה 9: מכה, הדיפה ופירוק מנשק, "
+            "בלי התקפות מרובות.",
+            "<b>אקרובטיקה</b> (לא לכל מיסטיקן): קפיצות, גלגולים, תפיסות, תנופות ושיווי משקל. הסיכוי באחוזים: "
+            "פי 3 מהזריזות ועוד פי 2 מהדרגה. בהצלחה חוצה שטח קשה בלי להאט, או חוצה שורת אויבים. מחיר: −20% לנק״נ.",
+            "<b>אורח חיים:</b> מקבל נק״נ על אוצר רק אם תרם אותו לנזקקים, ונותן 10% למנזר. כל רכושו שייך למנזר.",
+            "<b>דרגות גבוהות:</b> בדרגה 9 נקרא מורה. רק 7 מיסטיקנים בכל דרגה 10–12, 5 בכל דרגה 13–15 ו-3 בדרגה 16: "
+            "כדי לעלות מנצחים אחד מהם בקרב בלי נשק.",
+            "<b>דרישה ראשית:</b> כוח 13–15 נותן +5% נק״נ, כוח 16–18 נותן +10%.",
+        ],
+    ),
 }
+
+# Text written for the new sheets uses plain signs and ranges; fix() wraps them for RTL.
+for _k in ("fighter", "elf", "halfling", "druid", "mystic"):
+    CLASSES[_k]["about"] = [fix(a) for a in CLASSES[_k]["about"]]
+    CLASSES[_k]["hd"] = fix(CLASSES[_k]["hd"])
 
 
 # ---------------------------------------------------------------- page parts
@@ -320,6 +479,45 @@ def class_box(key, cfg):
             9, '<div class="turn"><span class="label">המורה שלי</span><div class="write"></div></div>',
             "לפי עמוד 2") + f"""<div class="note-box"><b>ספר הלחשים</b> נמצא {cfg['spell_where']}.
                 בלי שריון ובלי מגן!</div>"""
+    if key == "fighter":
+        return fix("""<div class="panel">
+                <h2 class="box-title">הדרך שלי <span class="hint">מדרגה 9: בעל אדמות, פאלאדין, אביר או נוקם</span></h2>
+                <div class="write" style="height:1.6em"></div>
+              </div>
+              <div class="note-box"><b>מדרגה 9:</b> מכה, הדיפה ופירוק מנשק (עמ׳ 104–105).</div>
+              <div class="note-box"><b>התקפות מרובות</b> כשמספיק 2 בק20 כדי לפגוע: 2 מדרגה 12, 3 מדרגה 24,
+                4 מדרגה 36.</div>""")
+    if key == "elf":
+        return spells_day_panel(
+            5, '<div class="turn"><span class="label">המורה שלי</span><div class="write"></div></div>',
+            "לפי עמוד 2") + fix(f"""<div class="note-box"><b>ספר הלחשים</b> נמצא {cfg['spell_where']}.</div>
+              <div class="note-box"><b>זיוונות</b> עד 20 מ׳. <b>דלתות סודיות:</b> 1–2 בק6 כשמחפשים.
+                <b>חסין</b> לשיתוק של גועל.</div>""")
+    if key == "halfling":
+        return fix("""<div class="panel">
+                <h2 class="box-title">דרגת התקפה <span class="hint">אחרי דרגה 8, לפי עמוד 2</span></h2>
+                <div class="write" style="height:1.6em"></div>
+              </div>
+              <div class="note-box"><b>מול יצור גדול מאדם:</b> −2 לדרג״ש. <b>ירי:</b> +1 להתקפה.
+                <b>יוזמה:</b> +1.</div>
+              <div class="note-box"><b>הסתתרות</b> בלי לזוז: ביער ובסבך 90%, בתוך מבנה ובצל 33%
+                (המנחה מגלגלת).</div>""")
+    if key == "druid":
+        return spells_day_panel(
+            7, '<div class="turn"><span class="label">היער שלי</span><div class="write"></div></div>',
+            "לפי עמוד 2") + f"""<div class="note-box"><b>בלי גירוש אל-מתים</b> ובלי מתכת: שריון עור,
+                מגן מעץ ועור, נשק קהה מעץ.</div>
+              <div class="note-box"><b>רשימת הלחשים</b> נמצאת {fix(cfg['spell_where'])}.</div>"""
+    if key == "mystic":
+        rows = "".join(f'<div class="row"><span>{T.THIEF_SKILL_NAMES[i]}</span><div class="cell"></div></div>'
+                       for i in MYSTIC_THIEF)
+        return f"""<div class="panel skills">
+                <h2 class="box-title">יכולות גנב <span class="hint">האחוזים בעמוד 3</span></h2>
+                {rows}
+                <div class="row"><span>אקרובטיקה <span class="hint">אם יש</span></span><div class="cell"></div></div>
+              </div>
+              <div class="note-box"><b>דרג״ש, תנועה, התקפות ונזק בידיים</b> לפי הדרגה, בעמוד 2.
+                מוסיפים בונוס כוח לנזק.</div>"""
     raise KeyError(key)
 
 
@@ -377,13 +575,16 @@ def page_one(cfg, total):
 def progression_table(cfg):
     levels = cfg["levels"]
     n_sp = cfg.get("spell_levels", 0)
-    rank = cfg["key"] == "dwarf"
+    rank = cfg["key"] == "dwarf" or cfg.get("ranks")
+    ex_head, ex_cols = cfg.get("extra", ((), None))
     head1 = ("<tr><th rowspan=2>דרגה</th>" + ("<th rowspan=2>דרגת<br>התקפה</th>" if rank else "")
              + "<th rowspan=2>נקודות ניסיון</th><th rowspan=2>קוביות<br>פגיעה</th><th rowspan=2>THAC0</th>"
              + '<th class="grp sep" colspan=5>גלגולי הצלה</th>'
-             + (f'<th class="grp sep" colspan={n_sp}>לחשים ביום, לפי עוצמה</th>' if n_sp else "") + "</tr>")
+             + (f'<th class="grp sep" colspan={n_sp}>לחשים ביום, לפי עוצמה</th>' if n_sp else "")
+             + (f'<th class="grp sep" colspan={len(ex_head)}>יכולות מיסטיקן</th>' if ex_head else "") + "</tr>")
     head2 = ("<tr>" + "".join(f'<th{" class=sep" if i == 0 else ""}>{n}</th>' for i, n in enumerate(T.SAVE_SHORT))
-             + "".join(f'<th{" class=sep" if i == 0 else ""}>{i + 1}</th>' for i in range(n_sp)) + "</tr>")
+             + "".join(f'<th{" class=sep" if i == 0 else ""}>{i + 1}</th>' for i in range(n_sp))
+             + "".join(f'<th{" class=sep" if i == 0 else ""}>{h}</th>' for i, h in enumerate(ex_head)) + "</tr>")
     body = ""
     for r in levels:
         sp = r.get("spells") or []
@@ -392,7 +593,10 @@ def progression_table(cfg):
         body += (f'<tr{cls}><td class="lv">{r["level"]}</td>' + (f'<td class="lv">{r["rank"]}</td>' if rank else "")
                  + f'<td>{r["xp"]}</td><td>{dice(r["hd"])}</td><td>{r["thac0"]}</td>'
                  + "".join(f'<td{" class=sep" if i == 0 else ""}>{s}</td>' for i, s in enumerate(r["saves"]))
-                 + sp_cells + "</tr>")
+                 + sp_cells
+                 + ("".join(f'<td{" class=sep" if i == 0 else ""}>{v}</td>' for i, v in enumerate(ex_cols(r)))
+                    if ex_cols else "")
+                 + "</tr>")
     return f"<table><thead>{head1}{head2}</thead><tbody>{body}</tbody></table>"
 
 
@@ -424,7 +628,8 @@ TURN_LEGEND = ("<b>מספר</b> = מגלגלים 2ק6, ומצליחים בתוצ
 
 def page_ref(cfg, total):
     about = "".join(f"<li>{a}</li>" for a in cfg["about"])
-    hint = "דרגות 1–12 ודרגות התקפה" if cfg["key"] == "dwarf" else "דרגות 1–36"
+    hint = cfg.get("table_hint") or ("דרגות 1–12 ודרגות התקפה" if cfg["key"] == "dwarf" else "דרגות 1–36")
+    hint = fix(hint)
     inner = f"""      <header class="hd2">
         <h1>טבלת ה{cfg['name']}</h1>
         <p class="find-row" style="margin:0">מוצאים את השורה של <b>הדרגה שלכם</b> ומעתיקים את המספרים לעמוד 1. כשעולים דרגה, חוזרים לכאן.</p>
@@ -434,7 +639,45 @@ def page_ref(cfg, total):
     return page(2, total, inner, f"טבלת ה{cfg['name']}")
 
 
+# Mystic abilities (p. 31) and unarmed attack equivalents (p. 30), shortened from reference.MYSTIC_ABILITIES.
+MYSTIC_ABILITIES = [
+    ("מודעות", 2, "מופתע רק ב-1 בק6."),
+    ("ריפוי עצמי", 4, "פעם ביום: מתרכז סיבוב אחד ומרפא לעצמו נקודת פגיעה אחת לכל דרגה."),
+    ("דיבור עם חיות", 6, "מדבר עם כל חיה רגילה או ענקית, כמה שרוצה. החיה לא חייבת לענות."),
+    ("עמידות", 8, "חצי נזק מכל לחש ונשיפה שגורמים נזק, רבע בגלגול הצלה מוצלח (מעגלים למטה, לפחות 1)."),
+    ("דיבור עם כל אחד", 10, "מדבר עם כל יצור חי שיש לו שפה, כמה שרוצה."),
+    ("מחסום מוח", 12, "חסין לתע״ח, עצירה והאטה, להקסמה, למשימה ולפיקוד."),
+    ("היעלמות", 14, "פעם ביום: מתרכז סיבוב, ואף יצור חי או אל-מת לא רואה אותו, סיבוב לכל דרגה או עד שהוא תוקף."),
+    ("מגע עדין", 16, "פעם ביום, בגלגול פגיעה: הקסמה, ריפוי כל, מוות, משימה או שיתוק. בלי גלגול הצלה; 24 שעות "
+                     "(המוות לתמיד). לא עובד על יצור עם יותר קוביות פגיעה מדרגת המיסטיקן."),
+]
+
+
+def page_mystic(n, total):
+    head = "<tr><th>דרגה</th>" + "".join(f"<th>{T.THIEF_SKILL_NAMES[i]}</th>" for i in MYSTIC_THIEF) + "</tr>"
+    body = "".join(f'<tr><td class="lv">{lv}</td>' + "".join(f"<td>{T.THIEF_SKILLS[lv][i]}%</td>" for i in MYSTIC_THIEF)
+                   + "</tr>" for lv in range(1, 17))
+    abil = "".join(f"<li><b>{name}</b> (דרגה {lv}): {fix(text)}</li>" for name, lv, text in MYSTIC_ABILITIES)
+    unarmed = " · ".join(f"מדרגה {lv}: {fix(w)}" for lv, w in T.MYSTIC_UNARMED)
+    inner = f"""      <header class="hd2">
+        <h1>יכולות מיסטיקן</h1>
+        {NAME_COPY}
+      </header>
+      <div class="panel ref dense"><h2 class="box-title">יכולות גנב <span class="hint">כמו גנב באותה דרגה</span></h2>
+        <table><thead>{head}</thead><tbody>{body}</tbody></table>
+        <p class="legend">{dice_in("מגלגלים ק100. הצלחה אם התוצאה שווה לאחוז או נמוכה ממנו. "
+                                   "את מציאת מלכודות, תנועה חרישית והתחבאות בצללים המנחה מגלגלת בסוד.")}</p></div>
+      <div class="panel"><h2 class="box-title">יכולות מיסטיקן <span class="hint">לפי דרגה</span></h2>
+        <ul class="bullets">{abil}</ul></div>
+      <div class="panel"><h2 class="box-title">ידיים חשופות <span class="hint">פוגעות כמו נשק מיוחד, בלי הבונוסים שלו</span></h2>
+        <p class="legend" style="margin:0">{unarmed}.</p></div>
+      {lined_panel("הערות", grow=True)}"""
+    return page(n, total, inner, "יכולות מיסטיקן")
+
+
 def page_second(cfg, n, total):
+    if cfg["key"] == "mystic":
+        return page_mystic(n, total)
     if cfg["key"] == "thief":
         title, box, table, legend = "מיומנויות גנב", "אחוזי הצלחה לפי דרגה", thief_skills_table(), (
             "מגלגלים ק100. הצלחה אם התוצאה שווה לאחוז או נמוכה ממנו. "
@@ -533,7 +776,8 @@ def page_spell_list(n, total, cfg, levels, first, last, custom_rows):
     for lv in levels:
         rows += f'<tr class="group"><td colspan="{ncols}">לחשים מעוצמה {lv}</td></tr>'
         for s in sorted(cfg["spells"][lv], key=lambda s: s["he"]):
-            tags = ' <span class="tag light">הפיך</span>' if s["reversible"] else ""
+            tags = (' <span class="tag light">הפיך</span>' if s["reversible"] else "") + (
+                ' <span class="tag light">דרואיד</span>' if s.get("druid") else "")
             boxes = '<td class="chk"><i></i></td>' * (2 if book else 1)
             rows += (f'<tr>{boxes}<td class="sname">{s["he"]}{tags}</td>'
                      f'<td>{dice_in(s["range"])}</td><td>{dice_in(s["duration"])}</td></tr>')
@@ -583,9 +827,9 @@ def custom_spells_panel(cfg, n_rows):
 
 def sheet_pages(key):
     cfg = dict(CLASSES[key], key=key)
-    second = key in ("thief", "cleric")
+    second = key in ("thief", "cleric", "mystic")
     n_inv = 4 if second else 3
-    custom_rows = 6 if key == "mu" else 10
+    custom_rows = 6 if key in ("mu", "elf") else 10
     chunks = spellbook_chunks(cfg["spells"], reserve=custom_rows + 4) if cfg.get("spells") else []
     total = n_inv + len(chunks)
     if chunks:
@@ -650,6 +894,16 @@ INDEX_INFO = {
            ["דף דמות", "טבלת דרגות", "ציוד", "ספר לחשים"]),
     "thief": ("Thief", "פותח מנעולים, מפרק מלכודות, מטפס על קירות ודוקר מאחור.",
               ["דף דמות", "טבלת דרגות", "מיומנויות גנב", "ציוד"]),
+    "fighter": ("Fighter", "הכי טוב בקרב, עם הכי הרבה נקודות פגיעה, ויכול להשתמש בכל נשק ובכל שריון.",
+                ["דף דמות", "טבלת דרגות", "ציוד"]),
+    "elf": ("Elf", "לוחם וקוסם בגוף אחד: לובש שריון, נלחם בכל נשק ומטיל לחשי קוסם.",
+            ["דף דמות", "טבלת דרגות", "ציוד", "ספר לחשים"]),
+    "halfling": ("Halfling", "קטן וקשה לראות אותו ביער. נלחם כמו לוחם ושורד כמו גמד.",
+                 ["דף דמות", "טבלת דרגות", "ציוד"]),
+    "druid": ("Druid", "כוהן נייטרלי מדרגה 9 שעבר ליער: לחשי כוהנים ודרואידים, בלי מתכת ובלי גירוש.",
+              ["דף דמות", "טבלת דרגות מדרגה 9", "ציוד", "לחשים"]),
+    "mystic": ("Mystic", "נזיר שנלחם בידיים חשופות ובלי שריון, ומהיר וקשה לפגיעה יותר בכל דרגה.",
+               ["דף דמות", "טבלת דרגות", "יכולות מיסטיקן", "ציוד"]),
 }
 
 
@@ -665,7 +919,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(exist_ok=True)
     links = []
-    for key in ["cleric", "mu", "thief", "dwarf"]:  # book order
+    for key in ["cleric", "fighter", "mu", "thief", "dwarf", "elf", "halfling", "druid", "mystic"]:  # book order
         cfg = CLASSES[key]
         pages = sheet_pages(key)
         (OUT / cfg["file"]).write_text(
