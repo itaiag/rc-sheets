@@ -70,6 +70,16 @@ Interpretations on the new sheets, for the referee:
   the sheet also has a line for acrobatics (3 × Dexterity + 2 × level, only for acrobat mystics).
 - **Elf spellbook** lists the magic-user spells of levels 1-5 only, the highest level an elf ever casts.
 
+**Ascending AC copies** (an addition): every class also has `sheets/<class>-aac.html`, the same sheet with ascending
+armor class (דרג״ש עולה) and an attack bonus (תוסף התקפה) instead of THAC0, following `ref/ascending-ac.html`.
+Page 1 has an attack bonus panel (bonus + Strength for melee, bonus + Dexterity for missiles) and the ascending
+"how to attack" text; the level table shows the bonus; the mystic's AC column is ascending; the halfling's AC bonus
+against large creatures reads +2 to ascending AC. The bonus is 19 minus the row of the Attack Rolls Table (p. 106),
+not 19 minus the class table's THAC0: the two agree down to THAC0 3, but where the class tables stop at 2 or 1 the
+row goes on improving, as on the ascending AC page (e.g. a 36th-level fighter has +22). Both copies of a class
+share the saved data, so the same character opens in either. Linked from the home page, the ascending AC page and
+each sheet's screen note.
+
 ## Ruler sheets
 
 Two more sheets for high-level characters, with automatic calculations as you type (`rulers.py`, `rulers.js`, `rulers.css`):

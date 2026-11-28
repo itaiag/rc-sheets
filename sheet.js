@@ -1,7 +1,8 @@
 // Fill-in fields for the printable sheets: player name, alignment, ability scores
 // (the bonus is computed) and a portrait image. Everything is saved in this browser only.
 (() => {
-  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "sheet");
+  // The ascending AC copy (<class>-aac.html) shares the saved character with the book version.
+  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "sheet").replace("-aac.html", ".html");
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { data = {}; }
   const save = () => {

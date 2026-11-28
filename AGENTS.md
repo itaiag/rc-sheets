@@ -95,6 +95,8 @@ Generated HTML is committed (Pages serves it). Each sheet is **one self-containe
 ### Fill-in and calculated sheets
 - Inputs carry `data-key="…"`, computed outputs `data-out="…"`. Values are saved in `localStorage` under
   `"rc-sheets:" + file name`, always inside try/catch (storage can be blocked). A "ניקוי הדף" button clears it.
+  The ascending AC copies (`<class>-aac.html`, `sheet_pages(key, aac=True)`, text swaps in `AAC_SWAPS`) share the
+  key of the book version, so `-aac` is stripped from the name. When class text mentions THAC0 or AC, add a swap.
 - `rulers.js` recomputes everything on every input from the saved `data` object. Army forces use keys `f{i}.…`
   and are cloned from `<template id="force-tpl">` with `__I__` placeholders; deleting a force shifts the keys down.
 - Every rule implemented in JS has a page-number comment. Rules decided by interpretation are listed in `README.md`.

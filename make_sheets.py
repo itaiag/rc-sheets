@@ -20,6 +20,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "data"))
 import spells as SP  # noqa: E402
 import tables as T  # noqa: E402
+import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
 from bidi import dice, dice_in, fix, ltr  # noqa: E402,F401
@@ -47,12 +48,37 @@ def hit_dice(level, die, extra):
 
 # ---------------------------------------------------------------- class data
 
+def raw_thac0(col, level=0, rank=None):
+    """The row of the Attack Rolls Table: All Characters (p. 106) for a level or an attack rank, as numbered in
+    data/combat.py: equal to THAC0 down to 3, then it goes on improving (to −3) where THAC0 stops at 2 or 1.
+    col: 0 fighter (and demihumans, mystics), 1 cleric/thief/druid, 2 magic-user."""
+    for raw, *cols in CB.CHAR_ROWS:
+        if rank is not None:
+            if cols[3] == T.RANK_HE[rank]:
+                return raw
+        elif cols[col] and cols[col][0].isdigit():  # skip the normal man row
+            a, _, b = cols[col].partition("–")
+            if int(a) <= level <= int(b or a):
+                return raw
+    raise ValueError((col, level, rank))
+
+
+def attack_bonus(r):
+    """Ascending AC attack bonus = 19 − the attack row (ref/ascending-ac.html, same numbers as its table)."""
+    raw = raw_thac0(r["col"], int(r["level"] or 0), r.get("rank_en"))
+    assert raw == r["thac0"] or r["thac0"] <= 2, r  # the printed THAC0 and the row agree from 3 up
+    return ltr(f"+{19 - raw}")
+
+
+THAC0_COL = {id(T.THAC0_FIGHTER): 0, id(T.THAC0_CTD): 1, id(T.THAC0_MU): 2}
+
+
 def human_levels(xp_table, die, extra, thac0, saves, spells=None):
     rows = []
     for lv in range(1, min(36, len(xp_table)) + 1):
         rows.append(dict(level=str(lv), xp=xp(xp_table[lv - 1]), hd=hit_dice(lv, die, extra),
                          thac0=T.by_range(thac0, lv), saves=T.by_range(saves, lv),
-                         spells=(spells or {}).get(lv)))
+                         spells=(spells or {}).get(lv), col=THAC0_COL[id(thac0)]))
     return rows
 
 
@@ -64,11 +90,12 @@ def demi_levels(xp_table, die, extra, saves, ranks, spells=None):
     rows = []
     for lv in range(1, last):
         rows.append(dict(level=str(lv), rank="", xp=xp(xp_table[lv - 1]), hd=hit_dice(lv, die, extra),
-                         thac0=T.by_range(T.THAC0_FIGHTER, lv), saves=T.by_range(saves, lv), spells=spells.get(lv)))
+                         thac0=T.by_range(T.THAC0_FIGHTER, lv), saves=T.by_range(saves, lv), spells=spells.get(lv),
+                         col=0))
     for i, (rank, need) in enumerate(ranks):
         rows.append(dict(level=str(last) if i == 0 else "", rank=T.RANK_HE[rank], xp=xp(need),
                          hd=hit_dice(last, die, extra), thac0=T.THAC0_RANK[rank], saves=T.by_range(saves, last),
-                         spells=spells.get(last), is_rank=i > 0))
+                         spells=spells.get(last), is_rank=i > 0, col=0, rank_en=rank))
     return rows
 
 
@@ -103,6 +130,11 @@ def mystic_cols(r):
 
 
 MYSTIC_HEAD = ["דרג״ש", "תנועה<br>(מ׳)", "התקפות", "נזק<br>בידיים", "יכולת חדשה"]
+MYSTIC_HEAD_AAC = ["דרג״ש<br>עולה"] + MYSTIC_HEAD[1:]
+
+
+def mystic_cols_aac(r):
+    return [str(19 - r["mystic"][0])] + mystic_cols(r)[1:]
 
 # The five thief abilities a mystic uses as a thief of the same level (p. 30), by index in THIEF_SKILL_NAMES.
 MYSTIC_THIEF = [1, 2, 3, 4, 5]
@@ -300,6 +332,46 @@ for _k in ("fighter", "elf", "halfling", "druid", "mystic"):
     CLASSES[_k]["hd"] = fix(CLASSES[_k]["hd"])
 
 
+# ---------------------------------------------------------------- ascending AC copies (an addition)
+# sheets/<class>-aac.html: the same sheet with ascending armor class and an attack bonus instead of THAC0.
+# The maths is the one on ref/ascending-ac.html (data/ascending_ac.py): ascending AC = 19 − AC,
+# attack bonus = 19 − THAC0; hit when d20 + bonus + adjustments >= the target's ascending AC.
+AAC_SWAPS = [
+    ("שמשפרות את ה-THAC0", "שמגדילות את תוסף ההתקפה"),
+    ("−2</span> לדירוג השריון מול יצורים גדולים מאדם (דרג״ש 6 נעשה 4)",
+     "+2</span> לדירוג השריון העולה מול יצורים גדולים מאדם (13 נעשה 15)"),
+    ("−2</span> לדרג״ש.", "+2</span> לדרג״ש העולה."),
+    ("<b>בטבלה:</b> דירוג השריון,", "<b>בטבלה:</b> דירוג השריון העולה,"),
+    ("<b>דרג״ש, תנועה, התקפות ונזק בידיים</b>", "<b>דרג״ש עולה, תנועה, התקפות ונזק בידיים</b>"),
+]
+
+
+def aac_text(html):
+    for old, new in AAC_SWAPS:
+        html = html.replace(old, new)
+    return html
+
+
+def bonus_panel():
+    """Hand-filled attack bonus (ascending AC): bonus + Strength for melee, bonus + Dexterity for missiles."""
+    def row(label, ability, after=""):
+        return (f'<div class="row"><span class="what">{label} <span class="hint">{ability}</span></span>'
+                f'<div class="cell"></div><span class="op">+</span>'
+                f'<div class="cell"></div><span class="op">=</span><div class="cell total"></div>'
+                f'<span class="hint">{after}</span></div>')
+    return f"""<div class="panel aac-bonus">
+            <h2 class="box-title">גלגולי התקפה <span class="hint">דרג״ש עולה. ממלאים בעיפרון ומעדכנים כשעולים דרגה</span></h2>
+            <div class="row head label"><span></span><span>תוסף התקפה</span><span></span><span>בונוס תכונה</span><span></span><span>מוסיפים לק20</span><span></span></div>
+            {row("קרב פנים אל פנים", "כוח", "את בונוס הכוח מוסיפים גם לנזק")}
+            {row("ירי וזריקה", "זריזות")}
+          </div>"""
+
+
+HOWTO_AAC = fix("""<p class="howto"><b>איך תוקפים?</b> ק20 ועוד הסכום. פגעתם אם יצא <b>הדרג״ש העולה</b> של היריב או יותר
+(19 פחות הדרג״ש שבספר; בלי שריון 10). 1 טבעי מחטיא, 20 טבעי פוגע אם אפשר.
+פער של 20 ומעלה או 2 ומטה? המנחה מחליטה אם בודקים בטבלת הספר.</p>""")
+
+
 # ---------------------------------------------------------------- page parts
 
 def field(label, value=None):
@@ -367,10 +439,11 @@ def saves_panel():
           </div>"""
 
 
-def combat_strip():
-    return """<div class="combat">
+def combat_strip(aac=False):
+    label = "דירוג שריון עולה" if aac else "דירוג שריון"
+    return f"""<div class="combat">
             <div class="stat">
-              <span class="label">דירוג שריון</span>
+              <span class="label">{label}</span>
               <div class="shield" aria-hidden="true">
                 <svg viewBox="0 0 46 50"><path d="M23 2 L43 8 V24 C43 36 34 44 23 48 C12 44 3 36 3 24 V8 Z" fill="#fff" stroke="#221c18" stroke-width="2.2" stroke-linejoin="round"/></svg>
               </div>
@@ -522,13 +595,14 @@ def class_box(key, cfg):
 
 
 def page_one(cfg, total):
-    key, name = cfg["key"], cfg["name"]
+    key, name, aac = cfg["key"], cfg["name"], cfg.get("aac")
+    tag = '<span class="aac-tag">דרג״ש עולה</span>' if aac else ""
     id_row = field_input("שם השחקן", "player") + field_select("נטייה", "alignment", ALIGNMENTS) + field("מקצוע", name) + field("דרגה")
     looks = "".join(field_input(label, k) for label, k in
                     [("גיל", "age"), ("שיער", "hair"), ("עיניים", "eyes"), ("גובה", "height"), ("משקל", "weight")])
     inner = f"""      <header class="hd">
         <div class="hd-main">
-          <div class="brand"><h1>דף דמות</h1><span class="class-tag">{name}</span></div>
+          <div class="brand"><h1>דף דמות</h1><span class="tags">{tag}<span class="class-tag">{name}</span></span></div>
           <label class="field name"><span class="label">שם הדמות</span><input class="write fill" type="text" data-key="name" autocomplete="off"></label>
           <div class="id-grid">{id_row}</div>
           <div class="id-grid xp">{field("נקודות ניסיון")}{field("נקודות ניסיון לדרגה הבאה")}{field_input("התאמת נק״נ", "xpadj")}</div>
@@ -555,9 +629,9 @@ def page_one(cfg, total):
           {saves_panel()}
         </div>
         <div class="col">
-          {combat_strip()}
-          {thac0_panel()}
-          {HOWTO}
+          {combat_strip(aac)}
+          {bonus_panel() if aac else thac0_panel()}
+          {HOWTO_AAC if aac else HOWTO}
           {weapons_panel()}
           <div class="two-up" style="flex:1; min-height:0">
             {lined_panel("יכולות ומיומנויות כלליות", '<div class="field" style="margin-top:.4em"><span class="label">שפות</span><div class="write"></div></div>')}
@@ -577,8 +651,10 @@ def progression_table(cfg):
     n_sp = cfg.get("spell_levels", 0)
     rank = cfg["key"] == "dwarf" or cfg.get("ranks")
     ex_head, ex_cols = cfg.get("extra", ((), None))
+    aac = cfg.get("aac")
+    attack = "תוסף<br>התקפה" if aac else "THAC0"
     head1 = ("<tr><th rowspan=2>דרגה</th>" + ("<th rowspan=2>דרגת<br>התקפה</th>" if rank else "")
-             + "<th rowspan=2>נקודות ניסיון</th><th rowspan=2>קוביות<br>פגיעה</th><th rowspan=2>THAC0</th>"
+             + f"<th rowspan=2>נקודות ניסיון</th><th rowspan=2>קוביות<br>פגיעה</th><th rowspan=2>{attack}</th>"
              + '<th class="grp sep" colspan=5>גלגולי הצלה</th>'
              + (f'<th class="grp sep" colspan={n_sp}>לחשים ביום, לפי עוצמה</th>' if n_sp else "")
              + (f'<th class="grp sep" colspan={len(ex_head)}>יכולות מיסטיקן</th>' if ex_head else "") + "</tr>")
@@ -591,7 +667,8 @@ def progression_table(cfg):
         sp_cells = "".join(f'<td{" class=sep" if i == 0 else ""}>{sp[i] if i < len(sp) else "–"}</td>' for i in range(n_sp))
         cls = ' class="rank"' if r.get("is_rank") else ""
         body += (f'<tr{cls}><td class="lv">{r["level"]}</td>' + (f'<td class="lv">{r["rank"]}</td>' if rank else "")
-                 + f'<td>{r["xp"]}</td><td>{dice(r["hd"])}</td><td>{r["thac0"]}</td>'
+                 + f'<td>{r["xp"]}</td><td>{dice(r["hd"])}</td>'
+                 + (f'<td>{attack_bonus(r)}</td>' if aac else f'<td>{r["thac0"]}</td>')
                  + "".join(f'<td{" class=sep" if i == 0 else ""}>{s}</td>' for i, s in enumerate(r["saves"]))
                  + sp_cells
                  + ("".join(f'<td{" class=sep" if i == 0 else ""}>{v}</td>' for i, v in enumerate(ex_cols(r)))
@@ -825,8 +902,16 @@ def custom_spells_panel(cfg, n_rows):
 
 # ---------------------------------------------------------------- assemble
 
-def sheet_pages(key):
+def aac_file(name):
+    return name.replace(".html", "-aac.html")
+
+
+def sheet_pages(key, aac=False):
     cfg = dict(CLASSES[key], key=key)
+    if aac:
+        cfg.update(aac=True, about=[aac_text(a) for a in cfg["about"]])
+        if "extra" in cfg:
+            cfg["extra"] = (MYSTIC_HEAD_AAC, mystic_cols_aac)
     second = key in ("thief", "cleric", "mystic")
     n_inv = 4 if second else 3
     custom_rows = 6 if key in ("mu", "elf") else 10
@@ -836,6 +921,8 @@ def sheet_pages(key):
         first = n_inv + 1
         cfg["spell_where"] = f"בעמודים {first}–{total}" if len(chunks) > 1 else f"בעמוד {first}"
     pages = [page_one(cfg, total), page_ref(cfg, total)]
+    if aac:
+        pages = [aac_text(pg) for pg in pages]
     if second:
         pages.append(page_second(cfg, 3, total))
     pages.append(page_inventory(n_inv, total))
@@ -871,8 +958,8 @@ def document(title, body, note, script=None):
 """
 
 
-def print_note(pages):
-    return (f'<a href="../index.html">← חזרה לאוגדן הכללים</a><br>'
+def print_note(pages, twin=""):
+    return (f'<a href="../index.html">← חזרה לאוגדן הכללים</a>{twin}<br>'
             "אפשר להקליד שם דמות, שם שחקן, נטייה, גיל, שיער, עיניים, גובה, משקל ותכונות (הבונוס מחושב לבד) ולהעלות תמונה לפני ההדפסה; שם הדמות מועתק לראש כל עמוד. "
             "הנתונים נשמרים בדפדפן הזה בלבד. "
             '<button type="button" class="clear-all" data-clear-all>ניקוי הדף</button><br>'
@@ -918,18 +1005,29 @@ def index_card(key, n_pages):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(exist_ok=True)
-    links = []
+    links, aac_links = [], []
     for key in ["cleric", "fighter", "mu", "thief", "dwarf", "elf", "halfling", "druid", "mystic"]:  # book order
         cfg = CLASSES[key]
         pages = sheet_pages(key)
+        twin = (f' · <a href="{aac_file(cfg["file"])}">אותו דף בדרג״ש עולה ובתוסף התקפה</a> '
+                "(הנתונים שהוקלדו משותפים לשני הדפים)")
         (OUT / cfg["file"]).write_text(
-            document(f"דף דמות {cfg['name']}", "".join(pages), print_note(len(pages))),
+            document(f"דף דמות {cfg['name']}", "".join(pages), print_note(len(pages), twin)),
             encoding="utf-8", newline="\n")
         links.append(index_card(key, len(pages)))
         print("wrote", cfg["file"], len(pages), "pages")
+        # The ascending AC copy (an addition, see ref/ascending-ac.html).
+        pages = sheet_pages(key, aac=True)
+        twin = (' · <a href="../ref/ascending-ac.html">איך עובד דרג״ש עולה</a>'
+                f' · <a href="{cfg["file"]}">אותו דף עם THAC0, כמו בספר</a> (הנתונים שהוקלדו משותפים לשני הדפים)')
+        (OUT / aac_file(cfg["file"])).write_text(
+            document(f"דף דמות {cfg['name']} · דרג״ש עולה", "".join(pages), print_note(len(pages), twin)),
+            encoding="utf-8", newline="\n")
+        aac_links.append(("sheets/" + aac_file(cfg["file"]), cfg["name"]))
+        print("wrote", aac_file(cfg["file"]), len(pages), "pages")
     # The home page, the reference pages and the search index are built by reference.py.
     rulers = [("sheets/" + r[0],) + tuple(r[1:]) for r in R.write_pages(OUT, document)]
-    REF.write_pages(links, rulers)
+    REF.write_pages(links, rulers, aac_links)
 
 
 if __name__ == "__main__":

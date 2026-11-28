@@ -524,6 +524,24 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   display: flex; align-items: flex-end; padding: 0 .15em .1em; overflow: hidden; white-space: nowrap;
 }
 .hd2 .field .write.copy { height: 1.52em; }
+
+/* Ascending AC copies (sheets/*-aac.html): tag in the title and the attack bonus panel instead of the THAC0 row. */
+.brand .tags { display: flex; align-items: baseline; gap: .4em; }
+.aac-tag {
+  font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
+  border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
+}
+.aac-bonus .row {
+  display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
+  align-items: center; gap: .3em; margin-top: .25em;
+}
+.aac-bonus .row.head { margin-top: .2em; font-size: .78em; text-align: center; }
+.aac-bonus .row.head > span { white-space: nowrap; }
+.aac-bonus .what { font-weight: 700; font-size: .9em; }
+.aac-bonus .cell { height: 1.85em; }
+.aac-bonus .cell.total { border-width: .16em; }
+.aac-bonus .op { text-align: center; font-weight: 700; color: var(--accent); }
+.aac-bonus .row .hint { font-size: .72em; }
 /* ---------- ruler sheets: dominion and army (rulers.py, rulers.js) ---------- */
 .r-doc, .r-forces { width: 100%; display: grid; justify-items: center; gap: 24px; }
 .r-sheet .page { gap: .8em; }
@@ -650,13 +668,13 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 </head>
 <body>
 <div class="desk" dir="rtl" lang="he">
-  <p class="screen-note"><a href="../index.html">← חזרה לאוגדן הכללים</a><br>אפשר להקליד שם דמות, שם שחקן, נטייה, גיל, שיער, עיניים, גובה, משקל ותכונות (הבונוס מחושב לבד) ולהעלות תמונה לפני ההדפסה; שם הדמות מועתק לראש כל עמוד. הנתונים נשמרים בדפדפן הזה בלבד. <button type="button" class="clear-all" data-clear-all>ניקוי הדף</button><br>7 עמודים בגודל A4. להדפסה: Ctrl+P ← גודל נייר A4, שוליים: ללא. להדפסה דו-צדדית: הפכו לאורך הצד הארוך.<br><small>עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</small></p>
+  <p class="screen-note"><a href="../index.html">← חזרה לאוגדן הכללים</a> · <a href="magic-user-aac.html">אותו דף בדרג״ש עולה ובתוסף התקפה</a> (הנתונים שהוקלדו משותפים לשני הדפים)<br>אפשר להקליד שם דמות, שם שחקן, נטייה, גיל, שיער, עיניים, גובה, משקל ותכונות (הבונוס מחושב לבד) ולהעלות תמונה לפני ההדפסה; שם הדמות מועתק לראש כל עמוד. הנתונים נשמרים בדפדפן הזה בלבד. <button type="button" class="clear-all" data-clear-all>ניקוי הדף</button><br>7 עמודים בגודל A4. להדפסה: Ctrl+P ← גודל נייר A4, שוליים: ללא. להדפסה דו-צדדית: הפכו לאורך הצד הארוך.<br><small>עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</small></p>
 
   <section class="sheet" aria-label="עמוד 1: דף דמות">
     <div class="page">
       <header class="hd">
         <div class="hd-main">
-          <div class="brand"><h1>דף דמות</h1><span class="class-tag">קוסם</span></div>
+          <div class="brand"><h1>דף דמות</h1><span class="tags"><span class="class-tag">קוסם</span></span></div>
           <label class="field name"><span class="label">שם הדמות</span><input class="write fill" type="text" data-key="name" autocomplete="off"></label>
           <div class="id-grid"><label class="field"><span class="label">שם השחקן</span><input class="write fill" type="text" data-key="player" autocomplete="off"></label><label class="field"><span class="label">נטייה</span><select class="write fill" data-key="alignment"><option value=""></option><option>סדר</option><option>נייטרלי</option><option>תוהו</option></select></label><div class="field"><span class="label">מקצוע</span><div class="filled">קוסם</div></div><div class="field"><span class="label">דרגה</span><div class="write"></div></div></div>
           <div class="id-grid xp"><div class="field"><span class="label">נקודות ניסיון</span><div class="write"></div></div><div class="field"><span class="label">נקודות ניסיון לדרגה הבאה</span><div class="write"></div></div><label class="field"><span class="label">התאמת נק״נ</span><input class="write fill" type="text" data-key="xpadj" autocomplete="off"></label></div>
@@ -919,7 +937,8 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 <script>// Fill-in fields for the printable sheets: player name, alignment, ability scores
 // (the bonus is computed) and a portrait image. Everything is saved in this browser only.
 (() => {
-  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "sheet");
+  // The ascending AC copy (<class>-aac.html) shares the saved character with the book version.
+  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "sheet").replace("-aac.html", ".html");
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { data = {}; }
   const save = () => {

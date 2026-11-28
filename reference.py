@@ -1882,7 +1882,12 @@ def gap_rows():
     return [[fix(g), fix(t)] for g, t in rows]
 
 
-def aac_sections():
+def aac_sheet_links(aac_rows, here):
+    """Links to the ascending AC character sheets (sheets/<class>-aac.html, built by make_sheets.py)."""
+    return " · ".join(f'<a href="{rel(path, here)}">{name}</a>' for path, name in aac_rows)
+
+
+def aac_sections(aac_rows=()):
     acs = (range(19, -1, -1), range(-1, -21, -1))
     conv = "".join(table(["דרג״ש"] + [ac(a) for a in r], [["דרג״ש עולה"] + [str(19 - a) for a in r]], "atk")
                    for r in acs)
@@ -1903,7 +1908,11 @@ def aac_sections():
             ("adjust", "התאמות לשריון", rules(AAC.ADJUST)),
             ("table", "טבלת ההמרה", conv),
             ("bonus", "תוסף ההתקפה", bonus_html),
-            ("book", "איפה זה שונה מהספר", book)]
+            ("book", "איפה זה שונה מהספר", book)] + ([
+        ("sheets", "דפי דמות",
+         note("לכל מקצוע יש עותק של דף הדמות עם דרג״ש עולה ותוסף התקפה במקום THAC0: התוסף בטבלת הדרגות, "
+              "ובעמוד 1 משבצות לתוסף ולבונוס הכוח או הזריזות. מה שמוקלד משותף לשני העותקים של אותו מקצוע.")
+         + f"<p>{aac_sheet_links(aac_rows, AAC_PAGE)}</p>")] if aac_rows else [])
 
 
 # ---------------------------------------------------------------- chapter 14: monsters sorted by hit dice
@@ -3242,7 +3251,7 @@ HOWTO = """<div class="howto"><h3>איך מדפיסים דף רישום</h3><ol>
 <li>נייר A4, שוליים <b>ללא</b>, והדפסה דו-צדדית עם היפוך לאורך הצד הארוך.</li></ol></div>"""
 
 
-def home_sections(character_rows, ruler_rows):
+def home_sections(character_rows, ruler_rows, aac_rows=()):
     rulers = {r[0]: r for r in ruler_rows}
     def lst(items):
         return '<ul class="list">' + "".join(index_item(*it) for it in items) + "</ul>"
@@ -3326,11 +3335,13 @@ def home_sections(character_rows, ruler_rows):
                  "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
-                "והשאר בעיפרון ליד השולחן.") + lst(character_rows) + HOWTO),
+                "והשאר בעיפרון ליד השולחן.") + lst(character_rows)
+         + (note(f'<b>בדרג״ש עולה</b> (עם תוסף התקפה במקום THAC0, ראו <a href="{AAC_PAGE}">{AAC_TITLE}</a>): '
+                 + aac_sheet_links(aac_rows, "index.html")) if aac_rows else "") + HOWTO),
     ]
 
 
-def write_pages(character_rows, ruler_rows):
+def write_pages(character_rows, ruler_rows, aac_rows=()):
     """Write ref/*.html, index.html and search-index.js. Rows: (path from root, name, English, description,
     contents line, link label) for the character sheets and the ruler sheets."""
     OUT.mkdir(exist_ok=True)
@@ -3375,16 +3386,18 @@ def write_pages(character_rows, ruler_rows):
                   making_sections()))
     pages.append((CAMP_PAGE, CAMP_TITLE, "Campaigning", CH17, CAMP_LEAD, campaign_sections()))
     pages.append((VR_PAGE, VR_TITLE, "Variant Rules", "פרק 19 · חוקים משתנים", VR_LEAD, variant_rule_sections()))
-    pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections()))
+    pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections(aac_rows)))
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
             "הטבלאות החשובות של אוגדן הכללים בעברית, לפי סדר הפרקים בספר, ודפי רישום להדפסה. "
-            "החיפוש מוצא כל לחש, מפלצת, חפץ קסם, מקצוע ופריט ציוד; המקש / קופץ אליו.", home_sections(character_rows, ruler_rows))
+            "החיפוש מוצא כל לחש, מפלצת, חפץ קסם, מקצוע ופריט ציוד; המקש / קופץ אליו.", home_sections(character_rows, ruler_rows, aac_rows))
     (HERE / "index.html").write_text(document(*home, menu_sections=False), encoding="utf-8", newline="\n")
     extra = [[n, en, "דף רישום", p, d] for p, n, en, d, *_ in character_rows + ruler_rows]
+    extra += [[f"{n} · דרג״ש עולה", "Ascending AC", "דף רישום", p, f"דף דמות {n} עם דרג״ש עולה ותוסף התקפה"]
+              for p, n in aac_rows]
     rows = search_index(pages, extra)
     js = "window.RC_INDEX=" + json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (HERE / "search-index.js").write_text(js, encoding="utf-8", newline="\n")

@@ -524,6 +524,24 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   display: flex; align-items: flex-end; padding: 0 .15em .1em; overflow: hidden; white-space: nowrap;
 }
 .hd2 .field .write.copy { height: 1.52em; }
+
+/* Ascending AC copies (sheets/*-aac.html): tag in the title and the attack bonus panel instead of the THAC0 row. */
+.brand .tags { display: flex; align-items: baseline; gap: .4em; }
+.aac-tag {
+  font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
+  border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
+}
+.aac-bonus .row {
+  display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
+  align-items: center; gap: .3em; margin-top: .25em;
+}
+.aac-bonus .row.head { margin-top: .2em; font-size: .78em; text-align: center; }
+.aac-bonus .row.head > span { white-space: nowrap; }
+.aac-bonus .what { font-weight: 700; font-size: .9em; }
+.aac-bonus .cell { height: 1.85em; }
+.aac-bonus .cell.total { border-width: .16em; }
+.aac-bonus .op { text-align: center; font-weight: 700; color: var(--accent); }
+.aac-bonus .row .hint { font-size: .72em; }
 /* ---------- ruler sheets: dominion and army (rulers.py, rulers.js) ---------- */
 .r-doc, .r-forces { width: 100%; display: grid; justify-items: center; gap: 24px; }
 .r-sheet .page { gap: .8em; }
