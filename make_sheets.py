@@ -354,16 +354,17 @@ def aac_text(html):
 
 def bonus_panel():
     """Hand-filled attack bonus (ascending AC): bonus + Strength for melee, bonus + Dexterity for missiles."""
+    # One grid for the titles and both rows, so every title sits over its own column of boxes.
     def row(label, ability, after=""):
-        return (f'<div class="row"><span class="what">{label} <span class="hint">{ability}</span></span>'
+        return (f'<span class="what">{label} <span class="hint">{ability}</span></span>'
                 f'<div class="cell"></div><span class="op">+</span>'
                 f'<div class="cell"></div><span class="op">=</span><div class="cell total"></div>'
-                f'<span class="hint">{after}</span></div>')
+                f'<span class="hint">{after}</span>')
+    head = "".join(f'<span class="label head">{t}</span>' for t in
+                   ["", "תוסף התקפה", "", "בונוס תכונה", "", "מוסיפים לק20", ""])
     return f"""<div class="panel aac-bonus">
             <h2 class="box-title">גלגולי התקפה <span class="hint">דרג״ש עולה. ממלאים בעיפרון ומעדכנים כשעולים דרגה</span></h2>
-            <div class="row head label"><span></span><span>תוסף התקפה</span><span></span><span>בונוס תכונה</span><span></span><span>מוסיפים לק20</span><span></span></div>
-            {row("קרב פנים אל פנים", "כוח", "את בונוס הכוח מוסיפים גם לנזק")}
-            {row("ירי וזריקה", "זריזות")}
+            <div class="aac-grid">{head}{row("קרב פנים אל פנים", "כוח", "את בונוס הכוח מוסיפים גם לנזק")}{row("ירי וזריקה", "זריזות")}</div>
           </div>"""
 
 

@@ -531,13 +531,12 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
   border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
 }
-.aac-bonus .row {
+/* Titles and both rows are children of one grid, so the columns are shared and the titles stay over their boxes. */
+.aac-grid {
   display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
-  align-items: center; gap: .3em; margin-top: .25em;
+  align-items: center; gap: .25em .3em; margin-top: .2em;
 }
-/* the label size goes on the spans, not the row: the grid columns are in em and must match the rows below */
-.aac-bonus .row.head { margin-top: .2em; text-align: center; }
-.aac-bonus .row.head > span { white-space: nowrap; font-size: .78em; }
+.aac-grid .head { text-align: center; white-space: nowrap; }
 .aac-bonus .what { font-weight: 700; font-size: .9em; }
 .aac-bonus .cell { height: 1.85em; }
 .aac-bonus .cell.total { border-width: .16em; }
@@ -728,9 +727,7 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
           </div>
           <div class="panel aac-bonus">
             <h2 class="box-title">גלגולי התקפה <span class="hint">דרג״ש עולה. ממלאים בעיפרון ומעדכנים כשעולים דרגה</span></h2>
-            <div class="row head label"><span></span><span>תוסף התקפה</span><span></span><span>בונוס תכונה</span><span></span><span>מוסיפים לק20</span><span></span></div>
-            <div class="row"><span class="what">קרב פנים אל פנים <span class="hint">כוח</span></span><div class="cell"></div><span class="op">+</span><div class="cell"></div><span class="op">=</span><div class="cell total"></div><span class="hint">את בונוס הכוח מוסיפים גם לנזק</span></div>
-            <div class="row"><span class="what">ירי וזריקה <span class="hint">זריזות</span></span><div class="cell"></div><span class="op">+</span><div class="cell"></div><span class="op">=</span><div class="cell total"></div><span class="hint"></span></div>
+            <div class="aac-grid"><span class="label head"></span><span class="label head">תוסף התקפה</span><span class="label head"></span><span class="label head">בונוס תכונה</span><span class="label head"></span><span class="label head">מוסיפים לק20</span><span class="label head"></span><span class="what">קרב פנים אל פנים <span class="hint">כוח</span></span><div class="cell"></div><span class="op">+</span><div class="cell"></div><span class="op">=</span><div class="cell total"></div><span class="hint">את בונוס הכוח מוסיפים גם לנזק</span><span class="what">ירי וזריקה <span class="hint">זריזות</span></span><div class="cell"></div><span class="op">+</span><div class="cell"></div><span class="op">=</span><div class="cell total"></div><span class="hint"></span></div>
           </div>
           <p class="howto"><b>איך תוקפים?</b> <span class="dice">ק<span dir="ltr">20</span></span> ועוד הסכום. פגעתם אם יצא <b>הדרג״ש העולה</b> של היריב או יותר
 (19 פחות הדרג״ש שבספר; בלי שריון 10). 1 טבעי מחטיא, 20 טבעי פוגע אם אפשר.

@@ -521,13 +521,12 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
   border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
 }
-.aac-bonus .row {
+/* Titles and both rows are children of one grid, so the columns are shared and the titles stay over their boxes. */
+.aac-grid {
   display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
-  align-items: center; gap: .3em; margin-top: .25em;
+  align-items: center; gap: .25em .3em; margin-top: .2em;
 }
-/* the label size goes on the spans, not the row: the grid columns are in em and must match the rows below */
-.aac-bonus .row.head { margin-top: .2em; text-align: center; }
-.aac-bonus .row.head > span { white-space: nowrap; font-size: .78em; }
+.aac-grid .head { text-align: center; white-space: nowrap; }
 .aac-bonus .what { font-weight: 700; font-size: .9em; }
 .aac-bonus .cell { height: 1.85em; }
 .aac-bonus .cell.total { border-width: .16em; }
