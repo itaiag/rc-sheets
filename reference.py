@@ -1938,7 +1938,8 @@ def aac_sheet_links(aac_rows, here):
 
 
 TO_PAGE, TO_TITLE = "ref/thief-options.html", "חיזוק הגנב"
-TO_LINKS = {"stealth": "skills.html#skill-stealth", "mastery": "mastery.html", "skills": "skills.html", "rows": "#o-rows"}
+TO_LINKS = {"stealth": "skills.html#skill-stealth", "mastery": "mastery.html", "skills": "skills.html", "rows": "#o-rows", "calc": "#calc"}
+TP_JS = (HERE / "thiefpoints.js").read_text(encoding="utf-8")
 TO_LABELS = ["מה משתנה", "מאיפה", "בעד", "נגד"]
 
 
@@ -1947,6 +1948,36 @@ def to_options(rows):
     return "".join(h3("o-" + oid, fix(name)) + '<dl class="rules">'
                    + "".join(f"<dt>{k}</dt><dd>{linked(v, TO_LINKS)}</dd>" for k, v in zip(TO_LABELS, texts))
                    + "</dl>" for oid, name, *texts in rows)
+
+
+def tp_data():
+    """Data for thiefpoints.js: skill names in the book's order, level 1 start, Climb Walls and book rows by level."""
+    lv1 = T.THIEF_SKILLS[1]
+    points = {lv: n for lo, hi, n in TO.POINTS for lv in range(lo, hi + 1)}
+    return {"names": T.THIEF_SKILL_NAMES, "climbIndex": 3,
+            "base": [v if i == 3 else v - 5 for i, v in enumerate(lv1)],
+            "climb": {lv: r[3] for lv, r in T.THIEF_SKILLS.items()}, "book": T.THIEF_SKILLS,
+            "points": points, "cap": TO.POINTS_CAP, "first": TO.POINTS_FIRST, "hands": [0, 2, 3, 4, 5, 6]}
+
+
+def tp_sections():
+    assert sum(T.THIEF_SKILLS[1][i] - v for i, v in enumerate(tp_data()["base"])) == TO.POINTS_FIRST
+    pts = table(["דרגה חדשה", "נקודות"], [[ltr(f"{lo}–{hi}"), str(n)] for lo, hi, n in TO.POINTS], "rolltbl narrow")
+    dex = [("", "לא משחקים בבונוס זריזות"), ("-3", "3 (−15%)"), ("-2", "4–5 (−10%)"), ("-1", "6–8 (−5%)"),
+           ("0", "9–12 (בלי)"), ("1", "13–15 (+5%)"), ("2", "16–17 (+10%)"), ("3", "18 (+15%)")]
+    ctl = ('<div class="npc-ctl">'
+           '<label>דרגה <select id="tp-level"></select></label>'
+           '<label>זריזות <select id="tp-dex">' + "".join(f'<option value="{v}">{fix(t)}</option>' for v, t in dex)
+           + '</select></label><button type="button" id="tp-clear">ניקוי</button></div>')
+    data = json.dumps(tp_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    calc = (note(TO.CALC_NOTE) + f'<div id="tp">{ctl}'
+            + '<h3>האחוזים בדרגה <span id="tp-now-lv">1</span></h3>'
+            + '<div class="tbl"><table id="tp-now" class="rolltbl narrow"><thead><tr><th>מיומנות</th><th>שלי</th>'
+              '<th>בטבלת הספר</th></tr></thead><tbody></tbody></table></div>'
+            + '<h3>הנקודות בכל דרגה</h3><div class="tbl"><table id="tp-alloc" class="tp-alloc"></table></div></div>'
+            + f"<script>window.TP_DATA={data};</script><script>{TP_JS}</script>")
+    rules_html = rules(TO.POINTS_RULES) + pts + f"<p>{rich(TO.POINTS_EXAMPLE)}</p>"
+    return rules_html, calc
 
 
 def thief_option_sections():
@@ -1964,6 +1995,8 @@ def thief_option_sections():
              + "</dl><h3>ומה עונים</h3>" + rules(TO.DEFENSE)),
             ("skills", "מיומנויות הגנב", to_options(TO.SKILLS)),
             ("compare", "דרגה 1 בהשוואה", compare),
+            ("calc", "הגנב בוחר במה להשתפר", tp_sections()[0]),
+            ("calc-tool", "מחשבון הנקודות", tp_sections()[1]),
             ("combat", "קרב ושרידות", to_options(TO.COMBAT)),
             ("other", "עוד רעיונות", to_options(TO.OTHER)),
             ("package", "חבילה מוצעת", f"<p>{rich(TO.PACKAGE_INTRO)}</p>" + rules(TO.PACKAGE)
@@ -3021,6 +3054,15 @@ footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
   .facts dt { border-bottom:0; padding-bottom:0; }
   table.narrow { min-width:0; width:100%; }
 }
+/* thief skill points (thiefpoints.js) */
+table.tp-alloc { border-collapse:collapse; font-size:.9rem; }
+table.tp-alloc th, table.tp-alloc td { border-bottom:1px solid var(--line); padding:.2rem .25rem; text-align:center; }
+table.tp-alloc thead th { font-size:.78rem; line-height:1.2; vertical-align:bottom; }
+table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:0; padding:.1rem .2rem; text-align:center; }
+table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
+#tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
+#tp .muted { color:var(--muted); }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
 .npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }

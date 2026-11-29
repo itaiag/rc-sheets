@@ -46,6 +46,13 @@ clears. `?q=…` in the URL fills it.
   (ours, not the sources'): the Dexterity bonus is 5% per point of the Dexterity adjustment and leaves out Find
   Traps and Hear Noise; the B/X "use Hear Noise for everything" rule is moved to the RC Hear Noise percentage;
   96-00 as the only failure that causes a mishap; the gentler weapon mastery and general skill variants.
+  Skill points (ours, adapting AD&D 2nd edition's discretionary points to the RC table): at level 1 each of the
+  seven skills other than Climb Walls starts 5% below the book and the 35 points are shared out again; each new
+  level gives what the book's table adds on average over those seven skills (35 at levels 2-5, 30 at 6-9, 25 at
+  10-14, 20 at 15-24, 15 at 25-36, rounded from the table); at most 15% into one skill per level; unspent points
+  are lost; Climb Walls still rises by the book and may also take points. An even split gives the book's row.
+  A calculator on the page (`thiefpoints.js`) keeps the points per level and shows the current percentages, with
+  the optional Dexterity bonus, next to the book's row; it is saved in localStorage (`rc-sheets:thief-options`).
   The thief page links to it under its skill table.
 - `ref/monsters-by-hd.html` (chapter 14 menu; a sorted view the book doesn't have, `reference.byhd_sections()` over `data/monsters.py`): every monster kind in
   one table sorted by hit dice (number, then +/− hit points, then asterisks; ranges by the low end; 1 hp, 1/4 and
