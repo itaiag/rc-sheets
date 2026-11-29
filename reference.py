@@ -12,6 +12,7 @@ import pathlib
 import re
 
 import ascending_ac as AAC
+import thief_options as TO
 import npc_generator as NG
 import combat as CB
 import creation as CR
@@ -431,7 +432,8 @@ def class_sections(c):
         s.append(("turn", "גירוש אל-מתים", turn_table() + note(TURN_LEGEND)))
         s.append(("druid", "דרואיד (אופציונלי)", facts(DRUID)))
     if k == "thief":
-        s.append(("skills", "מיומנויות גנב", thief_table()))
+        s.append(("skills", "מיומנויות גנב", thief_table()
+                  + note(f'הגנב חלש מדי? חוקי בית נפוצים לחיזוק שלו ב<a href="{TO_PAGE[4:]}">{TO_TITLE}</a>.')))
     if k == "mystic":
         body = facts([(f"{n} <span class=\"lv\">דרגה {lv}</span>", t) for n, lv, t in MYSTIC_ABILITIES])
         s.append(("mystic-abilities", "יכולות מיסטיקן", body))
@@ -1935,6 +1937,45 @@ def aac_sheet_links(aac_rows, here):
     return " · ".join(f'<a href="{rel(path, here)}">{name}</a>' for path, name in aac_rows)
 
 
+TO_PAGE, TO_TITLE = "ref/thief-options.html", "חיזוק הגנב"
+TO_LINKS = {"stealth": "skills.html#skill-stealth", "mastery": "mastery.html", "skills": "skills.html", "rows": "#o-rows"}
+TO_LABELS = ["מה משתנה", "מאיפה", "בעד", "נגד"]
+
+
+def to_options(rows):
+    """(id, name, what, source, for, against) rows: a heading and a definition list each."""
+    return "".join(h3("o-" + oid, fix(name)) + '<dl class="rules">'
+                   + "".join(f"<dt>{k}</dt><dd>{linked(v, TO_LINKS)}</dd>" for k, v in zip(TO_LABELS, texts))
+                   + "</dl>" for oid, name, *texts in rows)
+
+
+def thief_option_sections():
+    names = T.THIEF_SKILL_NAMES
+    hands = {0, 2, 3, 4, 5, 6}      # the skills the Dexterity bonus applies to (data/thief_options.py)
+    lv1 = T.THIEF_SKILLS[1]
+    rows = [[n] + [f"{v}%"] + [f"{v + b}%" if i in hands else f"{v}%" for b in (5, 10, 15)] + [f"{lv1[7]}%" if i != 3 else f"{v}%"]
+            for i, (n, v) in enumerate(zip(names, lv1))]
+    compare = (table(["מיומנות", "בספר", "זריזות 13–15", "זריזות 16–17", "זריזות 18", "אחוז אחד"], rows, "rolltbl")
+               + note("גנב בדרגה 1. «אחוז אחד» – כל המיומנויות באחוז של שמיעת רחשים, חוץ מטיפוס. "
+                      'הטבלה המלאה עד דרגה 36 – <a href="thief.html#skills">בדף הגנב</a>.'))
+    sources = '<ul class="bullets">' + "".join(
+        f'<li><a href="{u}" lang="en" dir="ltr">{html.escape(t)}</a></li>' for t, u in TO.SOURCES) + "</ul>"
+    return [("problem", "מה הטענה", '<dl class="rules">' + "".join(f"<dt>{k}</dt><dd>{linked(v, TO_LINKS)}</dd>" for k, v in TO.PROBLEM)
+             + "</dl><h3>ומה עונים</h3>" + rules(TO.DEFENSE)),
+            ("skills", "מיומנויות הגנב", to_options(TO.SKILLS)),
+            ("compare", "דרגה 1 בהשוואה", compare),
+            ("combat", "קרב ושרידות", to_options(TO.COMBAT)),
+            ("other", "עוד רעיונות", to_options(TO.OTHER)),
+            ("package", "חבילה מוצעת", f"<p>{rich(TO.PACKAGE_INTRO)}</p>" + rules(TO.PACKAGE)
+             + f'<p class="note">{linked(TO.PACKAGE_WHY, TO_LINKS)}</p>'),
+            ("sources", "מקורות", note("דיונים ובלוגים באנגלית. הסיכום והתרגום שלנו.") + sources)]
+
+
+def thief_option_rows():
+    return [[name, "", TO_TITLE, f"{TO_PAGE}#o-{oid}", plain(what)[:200]]
+            for oid, name, what, *_ in TO.SKILLS + TO.COMBAT + TO.OTHER]
+
+
 def aac_sections(aac_rows=()):
     acs = (range(19, -1, -1), range(-1, -21, -1))
     conv = "".join(table(["דרג״ש"] + [ac(a) for a in r], [["דרג״ש עולה"] + [str(19 - a) for a in r]], "atk")
@@ -3060,7 +3101,7 @@ MENU = [
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE)] + [(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE)] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3248,6 +3289,7 @@ def search_index(pages, extra):
     rows += variant_rows()
     rows += variant_rule_rows()
     rows += race_class_rows()
+    rows += thief_option_rows()
     rows += campaign_rows()
     rows += weapons_armor_rows()
     rows += siege_rows()
@@ -3404,6 +3446,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
          note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק וכלים שהוספנו לשולחן שלנו.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
+                (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
+                 "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
                 (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
                  "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")])
          + "<h3>דפי דמות</h3>"
@@ -3462,6 +3506,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", APP2, AD_LEAD, race_class_sections()))
     pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections(aac_rows)))
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
+    pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")

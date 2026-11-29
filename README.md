@@ -9,7 +9,7 @@ each with its level table) and dominion and army sheets.
 general skills), 6 movement,
 7 encounters and evasion, 8 combat, 9 mass combat (army sheet), 10 experience, 11 retainers, mercenaries and
 specialists, 12 strongholds and dominions (building strongholds, dominion sheet), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
-(additions, not from the book): the ascending armor class page, the NPC generator and the character sheets. Anything the group adds that
+(additions, not from the book): the ascending armor class page, making the thief stronger, the NPC generator and the character sheets. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
@@ -36,6 +36,17 @@ clears. `?q=…` in the URL fills it.
   every row of the Attack Rolls Tables (pp. 106-107), and where the plain sum differs from those tables (the 20 and
   30 plateaus, 2, 1 and extra damage) with two ways to play: as the book (look up the gap) or simple (no table).
   Interpretation: dexterity and shields add to ascending AC; attack roll modifiers are unchanged.
+- `ref/thief-options.html` (addition, text in `data/thief_options.py`): the forum complaint that the RC thief is too
+  weak (low skills at level 1, the table spread over 36 levels, d4 hit dice, a backstab that never grows) and the
+  book's answer (fastest XP, reading languages and scrolls, the referee need not roll, p. 151); common house rules
+  with what each changes, its source, for and against (Dexterity bonus, Dexterity as table rows, the Expert set
+  pace, one percentage for all, d6 skill points, rolling only when it matters, heavier armor with penalties,
+  backstab multiplier by level, any weapon, weapon mastery, d6 hit dice, XP for skill use, extra general skills),
+  a level 1 comparison computed from `data/tables.py`, a suggested package and the source links. Interpretations
+  (ours, not the sources'): the Dexterity bonus is 5% per point of the Dexterity adjustment and leaves out Find
+  Traps and Hear Noise; the B/X "use Hear Noise for everything" rule is moved to the RC Hear Noise percentage;
+  96-00 as the only failure that causes a mishap; the gentler weapon mastery and general skill variants.
+  The thief page links to it under its skill table.
 - `ref/monsters-by-hd.html` (chapter 14 menu; a sorted view the book doesn't have, `reference.byhd_sections()` over `data/monsters.py`): every monster kind in
   one table sorted by hit dice (number, then +/− hit points, then asterisks; ranges by the low end; 1 hp, 1/4 and
   1/2 HD under "less than 1"; "variable" last), grouped by HD, with AC, move, attacks, damage, morale and XP, each
