@@ -66,6 +66,11 @@ clears. `?q=…` in the URL fills it.
   (p. 6) with adjustments (p. 9), hit dice + Constitution (p. 7), height/weight rows (p. 12), the reaction bands
   (p. 92). Ours: names, looks, marks, habits, secrets, rumours, age bands (scaled to the maximum ages, p. 143),
   race weights (70% human), 25% adventurers, adventurer level 1d6, pocket money. Gendered Hebrew is "{m|f}".
+- `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
+  O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
+  where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
+  summary of our own. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  Thunder Rift and the Gazetteers are not listed.
 
 | Class | Pages |
 |---|---|

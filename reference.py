@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 
+import adventures as ADV
 import ascending_ac as AAC
 import thief_options as TO
 import npc_generator as NG
@@ -1937,6 +1938,41 @@ def aac_sheet_links(aac_rows, here):
     return " · ".join(f'<a href="{rel(path, here)}">{name}</a>' for path, name in aac_rows)
 
 
+ADV_PAGE, ADV_TITLE = "ref/adventures.html", "הרפתקאות קלסיות"
+
+
+def adventure_sections():
+    """The classic modules by boxed set (data/adventures.py): code, title, levels, year, Hebrew edition, summary."""
+    def en(t):
+        return f'<span lang="en" dir="ltr">{html.escape(t)}</span>'
+
+    def he(t, y):
+        return "—" if not t else f"<b>{fix(t)}</b>" + (f" · {y}" if y else "")
+
+    def code(c):
+        return fix(c) if re.search("[א-ת]", c) else ltr(c)
+
+    out = [("about", "על הרשימה", "".join(f"<p>{fix(p)}</p>" for p in ADV.INTRO))]
+    for sid, head, rows in ADV.SETS:
+        body = table(["קוד", "שם", "דרגות", "שנה", "בעברית", "תקציר"],
+                     [[code(c), en(e), fix(lv) if lv else "?", str(y), he(t, hy), fix(s)]
+                      for c, e, lv, y, t, hy, s in rows], "rolltbl")
+        out.append((sid, head, body))
+    translated = [r for _, _, rows in ADV.SETS for r in rows if r[4]]
+    out.append(("hebrew", "בעברית", "".join(f"<p>{fix(p)}</p>" for p in ADV.HEBREW)
+                + table(["קוד", "שם בעברית", "שנה"], [[code(c), fix(t), str(hy or "?")] for c, _, _, _, t, hy, _ in translated],
+                        "rolltbl narrow")))
+    out.append(("sources", "מקורות", note("השנים, הדרגות והתרגומים מהמקורות האלה; התקצירים שלנו.")
+                + '<ul class="bullets">' + "".join(f'<li><a href="{u}" lang="en" dir="ltr">{html.escape(t)}</a></li>'
+                                                   for t, u in ADV.SOURCES) + "</ul>"))
+    return out
+
+
+def adventure_rows():
+    return [[f"{c} · {e}", e, ADV_TITLE, f"{ADV_PAGE}#{sid}", f"{t or ''} דרגות {lv}, {y}. {s}"]
+            for sid, _, rows in ADV.SETS for c, e, lv, y, t, _, s in rows]
+
+
 TO_PAGE, TO_TITLE = "ref/thief-options.html", "חיזוק הגנב"
 TO_LINKS = {"stealth": "skills.html#skill-stealth", "mastery": "mastery.html", "skills": "skills.html", "rows": "#o-rows", "calc": "#calc"}
 TP_JS = (HERE / "thiefpoints.js").read_text(encoding="utf-8")
@@ -3143,7 +3179,7 @@ MENU = [
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE)] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE)] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3332,6 +3368,7 @@ def search_index(pages, extra):
     rows += variant_rule_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
+    rows += adventure_rows()
     rows += campaign_rows()
     rows += weapons_armor_rows()
     rows += siege_rows()
@@ -3491,7 +3528,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
                 (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
-                 "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")])
+                 "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל"),
+                (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
+                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד")])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
@@ -3550,6 +3589,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
+    pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
