@@ -161,6 +161,18 @@ Web pages for reading on screen (they also print), in `ref/`, built by `referenc
   campaign, keeping characters alive, demihumans and mystics to level 36 with the Extended Experience Table (marks
   and notes) and the per-class guidelines, and nonlethal combat. The dwarf, elf, halfling and mystic pages and the
   unarmed combat section of `combat.html` link to it.
+- `race-class.html` (Appendix 2, "המרה למשחק מו״ד מורחב", pp. 291-293, data in `data/adnd.py`): only the race
+  and class part of the AD&D conversion appendix. AD&D separates race and class; the page has that difference, the
+  conversion principle, the Optional Class Conversions (combination single classes, multiclass demihumans, dual-class
+  humans, druids and paladins, gnomes) and the class/race rows of the Converting Characters Table with its notes.
+  The book recommends these only for characters coming from AD&D; using them for new characters is the referee's
+  house rule. Correction: the Hebrew note on AD&D spheres lists "לוחם" where the English has avenger; the page says
+  נוקם. Interpretations (the "קריאה מוצעת" section, not from the book): the allowed combinations are the AD&D 2nd
+  edition Player's Handbook ones in RC classes; level limits are the race's (dwarf 12, elf 10, halfling and gnome 8);
+  after the limit the character earns the race's attack ranks at the race's XP amounts and attacks by them; saving
+  throws use the race's table (as the book says for gnomes), the best table for multiclass; attacks by the class,
+  the better class for multiclass; racial abilities stay, the elf's spells belong to the class; ability minimums and
+  weapon/armor limits of both race and class apply. Hit point, level, armor and monster conversions are not on the site.
 - `monsters.html`: all 187 entries of chapter 14 in Hebrew alphabetical order, with a contents block by letter.
   Each monster has its Hebrew page number, its combat statistics (a list for one kind, a table with one column per
   kind for several, at most four side by side) and a short Hebrew summary. Anchors use the English name

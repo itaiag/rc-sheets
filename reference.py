@@ -28,6 +28,7 @@ import monsters as MO
 import monster_rules as MR
 import monster_variants as MV_
 import variant_rules as VR
+import adnd as AD
 import campaign as CA
 import weapons_armor as WA
 import siege as SG
@@ -1371,6 +1372,53 @@ def variant_rule_rows():
          "גמד, אלף, זוטון ומיסטיקן עד דרגה 36"),
         ("xp-table", "טבלת ניסיון מורחבת", "Extended Experience Table", "נק״נ לדרגות 1–36 של גמד, אלף, זוטון ומיסטיקן"),
         ("nonlethal", "קרב לא־קטלני", "Nonlethal Combat", "נזק ממשי ונזק לא־קטלני; דו־קרב ולכידת אויבים")]]
+
+
+# ---------------------------------------------------------------- appendix 2, race and class (data/adnd.py)
+AD_PAGE, AD_TITLE = "ref/race-class.html", "גזע ומקצוע בנפרד"
+APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
+AD_LEAD = ("במו״ד המורחב הגזע והמקצוע נפרדים (גמד כוהן, אלף גנב, זוטון לוחם/גנב). ההמרות האפשריות של הנספח: "
+           "דמויי אדם חד־סוגיים, רב־סוגיים ובני אדם דו־סוגיים, דרואידים ופלאדינים, ננסים – וטבלת המרת המקצועות.")
+ADND_LINKS = {"dwarf": "dwarf.html", "elf": "elf.html", "halfling": "halfling.html", "ranks": "dwarf.html#levels"}
+
+
+def ad(text):
+    return linked(text, ADND_LINKS)
+
+
+def race_class_sections():
+    intro = note(REF_NOTE) + "".join(f"<p>{ad(t)}</p>" for t in AD.DIFFERENCE) + "".join(
+        f"<p>{ad(t)}</p>" for t in AD.PRINCIPLE)
+    options = f"<p>{ad(AD.OPTIONAL_INTRO)}</p>"
+    for oid, title, lead, items in AD.OPTIONS:
+        options += h3(oid, title) + f"<p>{ad(lead)}</p>"
+        if items:
+            options += '<ul class="bullets">' + "".join(f"<li>{ad(i)}</li>" for i in items) + "</ul>"
+    rows = [[n, rich(a) if a else "—", rich(b) if b else "—"] for n, a, b in AD.CLASS_RACE]
+    tbl = (table(["מקצוע / גזע", "למערכת מו״ד", "למערכת מו״ד מורחב"], rows, "rolltbl")
+           + notes(AD.CLASS_RACE_NOTES))
+    combos = table(["גזע", "חד־סוגי", "רב־סוגי"], [[a, rich(b), rich(c)] for a, b, c in AD.COMBOS], "rolltbl")
+    reading = (note("לא מתוך הספר: הספר מפנה לחוקי מו״ד המורחב ומשאיר כמה דברים פתוחים. זו הקריאה שאנחנו מציעים; "
+                    "השופט מחליט.")
+               + h3("combos", "השילובים האפשריים")
+               + note("לפי ספר השחקן של מו״ד המורחב (מהדורה שנייה), במקצועות של אוגדן הכללים. לוחם גמד, אלף או זוטון "
+                      "הוא פשוט המקצוע של הגזע. לקוסם מאחז עיניים ולסייר של מו״ד המורחב אין מקצוע כאן.")
+               + combos + h3("ruling", "מה הספר משאיר פתוח")
+               + '<dl class="rules">' + "".join(f"<dt>{k}</dt><dd>{ad(v)}</dd>" for k, v in AD.READING) + "</dl>")
+    return [("about", "גזע ומקצוע", intro),
+            ("options", "המרות אפשריות של סוגי דמויות", options),
+            ("table", "טבלת המרת המקצועות", tbl),
+            ("reading", "קריאה מוצעת", reading)]
+
+
+def race_class_rows():
+    return [[t, en, "גזע ומקצוע", f"{AD_PAGE}#{hid}", d] for hid, t, en, d in [
+        ("about", "גזע ומקצוע בנפרד", "AD&D Game Conversions", "גמד כוהן, אלף גנב, זוטון לוחם/גנב"),
+        ("single", "דמויי אדם חד־סוגיים", "Combination Single Classes",
+         "גמד, אלף או זוטון שהוא כוהן, קוסם או גנב"),
+        ("multi", "דמויי אדם רב־סוגיים", "Multiclass Demihumans", "ממוצע קוביות פגיעה, חצי נק״נ"),
+        ("dual", "בני אדם דו־סוגיים", "Dual-Class Humans", "מתקדמים רק במקצוע הפעיל"),
+        ("gnomes", "ננסים", "Gnomes", "ננס כזוטון, תוקף ומציל כגמד")]]
 
 
 # ---------------------------------------------------------------- chapter 17, campaigning (data/campaign.py)
@@ -3011,6 +3059,7 @@ MENU = [
     ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (ITEMS_PAGE, MI_TITLE), (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
+    ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE)] + [(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
@@ -3198,6 +3247,7 @@ def search_index(pages, extra):
     rows += monster_rule_rows()
     rows += variant_rows()
     rows += variant_rule_rows()
+    rows += race_class_rows()
     rows += campaign_rows()
     rows += weapons_armor_rows()
     rows += siege_rows()
@@ -3348,6 +3398,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                              "מטרות · מפה ועיר המוצא · שלטון · עלילות · מילוי מבוך · מלכודות · היה הוגן", "דף אחד")])),
         ("ch19", "פרק 19 · חוקים משתנים", lst([(VR_PAGE, VR_TITLE, "Variant Rules", VR_LEAD,
                                                  "גלגולי הצלה · מוות · דרגה 36 לדמויי אדם · קרב לא־קטלני", "דף אחד")])),
+        ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
+                             "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
         ("extras", EXTRAS,
          note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק וכלים שהוספנו לשולחן שלנו.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
@@ -3407,6 +3459,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
                   making_sections()))
     pages.append((CAMP_PAGE, CAMP_TITLE, "Campaigning", CH17, CAMP_LEAD, campaign_sections()))
     pages.append((VR_PAGE, VR_TITLE, "Variant Rules", "פרק 19 · חוקים משתנים", VR_LEAD, variant_rule_sections()))
+    pages.append((AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", APP2, AD_LEAD, race_class_sections()))
     pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections(aac_rows)))
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
