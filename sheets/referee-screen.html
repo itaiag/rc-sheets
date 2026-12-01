@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסך שליט המבוך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: two A4 sheets on a desk. Each sheet is a size container and everything inside is
+   measured in em off a container-relative font size, so the sheet scales down on screen and
+   prints at the full printable width in the A4 shape (exactly 210×297mm with no margins), so it fits A4 with any margins. The paper is always paper-white; only the desk follows the theme. */
+:root {
+  --desk: #d8d2c8;
+  --desk-ink: #4a433c;
+  --paper: #fffdf7;
+  --ink: #221c18;
+  --rule: #776d64;
+  --faint: #e8e1d5;
+  --wash: #f4efe6;
+  --accent: #7b2a1c;
+  --display: "Assistant", "Segoe UI", Arial, sans-serif;
+  --body: "Assistant", "Arial Hebrew", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --desk: #1c1a18; --desk-ink: #bdb4a8; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --desk: #1c1a18; --desk-ink: #bdb4a8; color-scheme: dark; }
+
+body { background: var(--desk); margin: 0; }
+
+.desk {
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+.screen-note a { color: inherit; font-weight: 700; }
+.screen-note {
+  font: 600 14px/1.5 var(--body);
+  color: var(--desk-ink);
+  text-align: center;
+  max-width: 60ch;
+  margin: 0;
+}
+
+.sheet {
+  width: min(210mm, 100%);
+  aspect-ratio: 210 / 297;
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.14);
+  overflow: hidden;
+}
+.page {
+  font-family: var(--body);
+  font-size: 1.55cqi;
+  line-height: 1.25;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 3.4em 3.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+}
+
+/* ---------- shared pieces ---------- */
+.label {
+  font-weight: 700;
+  font-size: .78em;
+  color: var(--accent);
+  letter-spacing: .02em;
+}
+.hint { font-size: .72em; color: var(--rule); font-weight: 400; }
+.box-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.15em;
+  margin: 0 0 .35em;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 .5em;
+}
+.box-title .hint { font-family: var(--body); font-size: .62em; }
+.panel {
+  border: .14em solid var(--ink);
+  border-radius: .35em;
+  padding: .6em .75em .7em;
+  min-width: 0;
+}
+.field { display: flex; flex-direction: column; gap: .15em; min-width: 0; }
+.field .write { border-bottom: .09em solid var(--rule); height: 1.7em; }
+.cell {
+  border: .12em solid var(--ink);
+  border-radius: .25em;
+  background: #fff;
+}
+.lines {
+  background-image: linear-gradient(to top, var(--rule) .08em, transparent .08em);
+  background-size: 100% 1.8em;
+}
+
+/* ---------- page 1 header ---------- */
+.hd {
+  display: grid;
+  grid-template-columns: 1fr 9.5em;
+  gap: 1em;
+  align-items: stretch;
+}
+.hd-main { display: flex; flex-direction: column; gap: .45em; min-width: 0; }
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; border-bottom: .22em solid var(--ink); padding-bottom: .2em; }
+.brand h1 { font-family: var(--display); font-weight: 800; font-size: 2.5em; line-height: 1; margin: 0; }
+.brand .sys { font-family: var(--display); font-weight: 700; font-size: .95em; color: var(--accent); }
+.name .write { height: 2.2em; }
+.name .label { font-size: .85em; }
+.id-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr .6fr;
+  gap: .4em .9em;
+}
+.id-grid.two { grid-template-columns: 1fr 1.3fr; }
+.id-grid.xp { grid-template-columns: 1fr 1.3fr .6fr; }
+.portrait {
+  border: .14em dashed var(--rule);
+  border-radius: .35em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: .5em;
+}
+
+/* ---------- page 1 body ---------- */
+.body {
+  display: grid;
+  grid-template-columns: 15.5em 1fr;
+  gap: 1em;
+  flex: 1;
+  min-height: 0;
+}
+.col { display: flex; flex-direction: column; gap: .9em; min-width: 0; }
+
+.abilities { display: flex; flex-direction: column; gap: .45em; }
+.ab {
+  display: grid;
+  grid-template-columns: 1fr 3.3em 2.5em;
+  align-items: center;
+  gap: .45em;
+  padding-block: .15em;
+  border-bottom: .06em solid var(--faint);
+}
+.ab:last-child { border-bottom: 0; }
+.ab-name { font-family: var(--display); font-weight: 800; font-size: 1.12em; line-height: 1.05; }
+.ab-name .hint { display: block; font-family: var(--body); font-size: .6em; line-height: 1.2; margin-top: .15em; }
+.ab .score { height: 3em; border-width: .16em; }
+.ab .mod {
+  width: 2.4em; height: 2.4em;
+  border: .12em solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  justify-self: center;
+}
+.ab-head { display: grid; grid-template-columns: 1fr 3.3em 2.5em; gap: .45em; text-align: center; }
+.ab-head span:first-child { text-align: start; }
+
+.saves .row {
+  display: grid;
+  grid-template-columns: 1fr 2.6em;
+  align-items: center;
+  gap: .5em;
+  padding-block: .22em;
+  border-bottom: .06em solid var(--faint);
+  font-weight: 600;
+  font-size: .92em;
+}
+.saves .row:last-of-type { border-bottom: 0; }
+.saves .cell { height: 1.9em; }
+.saves .note { margin-top: .4em; display: flex; flex-direction: column; gap: .1em; }
+.saves .note .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+/* combat strip */
+.combat {
+  display: grid;
+  grid-template-columns: 1.05fr 1.6fr 1fr 1fr;
+  gap: .7em;
+}
+.stat {
+  border: .14em solid var(--ink);
+  border-radius: .35em;
+  padding: .45em .5em .55em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3em;
+  text-align: center;
+}
+.stat .label { font-size: .82em; }
+.stat .big { width: 100%; height: 3.6em; }
+.shield { position: relative; width: 4.6em; height: 5em; }
+.shield svg { width: 100%; height: 100%; display: block; }
+.hp { display: grid; grid-template-columns: 1fr 1.6fr; gap: .45em; width: 100%; }
+.hp .field { align-items: stretch; }
+.hp .cell { height: 3.6em; }
+.hp .hint { font-size: .7em; text-align: center; }
+
+.howto {
+  background: var(--wash);
+  border-radius: .35em;
+  padding: .5em .8em;
+  font-size: .88em;
+  line-height: 1.4;
+}
+.howto b { color: var(--accent); }
+
+table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.weapons th, .inv th {
+  font-size: .75em;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: start;
+  padding: 0 .4em .25em;
+  border-bottom: .14em solid var(--ink);
+}
+.weapons th.c, .inv th.c { text-align: center; }
+.weapons td, .inv td {
+  height: 2.05em;
+  border-bottom: .07em solid var(--rule);
+  border-inline-start: .07em solid var(--faint);
+  padding: 0;
+}
+.weapons td:first-child, .inv td:first-child { border-inline-start: 0; }
+.weapons .sub th { font-weight: 600; color: var(--rule); font-size: .66em; border-bottom: .14em solid var(--ink); padding-top: 0; }
+
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; }
+.lined-box { flex: 1; min-height: 0; }
+.lined-box .lines { height: 100%; }
+
+.skills .row {
+  display: grid;
+  grid-template-columns: 1fr 2.6em;
+  align-items: center;
+  gap: .4em;
+  font-size: .86em;
+  font-weight: 600;
+  padding-block: .14em;
+  border-bottom: .06em solid var(--faint);
+}
+.skills .row:last-child { border-bottom: 0; }
+.skills .cell { height: 1.55em; position: relative; }
+.skills .cell::after { content: "%"; position: absolute; inset-inline-end: .25em; bottom: .05em; font-size: .7em; color: var(--rule); }
+
+.spells-day { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3em; text-align: center; }
+.spells-day .lvl { font-size: .72em; font-weight: 700; color: var(--accent); }
+.spells-day .cell { height: 2em; }
+.turn { margin-top: .6em; display: flex; flex-direction: column; gap: .15em; }
+.turn .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: .68em;
+  color: var(--rule);
+  border-top: .08em solid var(--faint);
+  padding-top: .35em;
+}
+
+/* ---------- page 2 ---------- */
+.hd2 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2em;
+  align-items: end;
+  border-bottom: .22em solid var(--ink);
+  padding-bottom: .3em;
+}
+.hd2 h1 { font-family: var(--display); font-weight: 800; font-size: 2.2em; line-height: 1; margin: 0; }
+.hd2 .field .write { height: 1.6em; }
+
+.inv-wrap { display: grid; grid-template-columns: 1fr 15.5em; gap: 1em; flex: 1; min-height: 0; }
+.inv td { height: 1.75em; }
+.inv .num { width: 4em; }
+.inv .wt { width: 5em; background: var(--wash); }
+.inv .notes { width: 9em; }
+.inv tfoot td, .inv tr.total td {
+  border-top: .14em solid var(--ink);
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: .9em;
+  padding-inline: .4em;
+  height: 2.4em;
+}
+.inv tfoot .wt, .inv tr.total .wt { background: #fff; border: .14em solid var(--ink); }
+.inv .group td {
+  height: 1.7em;
+  border-bottom: .14em solid var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: .95em;
+  padding-inline: .4em;
+  vertical-align: bottom;
+  background: none;
+}
+
+.coins { display: grid; gap: .3em; }
+.coin {
+  display: grid; align-items: center; gap: .5em;
+  grid-template-columns: 2.1em 4.2em 1fr;
+  grid-template-areas: "disc name cell";
+}
+.coin .disc {
+  grid-area: disc;
+  width: 2.1em; height: 2.1em;
+  border-radius: 50%;
+  border: .14em solid var(--ink);
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: .8em;
+  background: var(--wash);
+}
+.coin .cell { grid-area: cell; width: 100%; height: 1.9em; }
+.coin .hint { grid-area: name; font-size: .8em; }
+
+.armor-rows .row {
+  display: grid;
+  grid-template-columns: 1fr 2.8em 3.2em;
+  gap: .4em;
+  align-items: end;
+  padding-block: .2em;
+}
+.armor-rows .head { font-size: .7em; font-weight: 700; color: var(--accent); align-items: end; }
+.armor-rows .write { border-bottom: .09em solid var(--rule); height: 1.6em; }
+
+.load { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.check { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .9em; }
+.check i { width: 1.1em; height: 1.1em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; background: #fff; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: none; }
+  .desk { padding: 0; gap: 0; display: block; }
+  .screen-note { display: none; }
+  /* Fill the printable width, whatever margins the print dialog adds, and keep the A4 shape: with margin m
+     the sheet is (210 − 2m) × (297 − 2.83m) mm, never taller than the 297 − 2m mm left on the paper. */
+  .sheet { width: 100%; height: auto; aspect-ratio: 210 / 297; box-shadow: none; break-inside: avoid;
+           break-after: page; page-break-after: always; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- class sheets ---------- */
+.num-ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Hebrew dice notation (same as the book's .dice): RTL container, LTR number atoms. */
+.dice { direction: rtl; unicode-bidi: isolate; white-space: nowrap; }
+.dice > span { direction: ltr; unicode-bidi: isolate; }
+.dice > .mod { margin-right: .15em; }
+.class-tag {
+  font-family: var(--display); font-weight: 800; font-size: 1.05em;
+  background: var(--accent); color: var(--paper);
+  padding: .1em .6em .15em; border-radius: .25em;
+}
+.field .filled { border-bottom: .09em solid var(--rule); height: 1.7em; font-family: var(--display); font-weight: 700; font-size: 1.05em; display: flex; align-items: flex-end; padding-bottom: .1em; }
+.strip {
+  display: grid; grid-template-columns: .8fr 1fr 1.3fr 1.6fr; gap: .5em;
+  background: var(--wash); border-radius: .35em; padding: .45em .7em;
+}
+.strip div { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
+.strip b { font-size: .88em; font-weight: 600; line-height: 1.25; }
+.bullets { margin: 0; padding-inline-start: 1.1em; display: flex; flex-direction: column; gap: .3em; font-size: .88em; line-height: 1.35; }
+.bullets b { color: var(--accent); }
+.note-box { background: var(--wash); border-radius: .3em; padding: .45em .6em; font-size: .82em; line-height: 1.35; }
+.note-box b { color: var(--accent); }
+.big-cell { height: 2.6em; }
+.ability-list .row {
+  display: grid; grid-template-columns: 2.2em 1fr auto; gap: .45em; align-items: center;
+  padding-block: .22em; border-bottom: .06em solid var(--faint); font-size: .84em;
+}
+.ability-list .row:last-child { border-bottom: 0; }
+.ability-list .lv {
+  font-weight: 700; font-size: .85em; text-align: center; color: var(--paper); background: var(--ink);
+  border-radius: .25em; padding-block: .1em;
+}
+.ability-list .what b { display: block; font-size: 1.05em; }
+.ability-list .what span { color: var(--rule); font-size: .9em; }
+.dots { display: flex; gap: .25em; }
+.dots i { width: .95em; height: .95em; border: .12em solid var(--ink); border-radius: 50%; display: inline-block; background: #fff; }
+
+/* reference page */
+.ref-intro { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; }
+.ref table { font-size: .8em; }
+.ref th {
+  font-size: .82em; font-weight: 700; color: var(--accent); text-align: center;
+  padding: .2em .25em .3em; border-bottom: .16em solid var(--ink); line-height: 1.15; vertical-align: bottom;
+}
+.ref th.grp { border-bottom: .08em solid var(--rule); padding-bottom: .15em; }
+.ref td { text-align: center; height: 1.38em; padding: 0 .2em; border-bottom: .06em solid var(--faint); white-space: nowrap; }
+.ref tbody tr:nth-child(odd) td { background: var(--wash); }
+.ref tbody tr:nth-child(5n) td { border-bottom: .12em solid var(--rule); }
+.ref td.lv { font-weight: 700; font-family: var(--display); font-size: 1.1em; }
+.ref td.sep, .ref th.sep { border-inline-start: .12em solid var(--rule); }
+.ref td.txt { text-align: start; }
+.ref .legend { font-size: .72em; color: var(--rule); margin-top: .3em; }
+.find-row { font-size: .85em; font-weight: 600; }
+.find-row b { color: var(--accent); }
+
+/* spell page */
+.spellbook td { height: 2.2em; border-bottom: .07em solid var(--rule); border-inline-start: .07em solid var(--faint); padding: 0; }
+.spellbook td:first-child { border-inline-start: 0; }
+.spellbook th {
+  font-size: .75em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .4em .25em; border-bottom: .14em solid var(--ink);
+}
+.spellbook th.c { text-align: center; }
+.spellbook td.chk { text-align: center; vertical-align: middle; }
+.spellbook td.chk i { width: 1em; height: 1em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; vertical-align: middle; background: #fff; }
+
+/* magic-user spell list */
+.spell-list { font-size: .92em; }
+.spell-list th {
+  font-size: .78em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .4em .25em; border-bottom: .14em solid var(--ink);
+}
+.spell-list th.c { text-align: center; }
+.spell-list td { height: 1.62em; padding: 0 .4em; border-bottom: .06em solid var(--faint); font-size: .9em; color: var(--rule); }
+.spell-list td.sname { color: var(--ink); font-weight: 600; font-size: 1em; }
+.spell-list td.chk { text-align: center; vertical-align: middle; padding: 0; border-inline-end: .06em solid var(--faint); }
+.spell-list td.chk i { width: 1.05em; height: 1.05em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; vertical-align: middle; background: #fff; }
+.spell-list tbody tr:not(.group):nth-child(even) td { background: var(--wash); }
+.spell-list .group td {
+  height: 2em; vertical-align: bottom; padding: 0 .3em .15em;
+  font-family: var(--display); font-weight: 800; font-size: 1.05em; color: var(--accent);
+  border-bottom: .14em solid var(--ink); background: none;
+}
+.tag {
+  font-size: .68em; font-weight: 700; color: var(--paper); background: var(--accent);
+  border-radius: .25em; padding: .05em .4em; margin-inline-start: .3em; vertical-align: .1em; white-space: nowrap;
+}
+.tag.light { color: var(--accent); background: none; border: .1em solid var(--accent); }
+.custom-spells .spell-list td { height: 2.3em; border-bottom: .07em solid var(--rule); border-inline-start: .06em solid var(--faint); background: none !important; }
+.custom-spells .spell-list td:first-child { border-inline-start: 0; }
+
+/* blank sheet: write-in skill names */
+.skills .row .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+/* ---------- Rules Cyclopedia additions ---------- */
+.ref.dense table { font-size: .74em; }
+.ref.dense td { height: 1.3em; }
+.ref tbody tr.rank td.lv { color: var(--rule); }
+.ref .turn-table td { font-weight: 600; }
+.ref .turn-table th.undead { white-space: nowrap; }
+.thac0-note { font-size: .78em; color: var(--rule); }
+
+/* ---------- fields the player can fill in on screen (sheet.js) ---------- */
+.fill {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 0; border-radius: 0; margin: 0; width: 100%; min-width: 0;
+  appearance: none; -webkit-appearance: none; outline: none;
+}
+.field .write.fill {
+  border-bottom: .09em solid var(--rule);
+  font-family: var(--display); font-weight: 700; font-size: 1.05em;
+  height: 1.62em; padding: 0 .15em .05em; line-height: 1;
+}
+.field select.fill { cursor: pointer; }
+.name .write.fill { font-size: 1.35em; height: 1.63em; }
+.ab .score { display: grid; }
+.ab .score .fill {
+  height: 100%; text-align: center;
+  font-family: var(--display); font-weight: 800; font-size: 1.45em;
+}
+.ab .mod { display: grid; place-items: center; }
+.ab .mod output {
+  direction: ltr; unicode-bidi: isolate;
+  font-family: var(--display); font-weight: 800; font-size: 1.1em; line-height: 1;
+}
+.portrait { position: relative; overflow: hidden; padding: 0; }
+.portrait-pick {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 .4em .5em; text-align: center; cursor: pointer;
+}
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portrait img[hidden] { display: none; }
+.portrait.has-img { border-style: solid; }
+.portrait.has-img .hint { display: none; }
+.portrait-clear {
+  position: absolute; bottom: .5em; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: 700 .72em var(--body); box-shadow: 0 1px 3px rgba(0,0,0,.3); color: var(--paper); background: var(--accent);
+  border: 0; border-radius: .3em; padding: .25em .55em; cursor: pointer;
+}
+.portrait-clear[hidden] { display: none; }
+.clear-all {
+  font: inherit; color: inherit; background: transparent; cursor: pointer;
+  border: 1px solid currentColor; border-radius: 6px; padding: 0 8px; margin-inline-start: 4px;
+}
+@media screen {
+  .fill:hover, .fill:focus { background: #f6ecd9; }
+  .ab .score:focus-within { box-shadow: 0 0 0 .15em #e3c9a4; }
+  .portrait-pick:hover { background: #f6ecd9; }
+  .portrait.has-img .portrait-pick:hover { background: transparent; }
+}
+@media print {
+  .screen-only { display: none !important; }
+}
+
+/* physical description row and the hand-filled attack roll row (page 1) */
+.id-grid.five { grid-template-columns: repeat(5, 1fr); }
+.combat { grid-template-columns: 1.05fr 1.6fr 1fr; }
+.combat .stat .big, .combat .hp .cell { height: 3em; }
+.combat .shield { width: 3.9em; height: 4.2em; }
+.thac0 table { table-layout: fixed; }
+.thac0 th { font-size: .78em; font-weight: 700; text-align: center; height: 1.4em; }
+.thac0 th.lbl { width: 8.6em; text-align: right; padding-left: .7em; color: var(--accent); white-space: nowrap; font-size: .74em; }
+.thac0 tbody td { height: 2.1em; border: .07em solid var(--rule); background: #fff; }
+.thac0 tfoot td { font-size: .6em; font-weight: 700; text-align: center; color: var(--accent); padding-top: .1em; }
+.thac0 th.zero { color: var(--accent); }
+.thac0 tbody td.zero { border: .16em solid var(--ink); }
+
+/* the character name copied onto later pages (sheet.js, data-copy) */
+.write.copy {
+  font-family: var(--display); font-weight: 700; font-size: 1.05em; line-height: 1;
+  display: flex; align-items: flex-end; padding: 0 .15em .1em; overflow: hidden; white-space: nowrap;
+}
+.hd2 .field .write.copy { height: 1.52em; }
+
+/* Ascending AC copies (sheets/*-aac.html): tag in the title and the attack bonus panel instead of the THAC0 row. */
+.brand .tags { display: flex; align-items: baseline; gap: .4em; }
+.aac-tag {
+  font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
+  border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
+}
+/* Titles and both rows are children of one grid, so the columns are shared and the titles stay over their boxes. */
+.aac-grid {
+  display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
+  align-items: center; gap: .25em .3em; margin-top: .2em;
+}
+.aac-grid .head { text-align: center; white-space: nowrap; }
+.aac-bonus .what { font-weight: 700; font-size: .9em; }
+.aac-bonus .cell { height: 1.85em; }
+.aac-bonus .cell.total { border-width: .16em; }
+.aac-bonus .op { text-align: center; font-weight: 700; color: var(--accent); }
+.aac-bonus .row .hint { font-size: .72em; }
+/* ---------- ruler sheets: dominion and army (rulers.py, rulers.js) ---------- */
+.r-doc, .r-forces { width: 100%; display: grid; justify-items: center; gap: 24px; }
+.r-sheet .page { gap: .8em; }
+.r-head { display: flex; flex-direction: column; gap: .45em; }
+.r-head .brand h1 { font-size: 2.3em; }
+.r-fields { display: grid; grid-template-columns: 1.4fr 1.2fr .9fr 1.2fr .9fr; gap: .4em .8em; }
+.r-fields-3 { grid-template-columns: 1.4fr 1fr 1fr; }
+.r-out { direction: ltr; unicode-bidi: isolate; font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.r-big { font-size: 1.25em; font-weight: 800; }
+.r-huge { font-size: 2.1em; font-weight: 800; line-height: 1; }
+.r-table th {
+  font-size: .72em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .35em .2em; border-bottom: .14em solid var(--ink); vertical-align: bottom;
+}
+.r-table th.c, .r-table td.c { text-align: center; }
+.r-table td { height: 1.85em; border-bottom: .07em solid var(--rule); border-inline-start: .07em solid var(--faint); padding: 0 .3em; font-size: .92em; }
+.r-table td:first-child { border-inline-start: 0; }
+.r-table td .fill { height: 1.75em; font-weight: 600; }
+.r-table td select.fill { cursor: pointer; }
+.r-table td.n .fill, .fill.num { text-align: center; }
+.r-table td.n, .r-table td.f { width: 3.6em; text-align: center; }
+.r-table td.o { text-align: center; background: var(--wash); width: 6em; }
+.r-table tfoot td { border-top: .14em solid var(--ink); border-bottom: 0; font-weight: 700; height: 2em; }
+.r-table .w-type { width: 6.5em; } .r-table .w-role { width: 9em; } .r-table .w-role2 { width: 5.5em; }
+.r-table .w-lvl { width: 7em; } .r-table .w-pay { width: 6em; } .r-table .w-n { width: 3.5em; }
+.r-table td.o .r-out.on { color: #b3261e; }
+.r-table td.o .r-out.on::after { content: " !"; }
+.r-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6em; margin-top: .5em; }
+.r-stats > div { display: flex; flex-direction: column; gap: .1em; background: var(--wash); border-radius: .3em; padding: .3em .5em; }
+.r-stats .r-out { font-size: 1.15em; }
+.r-note { margin: .45em 0 0; line-height: 1.35; }
+.r-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6em; padding-block: .14em; min-height: 1.9em; border-bottom: .06em solid var(--faint); font-weight: 600; font-size: .92em; }
+.r-line:last-child { border-bottom: 0; }
+.r-line > span:first-child { display: flex; flex-direction: column; }
+.r-line .hint { font-size: .72em; font-weight: 400; }
+.r-line .r-out { min-width: 4.5em; text-align: center; }
+.r-total { border-top: .14em solid var(--ink); border-bottom: 0; margin-top: .2em; padding-top: .3em; }
+.r-muted { color: var(--rule); }
+.r-sep { height: .3em; border-bottom: .14em solid var(--ink); margin-bottom: .2em; }
+.fill.r-small { width: 4.2em; height: 1.75em; border: .1em solid var(--rule); border-radius: .2em; background: #fff; text-align: center; }
+.fill.r-mid { width: 6.5em; height: 1.75em; border: .1em solid var(--rule); border-radius: .2em; background: #fff; padding-inline: .3em; }
+.r-pair { display: flex; align-items: center; gap: .35em; }
+.r-check { display: inline-flex; align-items: center; gap: .4em; cursor: pointer; }
+.r-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.r-check i { width: 1.1em; height: 1.1em; border: .12em solid var(--ink); border-radius: .2em; background: #fff; display: inline-grid; place-items: center; flex: none; }
+.r-check input:checked + i::after { content: "✓"; font-style: normal; font-weight: 800; font-size: .85em; line-height: 1; }
+.r-check input:focus-visible + i { box-shadow: 0 0 0 .15em #e3c9a4; }
+.r-strip { display: grid; grid-template-columns: 1.4fr auto 1fr auto 1fr auto 1.2fr; align-items: end; gap: .5em; border: .14em solid var(--ink); border-radius: .35em; padding: .5em .75em; }
+.r-strip > div { display: flex; flex-direction: column; gap: .15em; }
+.r-strip .r-out { border-bottom: .09em solid var(--rule); height: 1.5em; text-align: center; }
+.r-strip .op { font-size: 1.4em; font-weight: 800; padding-bottom: .1em; }
+.r-strip p { grid-column: 1 / -1; margin: 0; }
+.r-conf { flex: 1; min-height: 0; }
+.r-conf-grid { display: grid; grid-template-columns: 1fr 15em; gap: 1em; }
+.r-base { display: flex; align-items: end; gap: .35em; margin-bottom: .5em; flex-wrap: wrap; }
+.r-ab { display: flex; flex-direction: column; align-items: center; gap: .1em; }
+.r-ab .fill, .r-ab .r-out { width: 3em; height: 1.9em; border: .12em solid var(--ink); border-radius: .25em; background: #fff; text-align: center; display: grid; place-items: center; }
+.r-ab .label { font-size: .66em; }
+.r-base .op { font-weight: 800; padding-bottom: .4em; }
+.r-adjs { display: grid; grid-template-columns: 1fr 1fr; gap: .2em .8em; margin-top: .15em; }
+.r-adj { display: grid; grid-template-columns: 1fr 3.5em; gap: .3em; }
+.r-adj .fill { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.r-level { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2em; background: var(--wash); border-radius: .35em; padding: .5em; }
+.r-level b { font-family: var(--display); font-size: 1.3em; color: var(--accent); }
+.r-conf-text { margin: 0; font-size: .78em; line-height: 1.35; }
+.r-ref { flex: 1; min-height: 0; }
+.r-cols { columns: 2; column-gap: 1.6em; margin: 0; padding: 0; list-style: none; font-size: .8em; line-height: 1.35; }
+.r-cols li { break-inside: avoid; padding-block: .12em; }
+.r-reftable td { height: auto; padding: .28em .4em; font-size: .85em; line-height: 1.3; vertical-align: top; }
+.r-reftable td.nw { white-space: nowrap; }
+.r-reftable tr.on td { background: #f6ecd9; }
+.r-reftable tr.on td:first-child { box-shadow: inset -.3em 0 0 var(--accent); }
+.r-gap { margin-top: .7em; }
+.r-small-text { margin: 0 0 .35em; font-size: .8em; line-height: 1.38; }
+.r-small-text b { color: var(--accent); }
+.r-comp td.f, .r-comp th.f { width: 3.1em; padding-inline: 0; }
+.r-comp th.f { font-size: .62em; text-align: center; line-height: 1.1; }
+.r-comp td.f { text-align: center; }
+.r-pct { font-size: .75em; }
+.r-under { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-top: .45em; font-size: .88em; font-weight: 600; }
+.r-warn { color: #b3261e; font-size: .85em; }
+.r-three { display: grid; grid-template-columns: 1fr 1.25fr 1.15fr; gap: .8em; }
+.r-three .field { margin-bottom: .35em; }
+.r-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35em; text-align: center; }
+.r-mini label { display: flex; flex-direction: column; gap: .1em; }
+.r-mini .label { font-size: .64em; }
+.r-mini .fill { height: 1.9em; border: .12em solid var(--ink); border-radius: .25em; background: #fff; text-align: center; font-weight: 700; }
+.fill.r-lineinp { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.r-rating { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.1em; }
+.r-factors .r-line .r-out { min-width: 3em; }
+.r-factors b[data-out] { font-family: var(--display); color: var(--accent); font-size: 1.05em; }
+.r-conds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .1em .8em; font-size: .76em; line-height: 1.25; }
+.r-conds li { padding: .15em .3em; border-radius: .2em; position: relative; padding-inline-start: 1.4em; }
+.r-conds li::before { content: ""; position: absolute; inset-inline-start: .25em; top: .3em; width: .8em; height: .8em; border: .1em solid var(--ink); border-radius: .15em; background: #fff; }
+.r-conds li.on { background: #f6ecd9; }
+.r-conds li.on::after { content: "✓"; position: absolute; inset-inline-start: .3em; top: .1em; font-weight: 800; font-size: .95em; }
+.r-conds b { color: var(--accent); }
+.r-br-sum { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: .5em; margin-top: .55em; }
+.r-br-sum > div { display: flex; flex-direction: column; align-items: center; gap: .1em; background: var(--wash); border-radius: .3em; padding: .3em; }
+.r-br-sum .r-out { font-size: 1.2em; }
+.r-br-sum .r-huge { font-size: 1.9em; }
+.r-br-sum .hint { font-size: .62em; }
+.r-del { font: 700 .72em var(--body); color: var(--accent); background: transparent; border: .12em solid var(--accent); border-radius: .3em; padding: .2em .6em; cursor: pointer; margin-inline-start: auto; margin-inline-end: .8em; }
+.r-del[hidden] { display: none; }
+.r-sum td { height: 1.9em; }
+.r-battle { flex: 1; min-height: 0; }
+.r-crt td { height: auto; padding: .2em .2em; font-size: .78em; }
+.r-crt th { font-size: .66em; text-align: center; padding-inline: .15em; }
+.r-crt tbody tr:nth-child(n+5):nth-child(-n+9) td { background: var(--wash); }
+.r-tc td { padding-block: .2em; }
+.r-echo { display: flex; align-items: end; font-family: var(--display); font-weight: 700; }
+.r-ratio td { font-size: .74em; padding: .15em .1em; white-space: nowrap; }
+.r-ratio td:nth-child(even) { font-weight: 700; color: var(--accent); }
+.r-ratio { margin-bottom: .5em; }
+@media print {
+  .r-doc, .r-forces { display: block; }
+  .fill::placeholder { color: transparent; }
+  .r-check input:focus-visible + i { box-shadow: none; }
+  .r-reftable tr.on td, .r-conds li.on { background: transparent; }
+}
+
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+</head>
+<body>
+<div class="desk" dir="rtl" lang="he">
+  <p class="screen-note"><a href="../index.html">← חזרה לאוגדן הכללים</a> · <a href="referee-screen-landscape.html">אותו מסך לרוחב הדף</a><br>ארבעה לוחות, לוח בכל דף, מלוח 1 מימין. להדפסה: Ctrl+P ← גודל נייר A4, לאורך (Portrait), שוליים: ללא, הדפסה חד-צדדית. מכניסים לכיסים של מסך שקוף או מדביקים זה לצד זה על קרטון.<br><small>עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</small></p>
+<style>/* Referee screen (sheets/referee-screen*.html). One panel per A4 sheet, portrait or landscape (.sheet.land).
+   Text is sized so it prints at the same physical size in both: 1.3cqi of 210 mm = 2.73 mm;
+   on a 297 mm wide landscape sheet that is 1.3 × 210 / 297 cqi. */
+.sheet.land { width: min(297mm, 100%); aspect-ratio: 297 / 210; }
+@media print { .sheet.land { aspect-ratio: 297 / 210; } }
+
+.s-page {
+  --fs: 1.3cqi;
+  font: 400 var(--fs)/1.22 var(--body);
+  box-sizing: border-box; height: 100%;
+  padding: 2.2em 2.4em 1.6em;
+  display: flex; flex-direction: column; gap: .7em;
+}
+.land .s-page { --fs: calc(1.3cqi * 210 / 297); }
+
+.s-head {
+  display: flex; align-items: baseline; gap: 1em;
+  border-bottom: .16em solid var(--ink); padding-bottom: .3em;
+}
+.s-head h2 { margin: 0; font: 800 1.9em/1 var(--display); flex: 1; }
+.s-brand, .s-n { font-weight: 700; font-size: .9em; color: var(--accent); letter-spacing: .02em; }
+.s-n { color: var(--rule); }
+.s-foot { font-size: .75em; color: var(--rule); border-top: .07em solid var(--rule); padding-top: .25em; }
+
+.s-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1em; }
+.s-row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 1.6em; }
+.s-col { min-width: 0; display: flex; flex-direction: column; gap: 1em; }
+
+.s-block h3 {
+  margin: 0 0 .3em; font: 800 1.2em/1.15 var(--display);
+  border-bottom: .07em solid var(--rule); padding-bottom: .15em;
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5em;
+}
+.s-pg { font: 600 .65em var(--body); color: var(--rule); }
+.s-sub { margin: .35em 0 .1em; font-weight: 700; color: var(--accent); font-size: .9em; }
+.s-note { margin: .3em 0 0; font-size: .88em; color: #4a433c; }
+
+.s-block table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.s-block th { font-weight: 700; color: var(--accent); text-align: center; padding: .1em .2em; line-height: 1.1;
+  border-bottom: .1em solid var(--ink); vertical-align: bottom; }
+.s-block td { text-align: center; padding: .08em .2em; border-bottom: .05em solid var(--faint); }
+.s-block tbody tr:nth-child(even) td { background: var(--wash); }
+.s-block td:first-child, .s-block th:first-child { text-align: right; }
+
+/* attack rolls: AC columns tight, the THAC0 0 column marked */
+.t-atk td, .t-atk th { padding-inline: .05em; font-variant-numeric: tabular-nums; }
+.t-atk td:first-child { white-space: nowrap; font-weight: 600; }
+.t-atk.t-chars td:nth-child(-n+4) { white-space: nowrap; font-weight: 600; font-size: .92em; }
+.t-atk.t-chars th:nth-child(-n+4) { font-size: .85em; }
+.t-atk.t-chars td:nth-child(4), .t-atk.t-chars th:nth-child(4) { border-left: .07em solid var(--rule); }
+.t-atk td:first-child, .t-atk th:first-child { border-left: .07em solid var(--rule); }
+
+.t-two td:last-child, .t-three td:not(:first-child) { white-space: nowrap; }
+.t-react td:last-child, .t-chance td:nth-child(-n+2), .t-cond td { text-align: right; }
+.t-cond td:first-child { font-weight: 600; }
+.t-saves td:first-child, .t-enc td:first-child, .t-travel td:first-child, .t-xp td:first-child, .t-dist td:nth-child(-n+2),
+.t-evade td:first-child { white-space: nowrap; }
+.s-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1em; }
+
+.s-steps { margin: 0; padding-inline-start: 1.2em; }
+.s-steps li { margin: .05em 0; }
+.s-steps li::marker { font-weight: 700; color: var(--accent); }
+.s-rules { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2em .7em; }
+.s-rules dt { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.s-rules dd { margin: 0; }
+.s-block + .s-block { margin-top: 0; }
+
+.t-turn td, .t-turn th { padding-inline: .05em; }
+.t-turn td:first-child { font-weight: 600; white-space: nowrap; }
+.t-man td { text-align: right; }
+.t-man td:first-child { font-weight: 600; }
+.s-six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 .8em; }
+.t-dng { font-size: .86em !important; }
+.t-dng th:first-child { white-space: nowrap; }
+.t-dng td { white-space: nowrap; padding-inline: .1em; }
+.t-dng td:nth-child(2) { text-align: right; white-space: normal; width: 100%; }
+.t-dng td:first-child { color: var(--rule); }
+.t-wild td { font-size: .92em; }
+.t-wild td:first-child { white-space: nowrap; font-weight: 600; }
+.s-dim { color: var(--rule); font-size: .9em; }
+</style><section class="sheet"><div class="s-page"><header class="s-head"><span class="s-brand">מסך שליט המבוך</span><h2>קרב</h2><span class="s-n">לוח 1 מתוך 4</span></header><div class="s-body"><div class="s-row" style="--cols:1"><div class="s-col"><section class="s-block" id="b-atk-m"><h3>גלגולי התקפה: מפלצות <span class="s-pg">עמ׳ <span class="num-ltr">107</span></span></h3><table class="t-atk"><thead><tr><th>קב״פ \ דרג״ש</th><th>9</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th><th><span class="num-ltr">−1</span></th><th><span class="num-ltr">−2</span></th><th><span class="num-ltr">−3</span></th><th><span class="num-ltr">−4</span></th><th><span class="num-ltr">−5</span></th></tr></thead><tbody><tr><td>אדם רגיל</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>21</td></tr><tr><td>עד 1</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td></tr><tr><td>1+ עד 2</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td><td>20</td></tr><tr><td>2+ עד 3</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td></tr><tr><td>3+ עד 4</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td></tr><tr><td>4+ עד 5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr><tr><td>5+ עד 6</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr><tr><td>6+ עד 7</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr><tr><td>7+ עד 8</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr><tr><td>8+ עד 9</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr><tr><td>9+ עד 11</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr><tr><td>11+ עד 13</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr><tr><td>13+ עד 15</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr><tr><td>15+ עד 17</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr><tr><td>17+ עד 19</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr><tr><td>19+ עד 21</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr><tr><td>21+ עד 23</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><td>23+ עד 25</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><td>25+ עד 27</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td>27+ עד 29</td><td>4*</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td>29+ עד 31</td><td>5*</td><td>4*</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>31+ עד 33</td><td>6*</td><td>5*</td><td>4*</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td></tr><tr><td>33+ עד 35</td><td>7*</td><td>6*</td><td>5*</td><td>4*</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td></tr><tr><td>35+ ומעלה</td><td>8*</td><td>7*</td><td>6*</td><td>5*</td><td>4*</td><td>3*</td><td>2*</td><td>1*</td><td>0*</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr></tbody></table><p class="s-note">* פוגע בכל גלגול חוץ מ־1 טבעי, ונזק נוסף כמספר (אפשרי). 20 טבעי תמיד פוגע, 1 תמיד מחטיא. דרג״ש אחר: ref/combat.html.</p></section></div></div><div class="s-row" style="--cols:1"><div class="s-col"><section class="s-block" id="b-atk-c"><h3>גלגולי התקפה: דמויות <span class="s-pg">עמ׳ <span class="num-ltr">106</span></span></h3><table class="t-atk t-chars"><thead><tr><th>לוחם</th><th>כוהן גנב דרואיד</th><th>קוסם</th><th>דרגת<br>התקפה</th><th>9</th><th>8</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th><th><span class="num-ltr">−1</span></th><th><span class="num-ltr">−2</span></th><th><span class="num-ltr">−3</span></th><th><span class="num-ltr">−4</span></th><th><span class="num-ltr">−5</span></th></tr></thead><tbody><tr><td>אדם רגיל</td><td></td><td></td><td></td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td><td>21</td></tr><tr><td><span class="num-ltr">1–3</span></td><td><span class="num-ltr">1–4</span></td><td><span class="num-ltr">1–5</span></td><td></td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td><td>20</td><td>20</td></tr><tr><td><span class="num-ltr">4–6</span></td><td><span class="num-ltr">5–8</span></td><td><span class="num-ltr">6–10</span></td><td></td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>20</td><td>20</td></tr><tr><td><span class="num-ltr">7–9</span></td><td><span class="num-ltr">9–12</span></td><td><span class="num-ltr">11–15</span></td><td>א</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr><tr><td></td><td></td><td></td><td>ב</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td></tr><tr><td><span class="num-ltr">10–12</span></td><td><span class="num-ltr">13–16</span></td><td><span class="num-ltr">16–20</span></td><td>ג</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr><tr><td></td><td></td><td></td><td>ד</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr><tr><td><span class="num-ltr">13–15</span></td><td><span class="num-ltr">17–20</span></td><td><span class="num-ltr">21–25</span></td><td>ה</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr><tr><td></td><td></td><td></td><td>ו</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr><tr><td><span class="num-ltr">16–18</span></td><td><span class="num-ltr">21–24</span></td><td><span class="num-ltr">26–30</span></td><td>ז</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr><tr><td></td><td></td><td></td><td>ח</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr><tr><td><span class="num-ltr">19–21</span></td><td><span class="num-ltr">25–28</span></td><td><span class="num-ltr">31–35</span></td><td>ט</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr><tr><td></td><td></td><td></td><td>י</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr><tr><td><span class="num-ltr">22–24</span></td><td><span class="num-ltr">29–32</span></td><td>36</td><td>כ</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr><tr><td></td><td></td><td></td><td>ל</td><td>1†</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><td><span class="num-ltr">25–27</span></td><td><span class="num-ltr">33–35</span></td><td></td><td>מ</td><td>2†</td><td>1†</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><td><span class="num-ltr">28–30</span></td><td>36</td><td></td><td></td><td>4†</td><td>3†</td><td>2†</td><td>1†</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td><span class="num-ltr">31–33</span></td><td></td><td></td><td></td><td>6†</td><td>5†</td><td>4†</td><td>3†</td><td>2†</td><td>1†</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>3</td><td>4</td></tr><tr><td><span class="num-ltr">34–36</span></td><td></td><td></td><td></td><td>8†</td><td>7†</td><td>6†</td><td>5†</td><td>4†</td><td>3†</td><td>2†</td><td>1†</td><td>0†</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr></tbody></table><p class="s-note">לוחם: גם גמד, אלף וזוטון עד רמת השם ומיסטיקן עד דרגה 16. † נזק נוסף כמספר (אפשרי).</p></section></div></div><div class="s-row" style="--cols:2"><div class="s-col"><section class="s-block" id="b-seq"><h3>סדר סיבוב הקרב <span class="s-pg">עמ׳ <span class="num-ltr">102</span></span></h3><ol class="s-steps"><li>יוזמה: כל צד <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>, הגבוה פועל ראשון. צד מופתע מפסיד. שוויון – הכול בו־זמנית.</li><li>הצד הראשון: מוראל → תנועה → כלי קליעים → לחשים → קפא״פ.</li><li>הצד השני: אותם חמישה שלבים.</li><li>תוצאות מיוחדות: נסיגה, כניעה, כישורים.</li></ol><p class="s-note">סיבוב = 10 שניות, פעולה אחת. מהירות היתקלות = ⅓ מהרגילה; ריצה = פי 3, בלי התקפה.</p></section></div><div class="s-col"><section class="s-block" id="b-mods"><h3>התאמות להתקפה <span class="s-pg">עמ׳ <span class="num-ltr">108-109</span></span></h3><table class="t-two"><thead><tr><th>מצב</th><th>התאמה</th></tr></thead><tbody><tr><td>התקפה מאחור</td><td><span class="num-ltr">+2</span>*</td></tr><tr><td>התוקף לא רואה את המטרה</td><td><span class="num-ltr">−4</span></td></tr><tr><td>מפלצת גדולה מגודל אדם תוקפת זוטון</td><td><span class="num-ltr">−1</span></td></tr><tr><td>המטרה עייפה</td><td><span class="num-ltr">+2</span></td></tr><tr><td>התוקף עייף</td><td><span class="num-ltr">−2</span></td></tr><tr><td>טווח קצר / בינוני / ארוך</td><td><span class="num-ltr">−1 / 0 / +1</span></td></tr></tbody></table><p class="s-note">* מתעלמים ממגן המטרה. עייפות – אחרי ריצה או מאמץ.</p><table class="t-three"><thead><tr><th>מחסה</th><th>רך</th><th>נוקשה</th></tr></thead><tbody><tr><td>רבע</td><td><span class="num-ltr">−1</span></td><td><span class="num-ltr">−2</span></td></tr><tr><td>חצי</td><td><span class="num-ltr">−2</span></td><td><span class="num-ltr">−4</span></td></tr><tr><td>שלושה רבעים</td><td><span class="num-ltr">−3</span></td><td><span class="num-ltr">−6</span></td></tr><tr><td>מחסה מלא</td><td><span class="num-ltr">−4</span></td><td>אי אפשר לפגוע</td></tr></tbody></table><p class="s-note">כוח – לפגיעה ולנזק בקפא״פ; זריזות – לפגיעה בקליעים ובנשק מוטל (טבלת התכונות, לוח 4).</p></section></div></div></div><footer class="s-foot">אוגדן הכללים · itaiag.github.io/rc-sheets</footer></div></section><section class="sheet"><div class="s-page"><header class="s-head"><span class="s-brand">מסך שליט המבוך</span><h2>הצלה, מוראל ותמרונים</h2><span class="s-n">לוח 2 מתוך 4</span></header><div class="s-body"><div class="s-row" style="--cols:2"><div class="s-col"><section class="s-block" id="b-saves"><h3>גלגולי הצלה: לוחם ומפלצות <span class="s-pg">עמ׳ <span class="num-ltr">105, 109</span></span></h3><table class="t-saves"><thead><tr><th>לוחם / קב״פ</th><th>מוות<br>רעל</th><th>בדידי<br>קסם</th><th>שיתוק<br>התאבנות</th><th>נשיפת<br>דרקון</th><th>קנה מטה<br>לחש</th></tr></thead><tbody><tr><td>אדם רגיל</td><td>14</td><td>15</td><td>16</td><td>17</td><td>17</td></tr><tr><td><span class="num-ltr">1–3</span></td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr><tr><td><span class="num-ltr">4–6</span></td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td></tr><tr><td><span class="num-ltr">7–9</span></td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr><tr><td><span class="num-ltr">10–12</span></td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr><tr><td><span class="num-ltr">13–15</span></td><td>6</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><td><span class="num-ltr">16–18</span></td><td>5</td><td>6</td><td>6</td><td>7</td><td>8</td></tr><tr><td><span class="num-ltr">19–21</span></td><td>5</td><td>5</td><td>6</td><td>6</td><td>7</td></tr><tr><td><span class="num-ltr">22–24</span></td><td>4</td><td>5</td><td>5</td><td>5</td><td>6</td></tr><tr><td><span class="num-ltr">25–27</span></td><td>4</td><td>4</td><td>5</td><td>4</td><td>5</td></tr><tr><td><span class="num-ltr">28–30</span></td><td>3</td><td>4</td><td>4</td><td>3</td><td>4</td></tr><tr><td><span class="num-ltr">31–33</span></td><td>3</td><td>3</td><td>3</td><td>2</td><td>3</td></tr><tr><td><span class="num-ltr">34–36</span></td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr></tbody></table><p class="s-note"><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">20</span></span></span>, שווה למספר או יותר – הצלה. מפלצת: לפי "ניצל כמו"; אם אין – נבונה ניצלת כלוחם בדרגה כקב״פ שלה, ובתבונת חיה – כלוחם בחצי מהקב״פ (מעגלים למעלה). השפעה שלא ברשימה – לפי הדומה לה.</p></section><section class="s-block" id="b-cond"><h3>מצבים מיוחדים <span class="s-pg">עמ׳ <span class="num-ltr">150-151</span></span></h3><table class="t-cond"><thead><tr><th>מצב</th><th>התקפה</th><th>דרג״ש</th><th>הצלה</th><th>תנועה</th></tr></thead><tbody><tr><td>עיוור</td><td><span class="num-ltr">−6</span></td><td><span class="num-ltr">+4</span></td><td><span class="num-ltr">−4</span></td><td>⅓ (עם מדריך ⅔)</td></tr><tr><td>מול יריב בלתי נראה</td><td><span class="num-ltr">−6</span></td><td>–</td><td>–</td><td>–</td></tr><tr><td>על הקרקע</td><td><span class="num-ltr">−2</span> (תוקפיו <span class="num-ltr">+4</span>)</td><td>–</td><td><span class="num-ltr">−4</span></td><td>סיבוב לקום</td></tr><tr><td>מהומם</td><td>אין בתור הראשון, אחר כך <span class="num-ltr">−4</span></td><td><span class="num-ltr">+4</span></td><td><span class="num-ltr">−4</span></td><td>⅓</td></tr><tr><td>משותק</td><td>אין (פוגעים בו אוטומטית)</td><td>9 מול ירי</td><td>–</td><td>אין</td></tr><tr><td>ישן</td><td>אין (נשק חד הורג)</td><td>9 מול ירי</td><td>–</td><td>אין</td></tr></tbody></table></section></div><div class="s-col"><section class="s-block" id="b-morale"><h3>מוראל <span class="s-pg">עמ׳ <span class="num-ltr">102-103</span></span></h3><p class="s-note"><span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></span>: שווה לערך או פחות – ממשיכים; יותר – בורחים או נכנעים. 2 – לא נלחם, 12 – עד המוות.</p><p class="s-sub">בודקים</p><ol class="s-steps"><li>בפגיעה הראשונה (נקודה או יותר)</li><li>כשיורד לרבע מנקודות הפגיעה</li><li>במוות הראשון בכל צד</li><li>כשמחצית מהצד לא יכולה לפעול</li><li>בתחילת התחמקות, ובמרדף כל 5 סיבובים</li></ol><p class="s-note">התאמה לערך (עד <span class="num-ltr">±2</span>): הרגו דמות ולא איבדו איש <span class="num-ltr">+2</span>; הרגו ואיבדו <span class="num-ltr">+1</span>; הדמויות בקסם רב שאין למפלצות <span class="num-ltr">−1</span>.</p><table class="t-two"><thead><tr><th>אופי</th><th>מוראל</th></tr></thead><tbody><tr><td>פחדן כפייתי</td><td><span class="num-ltr">2</span></td></tr><tr><td>תמיד חושש או זהיר מאוד</td><td><span class="num-ltr">3–5</span></td></tr><tr><td>חסר מוטיבציה</td><td><span class="num-ltr">6</span></td></tr><tr><td>חסר עניין</td><td><span class="num-ltr">7</span></td></tr><tr><td>רגיל</td><td><span class="num-ltr">8</span></td></tr><tr><td>אמיץ, החלטי או עקשן</td><td><span class="num-ltr">9–11</span></td></tr><tr><td>אמיץ עד טירוף או שיכור קרב</td><td><span class="num-ltr">12</span></td></tr></tbody></table></section><section class="s-block" id="b-man"><h3>תמרונים <span class="s-pg">עמ׳ <span class="num-ltr">103-105</span></span></h3><table class="t-man"><thead><tr><th>תמרון</th><th>שלב</th><th>מי</th></tr></thead><tbody><tr><td>הטלה</td><td>קרב כלי קליעים</td><td>כל הדמויות</td></tr><tr><td>ירייה</td><td>קרב כלי קליעים</td><td>כל הדמויות</td></tr><tr><td>הטלת לחש</td><td>לחשים</td><td>כל הדמויות</td></tr><tr><td>שימוש בכלי קסם</td><td>לחשים</td><td>כל הדמויות</td></tr><tr><td>התקפה</td><td>קפא״פ</td><td>כל הדמויות</td></tr><tr><td>לחימה בנסיגה</td><td>קפא״פ</td><td>כל הדמויות</td></tr><tr><td>נסיגה</td><td>קפא״פ</td><td>כל הדמויות</td></tr><tr><td>התקפת רומח</td><td>קפא״פ</td><td>לוחמים, גמדים, אלפים</td></tr><tr><td>כיוון החנית כנגד הסתערות</td><td>קפא״פ</td><td>לוחמים, דמויי־אדם, מיסטיקנים</td></tr><tr><td>ריבוי התקפות</td><td>קפא״פ</td><td>מיוחד*</td></tr><tr><td>ריסוק</td><td>קפא״פ</td><td>מיוחד*</td></tr><tr><td>חסימה</td><td>קפא״פ</td><td>מיוחד*</td></tr><tr><td>פירוק מנשק</td><td>קפא״פ</td><td>מיוחד*</td></tr></tbody></table><p class="s-note">* אפשרויות הקרב של הלוחם: לוחם ומיסטיקן מדרגה 9 (ריבוי התקפות – לוחם 12), דמויי־אדם לפי הנק״נ. ריסוק: <span class="num-ltr">−5</span> לפגיעה, מפסיד ביוזמה, ערך הכוח לנזק. חסימה: <span class="num-ltr">−4</span> לתוקפיו. נסיגה: <span class="num-ltr">+2</span> לתוקפיו, בלי מגן.</p></section></div></div><div class="s-row" style="--cols:1"><div class="s-col"><section class="s-block" id="b-undead"><h3>גירוש אל־מתים <span class="s-pg">עמ׳ <span class="num-ltr">15</span></span></h3><table class="t-turn"><thead><tr><th>אל־מת \ דרגה</th><th><span class="num-ltr">1</span></th><th><span class="num-ltr">2</span></th><th><span class="num-ltr">3</span></th><th><span class="num-ltr">4</span></th><th><span class="num-ltr">5</span></th><th><span class="num-ltr">6</span></th><th><span class="num-ltr">7</span></th><th><span class="num-ltr">8</span></th><th><span class="num-ltr">9–10</span></th><th><span class="num-ltr">11–12</span></th><th><span class="num-ltr">13–14</span></th><th><span class="num-ltr">15–16</span></th><th><span class="num-ltr">17–20</span></th><th><span class="num-ltr">21–24</span></th><th><span class="num-ltr">25–28</span></th><th><span class="num-ltr">29–32</span></th><th><span class="num-ltr">33–36</span></th></tr></thead><tbody><tr><td>שלד</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה#</td><td>ה#</td><td>ה#</td></tr><tr><td>זומבי</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה#</td><td>ה#</td></tr><tr><td>גועל</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה#</td></tr><tr><td>נקזן</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td></tr><tr><td>רפא</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td><td>ה+</td></tr><tr><td>מומיה</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td><td>ה+</td></tr><tr><td>רוח</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td><td>ה+</td></tr><tr><td>ערפד</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה+</td></tr><tr><td>פנטום</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td></tr><tr><td>דיבוק</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td></tr><tr><td>שד</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td><td>ה</td></tr><tr><td>צל ליל</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ה</td><td>ה</td><td>ה</td></tr><tr><td>ליץ׳</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ג</td><td>ג</td></tr><tr><td>מיוחד</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>11</td><td>9</td><td>7</td><td>ג</td><td>ג</td><td>ג</td></tr></tbody></table><p class="s-note">מספר: <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></span>, שווה או יותר. ג – גירוש, ה – השמדה, בלי לגלגל. – אי אפשר. בהצלחה <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></span> קב״פ בורחים (לפחות אחד); ה+ – משמידים <span class="num-ltr"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span></span> קב״פ, ה# – <span class="num-ltr"><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span></span>. כישלון מול אל־מת – לא שוב באותו קרב.</p></section></div></div></div><footer class="s-foot">אוגדן הכללים · itaiag.github.io/rc-sheets</footer></div></section><section class="sheet"><div class="s-page"><header class="s-head"><span class="s-brand">מסך שליט המבוך</span><h2>היתקלויות</h2><span class="s-n">לוח 3 מתוך 4</span></header><div class="s-body"><div class="s-row" style="--cols:2"><div class="s-col"><section class="s-block" id="b-turn"><h3>תור במבוך <span class="s-pg">עמ׳ <span class="num-ltr">87, 91</span></span></h3><ol class="s-steps"><li>מפלצות משוטטות שהגיעו: <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span> × 3</span> מ׳ מהחבורה.</li><li>פעולות: השחקנים אומרים מה החבורה עושה.</li><li>תוצאות: מה נמצא, אזור חדש, או היתקלות.</li><li>כל תור שני: <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> למשוטטות.</li></ol><p class="s-note">סיבוב 10 שניות · תור 10 דקות · יום 144 תורים.</p></section><section class="s-block" id="b-chance"><h3>סיכויי היתקלות <span class="s-pg">עמ׳ <span class="num-ltr">92</span></span></h3><table class="t-chance"><thead><tr><th>איפה</th><th>גלגול</th><th>היתקלות</th></tr></thead><tbody><tr><td>מבוך ועיר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span> כל שני תורים בתנועה, ו-<span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">12</span></span> פעם אחת בלילה</td><td><span class="num-ltr">1</span></td></tr><tr><td>מרחבים: שטח פתוח, אדמות דשא, איזור מיושב</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span> פעם ביום, <span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">12</span></span> פעם בלילה במחנה</td><td><span class="num-ltr">1</span></td></tr><tr><td>מרחבים: יער, נהר, גבעות, אדמות חרבות, מדבר, אוקינוס*, אווירי**</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span> פעם ביום, <span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">12</span></span> פעם בלילה במחנה</td><td><span class="num-ltr">1–2</span></td></tr><tr><td>מרחבים: ביצה, ג׳ונגל, הר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span> פעם ביום, <span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">12</span></span> פעם בלילה במחנה</td><td><span class="num-ltr">1–3</span></td></tr></tbody></table><p class="s-note">רעש, קרב או אזור מיוחד: אפשר לבדוק כל תור, ב־<span class="num-ltr">1–2</span> עד <span class="num-ltr">1–4</span>.</p></section><section class="s-block" id="b-react"><h3>תגובת המפלצות <span class="s-pg">עמ׳ <span class="num-ltr">92-93</span></span></h3><table class="t-react"><thead><tr><th><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></th><th>תגובה</th></tr></thead><tbody><tr><td><span class="num-ltr">2–3</span></td><td>המפלצת תוקפת.</td></tr><tr><td><span class="num-ltr">4–6</span></td><td>המפלצת עוינת (נוהמת, מאיימת). גלגל שוב בעוד סיבוב, ב-<span class="num-ltr">−4</span>.</td></tr><tr><td><span class="num-ltr">7–9</span></td><td>המפלצת זהירה. גלגל שוב בעוד סיבוב.</td></tr><tr><td><span class="num-ltr">10–11</span></td><td>המפלצת נייטרלית. גלגל שוב בעוד סיבוב, ב-<span class="num-ltr">+4</span>.</td></tr><tr><td><span class="num-ltr">12</span></td><td>המפלצת חברותית.</td></tr></tbody></table><p class="s-note">עד שלוש פעמים; בלי 10 ומעלה עד השלישית – תוקפת או הולכת. מהגלגול השני מוסיפים את כריזמת הדובר (טבלת התכונות, לוח 4). התנהגות: ידידות עד <span class="num-ltr">+2</span>, איומים עד <span class="num-ltr">−2</span>.</p></section></div><div class="s-col"><section class="s-block" id="b-surprise"><h3>הפתעה ומרחק <span class="s-pg">עמ׳ <span class="num-ltr">92</span></span></h3><dl class="s-rules"><dt>הפתעה</dt><dd>כל צד <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>; <span class="num-ltr">1–2</span> – מופתע. צד אחד מופתע: השני מתחמק אוטומטית או מקבל סיבוב חינם. שניהם – מאבדים סיבוב.</dd><dt>מרחק בהפתעה</dt><dd>שניהם מופתעים <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span> × 3</span> מ׳ (בחוץ <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span> × 10</span> מ׳); צד אחד – המופתע מבחין רק במחצית.</dd></dl><table class="t-dist"><thead><tr><th>איפה</th><th>אור</th><th>מרחק</th></tr></thead><tbody><tr><td>מבוך*</td><td>אור טוב מאוד</td><td><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span> × 3 מ׳</td></tr><tr><td>מבוך*</td><td>אור עמום**</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span> × 3 מ׳</td></tr><tr><td>מבוך*</td><td>אין אור†</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span> × 3 מ׳</td></tr><tr><td>מרחבים</td><td>אור יום</td><td><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span> × 10 מ׳</td></tr><tr><td>מרחבים</td><td>אור עמום**</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span> × 10 מ׳</td></tr><tr><td>מרחבים</td><td>אין אור†</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span> × 10 מ׳</td></tr><tr><td>אוקינוס/ים</td><td>אור יום</td><td><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span> × 10 מ׳</td></tr><tr><td>אוקינוס/ים</td><td>אור עמום**</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span> × 10 מ׳</td></tr><tr><td>אוקינוס/ים</td><td>אין אור†</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span> × 10 מ׳</td></tr><tr><td>מתחת למים</td><td>כל תאורה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span> × 10 מ׳</td></tr></tbody></table><p class="s-note">מבוך – או כל מקום סגור. אור עמום – גם חושך עם ראיית אינפרה. אין אור – גם ערפל או סופה. ספינה מול ספינה ביום 300 מ׳, באור עמום 120 מ׳, בחושך 40 מ׳.</p></section><section class="s-block" id="b-evade"><h3>התחמקות <span class="s-pg">עמ׳ <span class="num-ltr">98-99</span></span></h3><table class="t-evade"><thead><tr><th>חבורה</th><th>מעט מפלצות</th><th>בינוני</th><th>רבות</th></tr></thead><tbody><tr><td><span class="num-ltr">1–4</span></td><td><span class="num-ltr">50%</span> <span class="s-dim">(<span class="num-ltr">1</span>)</span></td><td><span class="num-ltr">70%</span> <span class="s-dim">(<span class="num-ltr">2–3</span>)</span></td><td><span class="num-ltr">90%</span> <span class="s-dim">(<span class="num-ltr">4+</span>)</span></td></tr><tr><td><span class="num-ltr">5–12</span></td><td><span class="num-ltr">35%</span> <span class="s-dim">(<span class="num-ltr">1–3</span>)</span></td><td><span class="num-ltr">50%</span> <span class="s-dim">(<span class="num-ltr">4–8</span>)</span></td><td><span class="num-ltr">70%</span> <span class="s-dim">(<span class="num-ltr">9+</span>)</span></td></tr><tr><td><span class="num-ltr">13–24</span></td><td><span class="num-ltr">25%</span> <span class="s-dim">(<span class="num-ltr">1–6</span>)</span></td><td><span class="num-ltr">35%</span> <span class="s-dim">(<span class="num-ltr">7–16</span>)</span></td><td><span class="num-ltr">50%</span> <span class="s-dim">(<span class="num-ltr">17+</span>)</span></td></tr><tr><td><span class="num-ltr">25+</span></td><td><span class="num-ltr">10%</span> <span class="s-dim">(<span class="num-ltr">1–10</span>)</span></td><td><span class="num-ltr">25%</span> <span class="s-dim">(<span class="num-ltr">11–30</span>)</span></td><td><span class="num-ltr">35%</span> <span class="s-dim">(<span class="num-ltr">31+</span>)</span></td></tr></tbody></table><p class="s-note">סיכוי ההתחמקות בק%, ובסוגריים מספר המפלצות. שטח מיוער <span class="num-ltr">+25%</span> · שטח פתוח ושטוח <span class="num-ltr">−15%</span> · הרודפים מהירים פי שניים מהמתחמקים <span class="num-ltr">−25%</span> · המתחמקים מהירים פי שניים מהרודפים <span class="num-ltr">+25%</span> · לרודפים יש גששים <span class="num-ltr">−15%</span>. לפחות <span class="num-ltr">5%</span>. מפלצות רודפות רק אם הצליחו במוראל; המרדף בסיבובים במהירות ריצה.</p></section></div></div><div class="s-row" style="--cols:1"><div class="s-col"><section class="s-block" id="b-dungeon"><h3>מפלצות משוטטות במבוך (<span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">20</span></span>) <span class="s-pg">עמ׳ <span class="num-ltr">93-94</span></span></h3><div class="s-six"><div><table class="t-dng"><thead><tr><th>רמה 1</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>שודד</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>חיפושית אש</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">3</span></td><td>ארבה ענק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">4</span></td><td>נדל ענק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>גועל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">6</span></td><td>גובלין</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">7–10</span></td><td>אנשים</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">11</span></td><td>קובולד</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">12</span></td><td>לטאה שממית</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">13</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">14</span></td><td>אורק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">15</span></td><td>שלד</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">10</span></span></td></tr><tr><td><span class="num-ltr">16</span></td><td>נחש אצן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>עכביש סרטן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>סטירג׳</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">8</span></span></td></tr><tr><td><span class="num-ltr">19</span></td><td>טרוגלודייט</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>זומבי</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr></tbody></table></div><div><table class="t-dng"><thead><tr><th>רמה 2</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>חיפושית שמן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>זוחל אשפה</td><td>1</td></tr><tr><td><span class="num-ltr">3</span></td><td>גועל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">4</span></td><td>נול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>גובלין</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">6</span></td><td>שפך אפור</td><td>1</td></tr><tr><td><span class="num-ltr">7</span></td><td>הובגובלין</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">8–10</span></td><td>אנשים</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">11</span></td><td>לטאה דרקונית</td><td>1</td></tr><tr><td><span class="num-ltr">12</span></td><td>לטאיש</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">13</span></td><td>איש מערות</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">14</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">15</span></td><td>אורק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">10</span></span></td></tr><tr><td><span class="num-ltr">16</span></td><td>שלד</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>נחש שפיפון</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>אלמנה שחורה</td><td>1</td></tr><tr><td><span class="num-ltr">19</span></td><td>טרוגלודייט</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>זומבי</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr></tbody></table></div><div><table class="t-dng"><thead><tr><th>רמה 3</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>קוף לבן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>חיפושית נמר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">3</span></td><td>דובלין</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">4</span></td><td>זוחל אשפה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>דופלגנגר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">6</span></td><td>גרגויל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">7</span></td><td>קוביית ג׳לטין</td><td>1</td></tr><tr><td><span class="num-ltr">8</span></td><td>הרפיה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">9–10</span></td><td>אנשים</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">11</span></td><td>פסל חי מקריסטל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">12</span></td><td>עכברוש־אדם</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">13</span></td><td>מדוזה</td><td>1</td></tr><tr><td><span class="num-ltr">14</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">15</span></td><td>ג׳לי עכור</td><td>1</td></tr><tr><td><span class="num-ltr">16</span></td><td>עוג</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>צל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>טרנטלה</td><td>1</td></tr><tr><td><span class="num-ltr">19</span></td><td>טול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>נקזן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr></tbody></table></div><div><table class="t-dng"><thead><tr><th>רמות 4–5</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>כלב־הבהוב</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>דובלין</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span><span class="mod" dir="ltr">+</span><span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">3</span></td><td>קאסיליה</td><td>1</td></tr><tr><td><span class="num-ltr">4</span></td><td>דרקונגול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>מפלצת הזחה</td><td>1</td></tr><tr><td><span class="num-ltr">6</span></td><td>גרגויל</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">7</span></td><td>ענק גבעות</td><td>1</td></tr><tr><td><span class="num-ltr">8</span></td><td>הרפיה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">9</span></td><td>כלב שאול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">10</span></td><td>הידרה</td><td>1</td></tr><tr><td><span class="num-ltr">11</span></td><td>זאב־אדם</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">12</span></td><td>מדוזה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">13</span></td><td>מומיה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">14</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">15</span></td><td>ג׳לי עכור</td><td>1</td></tr><tr><td><span class="num-ltr">16</span></td><td>ראגודסה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>מפלצת חלודה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>עקרב ענק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">19</span></td><td>טרול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>רפא</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr></tbody></table></div><div><table class="t-dng"><thead><tr><th>רמות 6–7</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>באסיליסק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>קאסיליה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">3</span></td><td>דרקונגול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">4</span></td><td>ענק גבעות</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>ענק אבן</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">6</span></td><td>כלב שאול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">7</span></td><td>הידרה</td><td>1</td></tr><tr><td><span class="num-ltr">8</span></td><td>חיית־אדם</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">9</span></td><td>מנטיקור</td><td>1</td></tr><tr><td><span class="num-ltr">10</span></td><td>מינוטאור</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">11</span></td><td>מומיה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">12</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">13</span></td><td>ג׳לי עכור</td><td>1</td></tr><tr><td><span class="num-ltr">14</span></td><td>עוג</td><td><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">15</span></td><td>מפלצת חלודה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">16</span></td><td>ספקטר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>טרנטלה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>סלמנדרת להבה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">19</span></td><td>טרול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>ערפד</td><td>1</td></tr></tbody></table></div><div><table class="t-dng"><thead><tr><th>רמות 8–10</th><th></th><th></th></tr></thead><tbody><tr><td><span class="num-ltr">1</span></td><td>באסיליסק</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">2</span></td><td>פודינג שחור</td><td>1</td></tr><tr><td><span class="num-ltr">3</span></td><td>חימרה</td><td>1</td></tr><tr><td><span class="num-ltr">4</span></td><td>חזיר־שאול</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">5</span></td><td>דרקון</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr><tr><td><span class="num-ltr">6–7</span></td><td>ענק (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></td></tr><tr><td><span class="num-ltr">8</span></td><td>גולם (*)</td><td>1</td></tr><tr><td><span class="num-ltr">9</span></td><td>הידרה</td><td>1</td></tr><tr><td><span class="num-ltr">10</span></td><td>פסל חי (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">11–12</span></td><td>חיית־אדם (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">13</span></td><td>חבורת דב״שים</td><td>1</td></tr><tr><td><span class="num-ltr">14</span></td><td>תולעת סגולה</td><td>1</td></tr><tr><td><span class="num-ltr">15</span></td><td>מפלצת חלודה</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">16</span></td><td>סלמנדרה (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span></span></td></tr><tr><td><span class="num-ltr">17</span></td><td>נחש (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">18</span></td><td>ספקטר</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></td></tr><tr><td><span class="num-ltr">19</span></td><td>עכביש ענק (*)</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">4</span><span class="mod" dir="ltr">+</span><span dir="ltr">1</span></span></td></tr><tr><td><span class="num-ltr">20</span></td><td>ערפד</td><td><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></td></tr></tbody></table></div></div><p class="s-note">המספר השלישי – כמה מופיעים. * ברמות <span class="num-ltr">8–10</span> בוחרים סוג אחד. כלב גיהינום ברמות <span class="num-ltr">4–5</span>: <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span><span class="mod" dir="ltr">+</span><span dir="ltr">2</span></span></span> קב״פ, ברמות <span class="num-ltr">6–7</span>: <span class="num-ltr">5–7</span>; הידרה: 5, <span class="num-ltr">6–8</span>, <span class="num-ltr">7–12</span> ראשים; ברמות <span class="num-ltr">6–7</span> זאב־אדם הוא נמר־אדם או דוב־אדם.</p></section></div></div></div><footer class="s-foot">אוגדן הכללים · itaiag.github.io/rc-sheets</footer></div></section><section class="sheet"><div class="s-page"><header class="s-head"><span class="s-brand">מסך שליט המבוך</span><h2>נהלים, מסע וניסיון</h2><span class="s-n">לוח 4 מתוך 4</span></header><div class="s-body"><div class="s-row" style="--cols:2"><div class="s-col"><section class="s-block" id="b-doors"><h3>דלתות, הקשבה וחיפוש <span class="s-pg">עמ׳ <span class="num-ltr">143-147</span></span></h3><dl class="s-rules"><dt>דלת תקועה</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> ועוד התאמת כוח: <span class="num-ltr">5–6</span> נפתחת (6 תמיד). כישלון – מאחוריה כבר שמעו.</dd><dt>דלת סתרים</dt><dd>תור לכל <span class="num-ltr">3 × 3</span> מ׳; שה״מ מגלגל <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>: 1 (אלף <span class="num-ltr">1–2</span>).</dd><dt>הקשבה</dt><dd>שה״מ מגלגל <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>: 1 (גמד, אלף, זוטון וגנב בדרגה <span class="num-ltr">1–2</span>: <span class="num-ltr">1–2</span>). צריך שקט.</dd><dt>יכולת גנב</dt><dd>שה״מ מגלגל ק%; תנועה חרישית והתחבאות תמיד נראות לגנב מוצלחות.</dd><dt>בדיקת תכונה</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">20</span></span></span>, שווה לתכונה או פחות – הצלחה; שה״מ מוסיף בונוס או עונש לפי הקושי.</dd><dt>נפילה</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> לכל 3 מ׳.</dd><dt>תשישות</dt><dd>אחרי 30 סיבובי ריצה – 3 תורים מנוחה; בלי מנוחה <span class="num-ltr">+2</span> לתוקפיה, <span class="num-ltr">−2</span> לנזק שלה.</dd></dl></section><section class="s-block" id="b-enc"><h3>עומס ותנועה <span class="s-pg">עמ׳ <span class="num-ltr">88</span></span></h3><table class="t-enc"><thead><tr><th>עומס (מט׳)</th><th>רגילה<br>מ׳ לתור</th><th>היתקלות<br>מ׳ לסיבוב</th><th>ריצה<br>מ׳ לסיבוב</th></tr></thead><tbody><tr><td><span class="num-ltr">0–400</span></td><td>40</td><td>13</td><td>40</td></tr><tr><td><span class="num-ltr">401–800</span></td><td>30</td><td>10</td><td>30</td></tr><tr><td><span class="num-ltr">801–1,200</span></td><td>20</td><td>7</td><td>20</td></tr><tr><td><span class="num-ltr">1,201–1,600</span></td><td>10</td><td>3</td><td>10</td></tr><tr><td><span class="num-ltr">1,601–2,400</span></td><td>5</td><td>2</td><td>5</td></tr><tr><td><span class="num-ltr">2,401+</span></td><td>0</td><td>0</td><td>0</td></tr></tbody></table><p class="s-note">בחוץ – הכול פי 3. החבורה נעה בקצב האיטי שבה.</p></section><section class="s-block" id="b-abil"><h3>תכונות וכריזמה <span class="s-pg">עמ׳ <span class="num-ltr">9-10</span></span></h3><table class="t-abil"><thead><tr><th>ערך</th><th>התאמה</th><th>תגובה</th><th>מלווים<br>לכל היותר</th><th>מוראל<br>מלווים</th></tr></thead><tbody><tr><td><span class="num-ltr">3</span></td><td><span class="num-ltr">−3</span></td><td><span class="num-ltr">−3</span></td><td>1</td><td>4</td></tr><tr><td><span class="num-ltr">4–5</span></td><td><span class="num-ltr">−2</span></td><td><span class="num-ltr">−2</span></td><td>2</td><td>5</td></tr><tr><td><span class="num-ltr">6–8</span></td><td><span class="num-ltr">−1</span></td><td><span class="num-ltr">−1</span></td><td>3</td><td>6</td></tr><tr><td><span class="num-ltr">9–12</span></td><td>–</td><td>–</td><td>4</td><td>7</td></tr><tr><td><span class="num-ltr">13–15</span></td><td><span class="num-ltr">+1</span></td><td><span class="num-ltr">+1</span></td><td>5</td><td>8</td></tr><tr><td><span class="num-ltr">16–17</span></td><td><span class="num-ltr">+2</span></td><td><span class="num-ltr">+2</span></td><td>6</td><td>9</td></tr><tr><td><span class="num-ltr">18</span></td><td><span class="num-ltr">+3</span></td><td><span class="num-ltr">+3</span></td><td>7</td><td>10</td></tr></tbody></table><p class="s-note">התאמה: כוח (התקפה ונזק בקפא״פ, דלתות), חוכמה (הצלה מלחשים), זריזות (קליעים, דרג״ש – בונוס מוריד), כושר (נק״פ לכל קובייה). תגובה – מהגלגול השני, לדובר בשם החבורה.</p></section></div><div class="s-col"><section class="s-block" id="b-travel"><h3>מסע ביבשה (ק״מ ליום) <span class="s-pg">עמ׳ <span class="num-ltr">88-89</span></span></h3><table class="t-travel"><thead><tr><th></th><th>שביל</th><th>פתוח</th><th>גבעות</th><th>הרים</th><th>מדבר</th></tr></thead><tbody><tr><td>רגלי, לא עמוס*</td><td>60</td><td>40</td><td>25</td><td>20</td><td>25</td></tr><tr><td>רגלי, עמוס קלות**</td><td>40</td><td>20</td><td>15</td><td>10</td><td>15</td></tr><tr><td>רגלי, עמוס מאוד†</td><td>20</td><td>15</td><td>10</td><td>5</td><td>10</td></tr><tr><td>גמל</td><td>75</td><td>50</td><td>40</td><td>25</td><td>50</td></tr><tr><td>פיל</td><td>60</td><td>40</td><td>20</td><td>15</td><td>15</td></tr><tr><td>סוס רכיבה††</td><td>115</td><td>75</td><td>60</td><td>40</td><td>25</td></tr><tr><td>חמור או פרדה</td><td>60</td><td>40</td><td>25</td><td>20</td><td>25</td></tr><tr><td>סוס מלחמה</td><td>60</td><td>40</td><td>25</td><td>20</td><td>15</td></tr><tr><td>סוס עבודה</td><td>40</td><td>25</td><td>20</td><td>15</td><td>15</td></tr><tr><td>שור</td><td>25</td><td>20</td><td>15</td><td>15</td><td>10</td></tr></tbody></table><p class="s-note">רגלי: לא עמוס עד 400 מט׳, קלות עד 800, מאוד עד 1,200. יום מנוחה לכל 6 ימי מסע, אחרת <span class="num-ltr">−1</span> להתקפה ולנזק. תועים (<span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> בבוקר): שטח פתוח 1; ביצה, ג׳ונגל, מדבר <span class="num-ltr">1–3</span>; אחר <span class="num-ltr">1–2</span>; לא על דרך, שביל או נהר.</p></section><section class="s-block" id="b-xp"><h3>נק״נ למפלצות <span class="s-pg">עמ׳ <span class="num-ltr">128</span></span></h3><div class="s-pair"><table class="t-xp"><thead><tr><th>קב״פ</th><th>בסיס</th><th>לכוכבית</th></tr></thead><tbody><tr><td>פחות מ־1</td><td>5</td><td>1</td></tr><tr><td>1</td><td>10</td><td>3</td></tr><tr><td>1+</td><td>15</td><td>4</td></tr><tr><td>2</td><td>20</td><td>5</td></tr><tr><td>2+</td><td>25</td><td>10</td></tr><tr><td>3</td><td>35</td><td>15</td></tr><tr><td>3+</td><td>50</td><td>25</td></tr><tr><td>4</td><td>75</td><td>50</td></tr><tr><td>4+</td><td>125</td><td>75</td></tr><tr><td>5</td><td>175</td><td>125</td></tr><tr><td>5+</td><td>225</td><td>175</td></tr><tr><td>6</td><td>275</td><td>225</td></tr><tr><td>6+</td><td>350</td><td>300</td></tr><tr><td>7</td><td>450</td><td>400</td></tr><tr><td>7+</td><td>550</td><td>475</td></tr></tbody></table><table class="t-xp"><thead><tr><th>קב״פ</th><th>בסיס</th><th>לכוכבית</th></tr></thead><tbody><tr><td>8</td><td>650</td><td>550</td></tr><tr><td>8+</td><td>775</td><td>625</td></tr><tr><td>9</td><td>900</td><td>700</td></tr><tr><td>9+ עד 10</td><td>1,000</td><td>750</td></tr><tr><td>10+ עד 11</td><td>1,100</td><td>800</td></tr><tr><td>11+ עד 12</td><td>1,250</td><td>875</td></tr><tr><td>12+ עד 13</td><td>1,350</td><td>950</td></tr><tr><td>13+ עד 14</td><td>1,500</td><td>1,000</td></tr><tr><td>14+ עד 15</td><td>1,650</td><td>1,050</td></tr><tr><td>15+ עד 16</td><td>1,850</td><td>1,100</td></tr><tr><td>16+ עד 17</td><td>2,000</td><td>1,150</td></tr><tr><td>17+ עד 18</td><td>2,125</td><td>1,350</td></tr><tr><td>18+ עד 19</td><td>2,250</td><td>1,550</td></tr><tr><td>19+ עד 20</td><td>2,375</td><td>1,800</td></tr><tr><td>20+ עד 21</td><td>2,500</td><td>2,000</td></tr></tbody></table></div><p class="s-note">כוכבית לכל יכולת מיוחדת. קב״פ עם פלוס – הקטגוריה הבאה. מעל 21 קב״פ: <span class="num-ltr">+250</span> לבסיס ולבונוס לכל קובייה. אוצר: נק״נ אחת לכל פ״ז.</p></section></div></div><div class="s-row" style="--cols:1"><div class="s-col"><section class="s-block" id="b-wild"><h3>היתקלויות במרחבים (<span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">8</span></span>) <span class="s-pg">עמ׳ <span class="num-ltr">95-97</span></span></h3><table class="t-wild"><thead><tr><th>שטח</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody><tr><td>שטח פתוח, אדמות דשא</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>חיה</td><td>חיה</td><td>מיוחד</td><td>דרקון</td><td>חרק</td></tr><tr><td>יער</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>חרק</td><td>מיוחד</td><td>חיה</td><td>חיה</td><td>דרקון</td></tr><tr><td>נהר</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>חרק</td><td>שחין</td><td>שחין</td><td>חיה</td><td>דרקון</td></tr><tr><td>ביצה</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>שחין</td><td>אלמת</td><td>אלמת</td><td>חרק</td><td>דרקון</td></tr><tr><td>אדמת טרשים, הר, גבעה</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>מיוחד</td><td>חיה</td><td>דמוי־אדם</td><td>דרקון</td><td>דרקון</td></tr><tr><td>מדבר</td><td>אדם</td><td>מעופף</td><td>דמוי־אדם</td><td>אדם</td><td>חיה</td><td>דרקון</td><td>אלמת</td><td>חיה</td></tr><tr><td>איזור מיושב*</td><td>טירה**</td><td>מעופף</td><td>דמוי־אדם</td><td>אדם</td><td>אדם</td><td>חיה</td><td>חיה</td><td>דרקון</td></tr><tr><td>עיר</td><td>אדם</td><td>אלמת</td><td>דמוי־אדם</td><td>אדם</td><td>אדם</td><td>אדם</td><td>אדם</td><td>מיוחד†</td></tr><tr><td>אוקינוס</td><td>אדם</td><td>מעופף</td><td>שחין</td><td>שחין</td><td>שחין</td><td>שחין</td><td>שחין</td><td>דרקון</td></tr><tr><td>ג׳ונגל</td><td>אדם</td><td>מעופף</td><td>חרק</td><td>חרק</td><td>דמוי־אדם</td><td>חיה</td><td>חיה</td><td>דרקון</td></tr></tbody></table><p class="s-note">ואז <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">12</span></span></span> בתת־הטבלה של הסוג, בעמודת השטח (ref/encounters.html). * איזור מיושב: כל איזור כפרי מאוכלס. ** היתקלות טירה. † היתקלות עירונית. מספר המופיעים – בתיאור המפלצת.</p></section></div></div></div><footer class="s-foot">אוגדן הכללים · itaiag.github.io/rc-sheets</footer></div></section>
+</div>
+<script></script>
+</body>
+</html>

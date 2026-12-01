@@ -1,0 +1,80 @@
+/* Referee screen (sheets/referee-screen*.html). One panel per A4 sheet, portrait or landscape (.sheet.land).
+   Text is sized so it prints at the same physical size in both: 1.3cqi of 210 mm = 2.73 mm;
+   on a 297 mm wide landscape sheet that is 1.3 × 210 / 297 cqi. */
+.sheet.land { width: min(297mm, 100%); aspect-ratio: 297 / 210; }
+@media print { .sheet.land { aspect-ratio: 297 / 210; } }
+
+.s-page {
+  --fs: 1.3cqi;
+  font: 400 var(--fs)/1.22 var(--body);
+  box-sizing: border-box; height: 100%;
+  padding: 2.2em 2.4em 1.6em;
+  display: flex; flex-direction: column; gap: .7em;
+}
+.land .s-page { --fs: calc(1.3cqi * 210 / 297); }
+
+.s-head {
+  display: flex; align-items: baseline; gap: 1em;
+  border-bottom: .16em solid var(--ink); padding-bottom: .3em;
+}
+.s-head h2 { margin: 0; font: 800 1.9em/1 var(--display); flex: 1; }
+.s-brand, .s-n { font-weight: 700; font-size: .9em; color: var(--accent); letter-spacing: .02em; }
+.s-n { color: var(--rule); }
+.s-foot { font-size: .75em; color: var(--rule); border-top: .07em solid var(--rule); padding-top: .25em; }
+
+.s-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1em; }
+.s-row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 1.6em; }
+.s-col { min-width: 0; display: flex; flex-direction: column; gap: 1em; }
+
+.s-block h3 {
+  margin: 0 0 .3em; font: 800 1.2em/1.15 var(--display);
+  border-bottom: .07em solid var(--rule); padding-bottom: .15em;
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5em;
+}
+.s-pg { font: 600 .65em var(--body); color: var(--rule); }
+.s-sub { margin: .35em 0 .1em; font-weight: 700; color: var(--accent); font-size: .9em; }
+.s-note { margin: .3em 0 0; font-size: .88em; color: #4a433c; }
+
+.s-block table { width: 100%; border-collapse: collapse; font-size: .92em; }
+.s-block th { font-weight: 700; color: var(--accent); text-align: center; padding: .1em .2em; line-height: 1.1;
+  border-bottom: .1em solid var(--ink); vertical-align: bottom; }
+.s-block td { text-align: center; padding: .08em .2em; border-bottom: .05em solid var(--faint); }
+.s-block tbody tr:nth-child(even) td { background: var(--wash); }
+.s-block td:first-child, .s-block th:first-child { text-align: right; }
+
+/* attack rolls: AC columns tight, the THAC0 0 column marked */
+.t-atk td, .t-atk th { padding-inline: .05em; font-variant-numeric: tabular-nums; }
+.t-atk td:first-child { white-space: nowrap; font-weight: 600; }
+.t-atk.t-chars td:nth-child(-n+4) { white-space: nowrap; font-weight: 600; font-size: .92em; }
+.t-atk.t-chars th:nth-child(-n+4) { font-size: .85em; }
+.t-atk.t-chars td:nth-child(4), .t-atk.t-chars th:nth-child(4) { border-left: .07em solid var(--rule); }
+.t-atk td:first-child, .t-atk th:first-child { border-left: .07em solid var(--rule); }
+
+.t-two td:last-child, .t-three td:not(:first-child) { white-space: nowrap; }
+.t-react td:last-child, .t-chance td:nth-child(-n+2), .t-cond td { text-align: right; }
+.t-cond td:first-child { font-weight: 600; }
+.t-saves td:first-child, .t-enc td:first-child, .t-travel td:first-child, .t-xp td:first-child, .t-dist td:nth-child(-n+2),
+.t-evade td:first-child { white-space: nowrap; }
+.s-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1em; }
+
+.s-steps { margin: 0; padding-inline-start: 1.2em; }
+.s-steps li { margin: .05em 0; }
+.s-steps li::marker { font-weight: 700; color: var(--accent); }
+.s-rules { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2em .7em; }
+.s-rules dt { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.s-rules dd { margin: 0; }
+.s-block + .s-block { margin-top: 0; }
+
+.t-turn td, .t-turn th { padding-inline: .05em; }
+.t-turn td:first-child { font-weight: 600; white-space: nowrap; }
+.t-man td { text-align: right; }
+.t-man td:first-child { font-weight: 600; }
+.s-six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 .8em; }
+.t-dng { font-size: .86em !important; }
+.t-dng th:first-child { white-space: nowrap; }
+.t-dng td { white-space: nowrap; padding-inline: .1em; }
+.t-dng td:nth-child(2) { text-align: right; white-space: normal; width: 100%; }
+.t-dng td:first-child { color: var(--rule); }
+.t-wild td { font-size: .92em; }
+.t-wild td:first-child { white-space: nowrap; font-weight: 600; }
+.s-dim { color: var(--rule); font-size: .9em; }

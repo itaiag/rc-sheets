@@ -24,6 +24,7 @@ import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
 import spellcards as SC  # noqa: E402
+import screen as SCR  # noqa: E402
 from bidi import dice, dice_in, fix, ltr  # noqa: E402,F401
 
 OUT = HERE / "sheets"
@@ -1030,6 +1031,7 @@ def main():
     # The home page, the reference pages and the search index are built by reference.py.
     rulers = [("sheets/" + r[0],) + tuple(r[1:]) for r in R.write_pages(OUT, document)]
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in SC.write_page(OUT, document)]
+    rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in SCR.write_pages(OUT, document)]
     REF.write_pages(links, rulers, aac_links)
 
 

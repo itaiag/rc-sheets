@@ -129,6 +129,23 @@ fits each card's text by shrinking the font (about 9 pt down to 6 pt, 5.7 pt for
 ("המשך"), split between paragraphs or word by word (tables move whole). With every spell chosen: 203 cards, 23 sheets
 (Prismatic Wall and Reincarnation take two cards).
 
+## Referee screen
+
+`sheets/referee-screen.html` (A4 portrait) and `sheets/referee-screen-landscape.html` (A4 landscape), an addition
+(`screen.py`, `screen.css`), listed in the menu and on the home page under the additions. "מסך שליט המבוך", the
+Hebrew edition's name for the DM. Four panels, one per page, numbered from the right (RTL), for the pockets of a
+clear screen or to tape side by side; both files hold the same blocks, laid out per orientation (`screen.PANELS`),
+with text at the same printed size (about 7.7 pt). Every block shows its book page.
+1. Combat: attack rolls for monsters (by HD) and characters (by class and attack rank) against AC 9 to −5, computed
+   by `reference.need()` like the combat page; the combat round; attack modifiers and cover.
+2. Saving throws (the fighter's table, which monsters use), morale, special conditions, maneuvers, turn undead.
+3. Encounters: the game turn, chance of encounter, surprise and distance, monster reactions, evasion, and the
+   dungeon wandering monster tables for levels 1-10.
+4. Doors, listening and searching, encumbrance, overland travel in km per day, the wilderness encounter table
+   (main table only; subtables on the encounters page), XP for monsters, ability and Charisma adjustments.
+Shortened wording, our choices: the rules lines are condensed from the book's text; morale lists the usual checks
+only; the wilderness subtables and the AC columns past −5 are left to the reference pages.
+
 Notes: the Hebrew edition leaves out the "Healthy" confidence level (300-349); the sheet calls it "בריא".
 Distances use the Hebrew edition's 30 m for the book's 100'. Percentages of a force count the officers and troops,
 not the leader, and fractions are rounded up, as in the book's examples.
