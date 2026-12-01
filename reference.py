@@ -1057,7 +1057,9 @@ def monster_sections():
     legend += note(f'מה כל נתון אומר, ההתקפות וההגנות המיוחדות וסוגי המפלצות – <a href="{MRULES_PAGE[4:]}">'
                    f'{MRULES_TITLE}</a>. שינוי מפלצות, שאמאנים ושליטת אל־מתים – <a href="{VAR_PAGE[4:]}">'
                    f'{VAR_TITLE}</a>. כל הסוגים בטבלה אחת, ממוינים לפי קוביות פגיעה – <a href="{BYHD_PAGE[4:]}">{BYHD_TITLE}</a>.')
-    out = [("list", "כל המפלצות", note(MONSTER_INTRO) + legend + f'<div class="spell-index">{index}</div>')]
+    cards = (f'<p class="note">רוצים את המפלצות על קלפים? <a href="../sheets/monster-cards.html">קלפי מפלצות להדפסה</a>: '
+             'בוחרים את המפלצות של ההרפתקה, ומדפיסים תשעה קלפים בדף.</p>')
+    out = [("list", "כל המפלצות", note(MONSTER_INTRO) + cards + legend + f'<div class="spell-index">{index}</div>')]
     for n, (l, group) in enumerate(letters):
         out.append((f"ml{n}", l, "".join(monster_entry(m) for m in group)))
     return out
@@ -1944,7 +1946,9 @@ def encounter_sections():
     checklist = (note(REF_NOTE) + steps(ENC.ENCOUNTER_STEPS)
                  + "<h3>נוהל תור המשחק (במבוך ובשטח מסוכן)</h3>" + steps(ENC.TURN_STEPS)
                  + "<h3>נוהל יום המשחק (במסע)</h3>" + steps(ENC.DAY_STEPS)
-                 + "<h3>מפלצות משוטטות</h3>" + rules(ENC.WANDERING_RULES))
+                 + "<h3>מפלצות משוטטות</h3>" + rules(ENC.WANDERING_RULES)
+                 + '<p class="note">המפלצות שעשויות להופיע בהרפתקה – על קלפים, עם נתוני הקרב ומקום לנקודות הפגיעה: '
+                 '<a href="../sheets/monster-cards.html">קלפי מפלצות להדפסה</a>.</p>')
     chance = (table(["סוג ההיתקלות", "איך מגלגלים", "היתקלות ב־"], [cells(r) for r in ENC.CHANCE], "rolltbl")
               + notes(ENC.CHANCE_NOTES))
     surprise = (rules(ENC.SURPRISE) + "<h3>טבלת מרחקי ההיתקלויות</h3><p class=\"cap\">כשאף צד לא מופתע.</p>"
@@ -3301,14 +3305,15 @@ MENU = [
     ("ch12", CH12, [(STRONG_PAGE, STRONG_TITLE), ("sheets/dominion.html", "דומיניון")]),
     ("ch13", CH13, [(PROC_PAGE, PROC_TITLE)]),
     ("ch14", "פרק 14 · מפלצות", [(MRULES_PAGE, MRULES_TITLE), ("ref/monsters.html", "מפלצות"),
-                                 (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE)]),
+                                 (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE),
+                                 ("sheets/monster-cards.html", "קלפי מפלצות")]),
     ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (ITEMS_PAGE, MI_TITLE), (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch18", CH18, [(PLANES_PAGE, PLANES_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/referee-screen.html", "מסך שליט המבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3645,7 +3650,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch12", CH12, lst([strongholds])
          + note("דף מחושב: ההכנסות ורמת האמון מתעדכנות תוך כדי הקלדה.") + lst([rulers["sheets/dominion.html"]])),
         ("ch13", CH13, lst([procedures])),
-        ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])),
+        ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])
+         + note("להדפסה: קלף לכל מפלצת שעשויה להופיע בהרפתקה, תשעה קלפים בדף.")
+         + lst([rulers["sheets/monster-cards.html"]])),
         ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])),
         ("ch17", CH17, lst([(CAMP_PAGE, CAMP_TITLE, "Campaigning", CAMP_LEAD,
                              "מטרות · מפה ועיר המוצא · שלטון · עלילות · מילוי מבוך · מלכודות · היה הוגן", "דף אחד")])),
@@ -3667,7 +3674,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל"),
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
                  "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
-                rulers["sheets/spell-cards.html"], rulers["sheets/referee-screen.html"]])
+                rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
+                rulers["sheets/referee-screen.html"]])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "

@@ -129,6 +129,19 @@ fits each card's text by shrinking the font (about 9 pt down to 6 pt, 5.7 pt for
 ("המשך"), split between paragraphs or word by word (tables move whole). With every spell chosen: 203 cards, 23 sheets
 (Prismatic Wall and Reincarnation take two cards).
 
+## Monster cards
+
+`sheets/monster-cards.html` (an addition, linked from chapter 14, the monsters page and the encounters page;
+`monstercards.py`, `monstercards.css`, with the spell cards' `spellcards.js` and `spellcards.css`): every monster
+kind of chapter 14 as a 63 × 88 mm card, nine to an A4 sheet with crop marks, so the referee can print the monsters
+an adventure or an encounter table may bring. One card per kind (giants, dragons and lycanthropes get a card each;
+the whole entry's summary goes on every one); the two rules-only entries (dragons in general, gemstone dragons) have
+no card. The picker has a search box (Hebrew or English) and the monsters in Hebrew alphabetical order with their
+hit dice; clicking a monster's name selects all its kinds. `monster-cards.html#m-orc` opens the picker at a monster.
+Saved in localStorage (`rc-sheets:monster-cards.html`). Each card has the Hebrew and English name, the twelve stats
+(short labels: דרג״ש, קו״פ, מספר, ניצל כ…; moves in metres), the summary, the Hebrew page and a line to write hit
+points in pencil. With every monster chosen: 297 cards on 33 sheets, none needing a continuation card.
+
 ## Referee screen
 
 `sheets/referee-screen.html` (A4 portrait) and `sheets/referee-screen-landscape.html` (A4 landscape), an addition

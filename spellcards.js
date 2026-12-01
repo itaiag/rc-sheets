@@ -1,8 +1,11 @@
-// Spell cards (sheets/spell-cards.html): pick spells, then each card's description is fitted by shrinking its
-// font; one that still does not fit at the smallest size goes on to a continuation card. Nine cards to a sheet.
-// The choice is saved in this browser only.
+// Printable cards (sheets/spell-cards.html, sheets/monster-cards.html): pick cards, then each card's text is
+// fitted by shrinking its font; one that still does not fit at the smallest size goes on to a continuation card.
+// Nine cards to a sheet. The picker's data attributes give the storage key and the wording (data-store, data-one,
+// data-many, data-empty). The choice is saved in this browser only.
 (() => {
-  const KEY = "rc-sheets:spell-cards.html";
+  const pick = document.querySelector(".sc-pick");
+  const KEY = "rc-sheets:" + pick.dataset.store;
+  const NOUN = pick.dataset.many, EMPTY = pick.dataset.empty;
   const FS_MAX = 1.55, FS_MIN = 1.02, FS_SQUEEZE = 0.97;   // body text in cqi of the sheet: about 9.2pt, 6pt, 5.7pt
   const PER_SHEET = 9;
 
@@ -13,7 +16,7 @@
   const tpl = document.getElementById("sc-cards").content;
   const sheets = document.querySelector(".sc-sheets");
   const boxes = [...document.querySelectorAll('.sc-pick input[type="checkbox"]')];
-  const order = boxes.map((b) => b.value);   // book order: cleric, druid, magic-user; by level
+  const order = boxes.map((b) => b.value);   // the order of the picker (book order for spells, alphabet for monsters)
   const status = document.querySelector("[data-status]");
 
   // --- one sheet of paper with crop marks at the cut lines
@@ -155,8 +158,9 @@
     }
     const pages = Math.ceil(cards.length / PER_SHEET);
     status.textContent = sel.length
-      ? `נבחרו ${sel.length} לחשים: ${cards.length} קלפים ב-${pages} ${pages === 1 ? "דף" : "דפים"}.`
-      : "לא נבחרו לחשים. בחרו לחשים מהרשימות, והקלפים יופיעו למטה.";
+      ? `נבחרו ${sel.length === 1 ? pick.dataset.one : sel.length + " " + NOUN}: `
+        + `${cards.length === 1 ? "קלף אחד" : cards.length + " קלפים"} ב-${pages} ${pages === 1 ? "דף" : "דפים"}.`
+      : EMPTY;
   };
 
   const set = (ids, on) => {
@@ -166,18 +170,41 @@
     render();
   };
   boxes.forEach((b) => b.addEventListener("change", () => set([b.value], b.checked)));
-  document.querySelectorAll("[data-level]").forEach((btn) => btn.addEventListener("click", () => {
+  document.querySelectorAll("[data-all]").forEach((btn) => btn.addEventListener("click", () => {
     const ids = [...btn.closest("fieldset").querySelectorAll("input")].map((b) => b.value);
     set(ids, !ids.every((id) => chosen.includes(id)));
   }));
   document.querySelector("[data-clear-all]").addEventListener("click", () => set(order, false));
 
-  // spell-cards.html#m opens the magic-user list; otherwise open the lists that have chosen spells.
-  const hash = location.hash.slice(1);
+  // A search box (monster cards) hides the entries whose names do not match; matching opens their lists.
+  const FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  const norm = (s) => String(s).toLowerCase().replace(/[֑-ׇ]/g, "").replace(/[׳״"'`’*]/g, "")
+    .replace(/[ךםןףץ]/g, (c) => FINAL[c]).replace(/[\-־–—/,()]/g, " ").replace(/\s+/g, " ").trim();
+  const filter = document.querySelector("[data-filter]");
+  if (filter) {
+    const entries = [...document.querySelectorAll("[data-text]")].map((e) => [e, norm(e.dataset.text)]);
+    filter.addEventListener("input", () => {
+      const q = norm(filter.value);
+      for (const [e, t] of entries) e.hidden = q !== "" && !t.includes(q);
+      document.querySelectorAll("[data-group]").forEach((g) => {
+        const shown = g.querySelectorAll("[data-text]:not([hidden])").length;
+        g.hidden = q !== "" && !shown;
+        if (q) g.open = shown > 0;
+      });
+    });
+  }
+
+  // spell-cards.html#m opens the magic-user list, monster-cards.html#m-orc the entry for orcs; otherwise open the
+  // lists that have chosen cards.
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const target = hash && document.getElementById(hash);
   document.querySelectorAll("[data-group]").forEach((g) => {
-    if (g.id === hash || chosen.some((id) => id.startsWith(g.id + "-")))
-      g.open = true;
+    if ((target && g.contains(target)) || g.querySelector("input:checked")) g.open = true;
   });
+  if (target && target !== pick) {
+    target.classList.add("sc-target");
+    target.scrollIntoView({ block: "center" });
+  }
 
   render();
   // Refit once the web font has arrived (the first fit may have measured the fallback font).

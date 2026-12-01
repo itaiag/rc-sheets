@@ -51,7 +51,7 @@ def picker():
     groups = []
     for prefix, _cls, head, spells, _notes in CLASSES:
         levels = "".join(
-            f'<fieldset><legend><button type="button" data-level="{prefix}{lv}">עוצמה {lv}</button></legend>'
+            f'<fieldset><legend><button type="button" data-all="{prefix}{lv}">עוצמה {lv}</button></legend>'
             + "".join(f'<label><input type="checkbox" value="{card_id(prefix, s["en"])}"> {s["he"]}</label>'
                       for s in ss)
             + "</fieldset>"
@@ -60,7 +60,8 @@ def picker():
         groups.append(f'<details id="{prefix}" data-group="{prefix}"><summary>{head} '
                       f'<span class="sc-n">{n} לחשים</span> <span class="sc-chosen"></span></summary>'
                       f'<div class="sc-levels">{levels}</div></details>')
-    return (f'<div class="sc-pick screen-only">'
+    return (f'<div class="sc-pick screen-only" data-store="{FILE}" data-one="לחש אחד" data-many="לחשים" '
+            f'data-empty="לא נבחרו לחשים. בחרו לחשים מהרשימות, והקלפים יופיעו למטה.">'
             f'<p class="sc-bar"><span data-status>לא נבחרו לחשים.</span> '
             f'<button type="button" data-clear-all>ניקוי הבחירה</button></p>'
             f'{"".join(groups)}'

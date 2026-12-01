@@ -1,0 +1,28 @@
+/* Monster cards (sheets/monster-cards.html): additions to spellcards.css, which holds the sheet and card layout. */
+
+/* ---------- the picker ---------- */
+.sc-pick [hidden] { display: none !important; }
+.sc-search { margin: 0 0 10px; }
+.sc-search input {
+  width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: transparent;
+  border: 0; border-bottom: 1px solid var(--ink); padding: 4px 2px;
+}
+.sc-search input:focus { outline: none; border-bottom-color: var(--accent); }
+.mc-list { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+.mc-list fieldset { width: 100%; gap: 2px 14px; padding-inline-start: 1.2em; }
+.mc-list fieldset legend { margin-inline-start: -1.2em; }
+.sc-hd { font-size: 12px; color: var(--rule); }
+.sc-target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* ---------- a monster card ---------- */
+.mc .c-head { padding-bottom: .25em; }
+.mc .c-title h3 { font-size: 1.6cqi; }
+.mc .c-stats { font-size: 1.02cqi; gap: .05em .6em; }
+.mc .c-stats.m-short { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.mc .c-stats.m-wide { grid-template-columns: 1fr; border-top: 0; padding-top: .2em; }
+.mc .c-stats dd { font-weight: 600; min-width: 0; }
+.mc .c-stats .wide dd { font-weight: 500; }
+.mc .m-hp { flex: 1; display: flex; gap: .4em; align-items: baseline; color: var(--accent); }
+.mc .m-hp::after { content: ""; flex: 1; border-bottom: .1cqi solid var(--rule); }
+.mc.cont-next .m-hp { display: none; }
+.mc.cont .c-stats { display: none; }
