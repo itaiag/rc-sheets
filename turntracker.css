@@ -1,0 +1,84 @@
+/* Dungeon turn tracker (sheets/turn-tracker.html): one A4 portrait sheet, sizes in em off a cqi font size. */
+.tt-page {
+  --fs: 1.42cqi;
+  font: 400 var(--fs)/1.22 var(--body);
+  box-sizing: border-box; height: 100%;
+  padding: 2.2em 2.4em 1.6em;
+  display: flex; flex-direction: column; gap: .6em;
+}
+
+.tt-top { display: flex; align-items: baseline; gap: 1.2em; border-bottom: .16em solid var(--ink); padding-bottom: .3em; }
+.tt-top h2 { margin: 0; font: 800 1.9em/1 var(--display); flex: 1; }
+.tt-brand { font-weight: 700; font-size: .9em; color: var(--accent); }
+.tt-field { display: flex; align-items: baseline; gap: .4em; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.tt-field .fill { width: 11em; border-bottom: .08em solid var(--rule); color: var(--ink);
+  font: 700 1.05em var(--display); padding: 0 .2em; }
+.tt-how { margin: 0; font-size: .92em; color: #4a433c; }
+.tt-legend { display: inline-flex; gap: 1.2em; margin-inline-start: .6em; color: var(--ink); }
+.tt-legend b { color: var(--accent); }
+
+/* the 24 hours: four to a row */
+.tt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25em 1.4em; margin-top: .3em; }
+.tt-hour { min-width: 0; }
+.tt-head, .tt-row { display: grid; grid-template-columns: repeat(6, 1fr) 1.1em; }
+.tt-head span { text-align: center; font: 800 .8em/1.3 var(--display); color: var(--accent); }
+.tt-h { display: block; margin-top: .15em; font: 700 .75em/1 var(--body); color: var(--rule); }
+.tt-box {
+  position: relative; aspect-ratio: 1; margin: 0; padding: 0; cursor: pointer;
+  background: transparent; border: .1em solid var(--ink); border-inline-start-width: 0;
+  font: inherit; color: inherit;
+}
+.tt-box:first-child { border-inline-start-width: .1em; }
+.tt-n { position: absolute; top: .15em; inset-inline-start: .25em; font-size: .6em; line-height: 1; color: var(--rule); }
+.tt-end { font: 800 .8em/1.25 var(--display); color: var(--accent); padding-inline-start: .3em; align-self: center; }
+/* a ticked box: a pencil-like slash (a border, so it prints without background graphics) */
+.tt-box.on::after, .tt-rd.on::after {
+  content: ""; position: absolute; left: 50%; top: 8%; height: 84%;
+  border-left: .14em solid var(--ink); transform: rotate(40deg);
+}
+
+.tt-bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.08fr 1.12fr; gap: 0 1.6em; margin-top: .4em; }
+.tt-col { min-width: 0; display: flex; flex-direction: column; gap: .8em; }
+.tt-block h3 {
+  margin: 0 0 .3em; font: 800 1.2em/1.15 var(--display);
+  border-bottom: .07em solid var(--rule); padding-bottom: .15em;
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5em;
+}
+.tt-pg { font: 600 .65em var(--body); color: var(--rule); }
+.tt-note { margin: .3em 0 0; font-size: .88em; color: #4a433c; }
+.tt-steps { margin: 0; padding-inline-start: 1.2em; }
+.tt-steps li { margin: .1em 0; }
+.tt-steps li::marker { font-weight: 700; color: var(--accent); }
+.tt-steps b { color: var(--ink); }
+.tt-rules { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2em .7em; }
+.tt-rules dt { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.tt-rules dd { margin: 0; }
+.tt-time { gap: .05em .7em; }
+
+.tt-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45em 1em; }
+.tt-min { display: grid; grid-template-columns: repeat(6, 1fr); }
+.tt-rd {
+  position: relative; aspect-ratio: 1; margin: 0; padding: 0; cursor: pointer; background: transparent;
+  border: .08em solid var(--ink); border-inline-start-width: 0;
+}
+.tt-rd:first-child { border-inline-start-width: .08em; }
+
+.tt-fx { width: 100%; border-collapse: collapse; }
+.tt-fx th { font-weight: 700; font-size: .85em; color: var(--accent); text-align: right; padding: 0 .2em .1em;
+  border-bottom: .1em solid var(--ink); }
+.tt-fx th:nth-child(2) { width: 26%; }
+.tt-fx th:last-child { width: 18%; text-align: center; }
+.tt-fx td { border-bottom: .06em solid var(--rule); padding: 0; height: 1.75em; }
+.tt-fx td + td { border-inline-start: .06em solid var(--faint); }
+.tt-fx .fill { font: 600 1em var(--display); padding: 0 .2em; height: 100%; }
+.tt-fx .tt-num { text-align: center; }
+.tt-block:has(.tt-notes) { flex: 1; display: flex; flex-direction: column; }
+.tt-notes {
+  flex: 1; resize: none; min-height: 4em; border: .07em solid var(--rule); padding: .3em .4em;
+  font: 600 1em/1.4 var(--display);
+}
+.tt-foot { font-size: .75em; color: var(--rule); border-top: .07em solid var(--rule); padding-top: .25em; }
+
+@media screen {
+  .tt-box:hover, .tt-rd:hover { background: #f6ecd9; }
+}

@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעקב זמן במבוך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: two A4 sheets on a desk. Each sheet is a size container and everything inside is
+   measured in em off a container-relative font size, so the sheet scales down on screen and
+   prints at the full printable width in the A4 shape (exactly 210×297mm with no margins), so it fits A4 with any margins. The paper is always paper-white; only the desk follows the theme. */
+:root {
+  --desk: #d8d2c8;
+  --desk-ink: #4a433c;
+  --paper: #fffdf7;
+  --ink: #221c18;
+  --rule: #776d64;
+  --faint: #e8e1d5;
+  --wash: #f4efe6;
+  --accent: #7b2a1c;
+  --display: "Assistant", "Segoe UI", Arial, sans-serif;
+  --body: "Assistant", "Arial Hebrew", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --desk: #1c1a18; --desk-ink: #bdb4a8; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --desk: #1c1a18; --desk-ink: #bdb4a8; color-scheme: dark; }
+
+body { background: var(--desk); margin: 0; }
+
+.desk {
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+.screen-note a { color: inherit; font-weight: 700; }
+.screen-note {
+  font: 600 14px/1.5 var(--body);
+  color: var(--desk-ink);
+  text-align: center;
+  max-width: 60ch;
+  margin: 0;
+}
+
+.sheet {
+  width: min(210mm, 100%);
+  aspect-ratio: 210 / 297;
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.14);
+  overflow: hidden;
+}
+.page {
+  font-family: var(--body);
+  font-size: 1.55cqi;
+  line-height: 1.25;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 3.4em 3.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+}
+
+/* ---------- shared pieces ---------- */
+.label {
+  font-weight: 700;
+  font-size: .78em;
+  color: var(--accent);
+  letter-spacing: .02em;
+}
+.hint { font-size: .72em; color: var(--rule); font-weight: 400; }
+.box-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.15em;
+  margin: 0 0 .35em;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 .5em;
+}
+.box-title .hint { font-family: var(--body); font-size: .62em; }
+.panel {
+  border: .14em solid var(--ink);
+  border-radius: .35em;
+  padding: .6em .75em .7em;
+  min-width: 0;
+}
+.field { display: flex; flex-direction: column; gap: .15em; min-width: 0; }
+.field .write { border-bottom: .09em solid var(--rule); height: 1.7em; }
+.cell {
+  border: .12em solid var(--ink);
+  border-radius: .25em;
+  background: #fff;
+}
+.lines {
+  background-image: linear-gradient(to top, var(--rule) .08em, transparent .08em);
+  background-size: 100% 1.8em;
+}
+
+/* ---------- page 1 header ---------- */
+.hd {
+  display: grid;
+  grid-template-columns: 1fr 9.5em;
+  gap: 1em;
+  align-items: stretch;
+}
+.hd-main { display: flex; flex-direction: column; gap: .45em; min-width: 0; }
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; border-bottom: .22em solid var(--ink); padding-bottom: .2em; }
+.brand h1 { font-family: var(--display); font-weight: 800; font-size: 2.5em; line-height: 1; margin: 0; }
+.brand .sys { font-family: var(--display); font-weight: 700; font-size: .95em; color: var(--accent); }
+.name .write { height: 2.2em; }
+.name .label { font-size: .85em; }
+.id-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr .6fr;
+  gap: .4em .9em;
+}
+.id-grid.two { grid-template-columns: 1fr 1.3fr; }
+.id-grid.xp { grid-template-columns: 1fr 1.3fr .6fr; }
+.portrait {
+  border: .14em dashed var(--rule);
+  border-radius: .35em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: .5em;
+}
+
+/* ---------- page 1 body ---------- */
+.body {
+  display: grid;
+  grid-template-columns: 15.5em 1fr;
+  gap: 1em;
+  flex: 1;
+  min-height: 0;
+}
+.col { display: flex; flex-direction: column; gap: .9em; min-width: 0; }
+
+.abilities { display: flex; flex-direction: column; gap: .45em; }
+.ab {
+  display: grid;
+  grid-template-columns: 1fr 3.3em 2.5em;
+  align-items: center;
+  gap: .45em;
+  padding-block: .15em;
+  border-bottom: .06em solid var(--faint);
+}
+.ab:last-child { border-bottom: 0; }
+.ab-name { font-family: var(--display); font-weight: 800; font-size: 1.12em; line-height: 1.05; }
+.ab-name .hint { display: block; font-family: var(--body); font-size: .6em; line-height: 1.2; margin-top: .15em; }
+.ab .score { height: 3em; border-width: .16em; }
+.ab .mod {
+  width: 2.4em; height: 2.4em;
+  border: .12em solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  justify-self: center;
+}
+.ab-head { display: grid; grid-template-columns: 1fr 3.3em 2.5em; gap: .45em; text-align: center; }
+.ab-head span:first-child { text-align: start; }
+
+.saves .row {
+  display: grid;
+  grid-template-columns: 1fr 2.6em;
+  align-items: center;
+  gap: .5em;
+  padding-block: .22em;
+  border-bottom: .06em solid var(--faint);
+  font-weight: 600;
+  font-size: .92em;
+}
+.saves .row:last-of-type { border-bottom: 0; }
+.saves .cell { height: 1.9em; }
+.saves .note { margin-top: .4em; display: flex; flex-direction: column; gap: .1em; }
+.saves .note .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+/* combat strip */
+.combat {
+  display: grid;
+  grid-template-columns: 1.05fr 1.6fr 1fr 1fr;
+  gap: .7em;
+}
+.stat {
+  border: .14em solid var(--ink);
+  border-radius: .35em;
+  padding: .45em .5em .55em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3em;
+  text-align: center;
+}
+.stat .label { font-size: .82em; }
+.stat .big { width: 100%; height: 3.6em; }
+.shield { position: relative; width: 4.6em; height: 5em; }
+.shield svg { width: 100%; height: 100%; display: block; }
+.hp { display: grid; grid-template-columns: 1fr 1.6fr; gap: .45em; width: 100%; }
+.hp .field { align-items: stretch; }
+.hp .cell { height: 3.6em; }
+.hp .hint { font-size: .7em; text-align: center; }
+
+.howto {
+  background: var(--wash);
+  border-radius: .35em;
+  padding: .5em .8em;
+  font-size: .88em;
+  line-height: 1.4;
+}
+.howto b { color: var(--accent); }
+
+table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.weapons th, .inv th {
+  font-size: .75em;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: start;
+  padding: 0 .4em .25em;
+  border-bottom: .14em solid var(--ink);
+}
+.weapons th.c, .inv th.c { text-align: center; }
+.weapons td, .inv td {
+  height: 2.05em;
+  border-bottom: .07em solid var(--rule);
+  border-inline-start: .07em solid var(--faint);
+  padding: 0;
+}
+.weapons td:first-child, .inv td:first-child { border-inline-start: 0; }
+.weapons .sub th { font-weight: 600; color: var(--rule); font-size: .66em; border-bottom: .14em solid var(--ink); padding-top: 0; }
+
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; }
+.lined-box { flex: 1; min-height: 0; }
+.lined-box .lines { height: 100%; }
+
+.skills .row {
+  display: grid;
+  grid-template-columns: 1fr 2.6em;
+  align-items: center;
+  gap: .4em;
+  font-size: .86em;
+  font-weight: 600;
+  padding-block: .14em;
+  border-bottom: .06em solid var(--faint);
+}
+.skills .row:last-child { border-bottom: 0; }
+.skills .cell { height: 1.55em; position: relative; }
+.skills .cell::after { content: "%"; position: absolute; inset-inline-end: .25em; bottom: .05em; font-size: .7em; color: var(--rule); }
+
+.spells-day { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3em; text-align: center; }
+.spells-day .lvl { font-size: .72em; font-weight: 700; color: var(--accent); }
+.spells-day .cell { height: 2em; }
+.turn { margin-top: .6em; display: flex; flex-direction: column; gap: .15em; }
+.turn .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: .68em;
+  color: var(--rule);
+  border-top: .08em solid var(--faint);
+  padding-top: .35em;
+}
+
+/* ---------- page 2 ---------- */
+.hd2 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.2em;
+  align-items: end;
+  border-bottom: .22em solid var(--ink);
+  padding-bottom: .3em;
+}
+.hd2 h1 { font-family: var(--display); font-weight: 800; font-size: 2.2em; line-height: 1; margin: 0; }
+.hd2 .field .write { height: 1.6em; }
+
+.inv-wrap { display: grid; grid-template-columns: 1fr 15.5em; gap: 1em; flex: 1; min-height: 0; }
+.inv td { height: 1.75em; }
+.inv .num { width: 4em; }
+.inv .wt { width: 5em; background: var(--wash); }
+.inv .notes { width: 9em; }
+.inv tfoot td, .inv tr.total td {
+  border-top: .14em solid var(--ink);
+  border-bottom: 0;
+  font-weight: 700;
+  font-size: .9em;
+  padding-inline: .4em;
+  height: 2.4em;
+}
+.inv tfoot .wt, .inv tr.total .wt { background: #fff; border: .14em solid var(--ink); }
+.inv .group td {
+  height: 1.7em;
+  border-bottom: .14em solid var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: .95em;
+  padding-inline: .4em;
+  vertical-align: bottom;
+  background: none;
+}
+
+.coins { display: grid; gap: .3em; }
+.coin {
+  display: grid; align-items: center; gap: .5em;
+  grid-template-columns: 2.1em 4.2em 1fr;
+  grid-template-areas: "disc name cell";
+}
+.coin .disc {
+  grid-area: disc;
+  width: 2.1em; height: 2.1em;
+  border-radius: 50%;
+  border: .14em solid var(--ink);
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: .8em;
+  background: var(--wash);
+}
+.coin .cell { grid-area: cell; width: 100%; height: 1.9em; }
+.coin .hint { grid-area: name; font-size: .8em; }
+
+.armor-rows .row {
+  display: grid;
+  grid-template-columns: 1fr 2.8em 3.2em;
+  gap: .4em;
+  align-items: end;
+  padding-block: .2em;
+}
+.armor-rows .head { font-size: .7em; font-weight: 700; color: var(--accent); align-items: end; }
+.armor-rows .write { border-bottom: .09em solid var(--rule); height: 1.6em; }
+
+.load { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.check { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .9em; }
+.check i { width: 1.1em; height: 1.1em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; background: #fff; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: none; }
+  .desk { padding: 0; gap: 0; display: block; }
+  .screen-note { display: none; }
+  /* Fill the printable width, whatever margins the print dialog adds, and keep the A4 shape: with margin m
+     the sheet is (210 − 2m) × (297 − 2.83m) mm, never taller than the 297 − 2m mm left on the paper. */
+  .sheet { width: 100%; height: auto; aspect-ratio: 210 / 297; box-shadow: none; break-inside: avoid;
+           break-after: page; page-break-after: always; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- class sheets ---------- */
+.num-ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Hebrew dice notation (same as the book's .dice): RTL container, LTR number atoms. */
+.dice { direction: rtl; unicode-bidi: isolate; white-space: nowrap; }
+.dice > span { direction: ltr; unicode-bidi: isolate; }
+.dice > .mod { margin-right: .15em; }
+.class-tag {
+  font-family: var(--display); font-weight: 800; font-size: 1.05em;
+  background: var(--accent); color: var(--paper);
+  padding: .1em .6em .15em; border-radius: .25em;
+}
+.field .filled { border-bottom: .09em solid var(--rule); height: 1.7em; font-family: var(--display); font-weight: 700; font-size: 1.05em; display: flex; align-items: flex-end; padding-bottom: .1em; }
+.strip {
+  display: grid; grid-template-columns: .8fr 1fr 1.3fr 1.6fr; gap: .5em;
+  background: var(--wash); border-radius: .35em; padding: .45em .7em;
+}
+.strip div { display: flex; flex-direction: column; gap: .1em; min-width: 0; }
+.strip b { font-size: .88em; font-weight: 600; line-height: 1.25; }
+.bullets { margin: 0; padding-inline-start: 1.1em; display: flex; flex-direction: column; gap: .3em; font-size: .88em; line-height: 1.35; }
+.bullets b { color: var(--accent); }
+.note-box { background: var(--wash); border-radius: .3em; padding: .45em .6em; font-size: .82em; line-height: 1.35; }
+.note-box b { color: var(--accent); }
+.big-cell { height: 2.6em; }
+.ability-list .row {
+  display: grid; grid-template-columns: 2.2em 1fr auto; gap: .45em; align-items: center;
+  padding-block: .22em; border-bottom: .06em solid var(--faint); font-size: .84em;
+}
+.ability-list .row:last-child { border-bottom: 0; }
+.ability-list .lv {
+  font-weight: 700; font-size: .85em; text-align: center; color: var(--paper); background: var(--ink);
+  border-radius: .25em; padding-block: .1em;
+}
+.ability-list .what b { display: block; font-size: 1.05em; }
+.ability-list .what span { color: var(--rule); font-size: .9em; }
+.dots { display: flex; gap: .25em; }
+.dots i { width: .95em; height: .95em; border: .12em solid var(--ink); border-radius: 50%; display: inline-block; background: #fff; }
+
+/* reference page */
+.ref-intro { display: grid; grid-template-columns: 1fr 1fr; gap: .9em; }
+.ref table { font-size: .8em; }
+.ref th {
+  font-size: .82em; font-weight: 700; color: var(--accent); text-align: center;
+  padding: .2em .25em .3em; border-bottom: .16em solid var(--ink); line-height: 1.15; vertical-align: bottom;
+}
+.ref th.grp { border-bottom: .08em solid var(--rule); padding-bottom: .15em; }
+.ref td { text-align: center; height: 1.38em; padding: 0 .2em; border-bottom: .06em solid var(--faint); white-space: nowrap; }
+.ref tbody tr:nth-child(odd) td { background: var(--wash); }
+.ref tbody tr:nth-child(5n) td { border-bottom: .12em solid var(--rule); }
+.ref td.lv { font-weight: 700; font-family: var(--display); font-size: 1.1em; }
+.ref td.sep, .ref th.sep { border-inline-start: .12em solid var(--rule); }
+.ref td.txt { text-align: start; }
+.ref .legend { font-size: .72em; color: var(--rule); margin-top: .3em; }
+.find-row { font-size: .85em; font-weight: 600; }
+.find-row b { color: var(--accent); }
+
+/* spell page */
+.spellbook td { height: 2.2em; border-bottom: .07em solid var(--rule); border-inline-start: .07em solid var(--faint); padding: 0; }
+.spellbook td:first-child { border-inline-start: 0; }
+.spellbook th {
+  font-size: .75em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .4em .25em; border-bottom: .14em solid var(--ink);
+}
+.spellbook th.c { text-align: center; }
+.spellbook td.chk { text-align: center; vertical-align: middle; }
+.spellbook td.chk i { width: 1em; height: 1em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; vertical-align: middle; background: #fff; }
+
+/* magic-user spell list */
+.spell-list { font-size: .92em; }
+.spell-list th {
+  font-size: .78em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .4em .25em; border-bottom: .14em solid var(--ink);
+}
+.spell-list th.c { text-align: center; }
+.spell-list td { height: 1.62em; padding: 0 .4em; border-bottom: .06em solid var(--faint); font-size: .9em; color: var(--rule); }
+.spell-list td.sname { color: var(--ink); font-weight: 600; font-size: 1em; }
+.spell-list td.chk { text-align: center; vertical-align: middle; padding: 0; border-inline-end: .06em solid var(--faint); }
+.spell-list td.chk i { width: 1.05em; height: 1.05em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; vertical-align: middle; background: #fff; }
+.spell-list tbody tr:not(.group):nth-child(even) td { background: var(--wash); }
+.spell-list .group td {
+  height: 2em; vertical-align: bottom; padding: 0 .3em .15em;
+  font-family: var(--display); font-weight: 800; font-size: 1.05em; color: var(--accent);
+  border-bottom: .14em solid var(--ink); background: none;
+}
+.tag {
+  font-size: .68em; font-weight: 700; color: var(--paper); background: var(--accent);
+  border-radius: .25em; padding: .05em .4em; margin-inline-start: .3em; vertical-align: .1em; white-space: nowrap;
+}
+.tag.light { color: var(--accent); background: none; border: .1em solid var(--accent); }
+.custom-spells .spell-list td { height: 2.3em; border-bottom: .07em solid var(--rule); border-inline-start: .06em solid var(--faint); background: none !important; }
+.custom-spells .spell-list td:first-child { border-inline-start: 0; }
+
+/* blank sheet: write-in skill names */
+.skills .row .write { border-bottom: .09em solid var(--rule); height: 1.5em; }
+
+/* ---------- Rules Cyclopedia additions ---------- */
+.ref.dense table { font-size: .74em; }
+.ref.dense td { height: 1.3em; }
+.ref tbody tr.rank td.lv { color: var(--rule); }
+.ref .turn-table td { font-weight: 600; }
+.ref .turn-table th.undead { white-space: nowrap; }
+.thac0-note { font-size: .78em; color: var(--rule); }
+
+/* ---------- fields the player can fill in on screen (sheet.js) ---------- */
+.fill {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 0; border-radius: 0; margin: 0; width: 100%; min-width: 0;
+  appearance: none; -webkit-appearance: none; outline: none;
+}
+.field .write.fill {
+  border-bottom: .09em solid var(--rule);
+  font-family: var(--display); font-weight: 700; font-size: 1.05em;
+  height: 1.62em; padding: 0 .15em .05em; line-height: 1;
+}
+.field select.fill { cursor: pointer; }
+.name .write.fill { font-size: 1.35em; height: 1.63em; }
+.ab .score { display: grid; }
+.ab .score .fill {
+  height: 100%; text-align: center;
+  font-family: var(--display); font-weight: 800; font-size: 1.45em;
+}
+.ab .mod { display: grid; place-items: center; }
+.ab .mod output {
+  direction: ltr; unicode-bidi: isolate;
+  font-family: var(--display); font-weight: 800; font-size: 1.1em; line-height: 1;
+}
+.portrait { position: relative; overflow: hidden; padding: 0; }
+.portrait-pick {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 .4em .5em; text-align: center; cursor: pointer;
+}
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portrait img[hidden] { display: none; }
+.portrait.has-img { border-style: solid; }
+.portrait.has-img .hint { display: none; }
+.portrait-clear {
+  position: absolute; bottom: .5em; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: 700 .72em var(--body); box-shadow: 0 1px 3px rgba(0,0,0,.3); color: var(--paper); background: var(--accent);
+  border: 0; border-radius: .3em; padding: .25em .55em; cursor: pointer;
+}
+.portrait-clear[hidden] { display: none; }
+.clear-all {
+  font: inherit; color: inherit; background: transparent; cursor: pointer;
+  border: 1px solid currentColor; border-radius: 6px; padding: 0 8px; margin-inline-start: 4px;
+}
+@media screen {
+  .fill:hover, .fill:focus { background: #f6ecd9; }
+  .ab .score:focus-within { box-shadow: 0 0 0 .15em #e3c9a4; }
+  .portrait-pick:hover { background: #f6ecd9; }
+  .portrait.has-img .portrait-pick:hover { background: transparent; }
+}
+@media print {
+  .screen-only { display: none !important; }
+}
+
+/* physical description row and the hand-filled attack roll row (page 1) */
+.id-grid.five { grid-template-columns: repeat(5, 1fr); }
+.combat { grid-template-columns: 1.05fr 1.6fr 1fr; }
+.combat .stat .big, .combat .hp .cell { height: 3em; }
+.combat .shield { width: 3.9em; height: 4.2em; }
+.thac0 table { table-layout: fixed; }
+.thac0 th { font-size: .78em; font-weight: 700; text-align: center; height: 1.4em; }
+.thac0 th.lbl { width: 8.6em; text-align: right; padding-left: .7em; color: var(--accent); white-space: nowrap; font-size: .74em; }
+.thac0 tbody td { height: 2.1em; border: .07em solid var(--rule); background: #fff; }
+.thac0 tfoot td { font-size: .6em; font-weight: 700; text-align: center; color: var(--accent); padding-top: .1em; }
+.thac0 th.zero { color: var(--accent); }
+.thac0 tbody td.zero { border: .16em solid var(--ink); }
+
+/* the character name copied onto later pages (sheet.js, data-copy) */
+.write.copy {
+  font-family: var(--display); font-weight: 700; font-size: 1.05em; line-height: 1;
+  display: flex; align-items: flex-end; padding: 0 .15em .1em; overflow: hidden; white-space: nowrap;
+}
+.hd2 .field .write.copy { height: 1.52em; }
+
+/* Ascending AC copies (sheets/*-aac.html): tag in the title and the attack bonus panel instead of the THAC0 row. */
+.brand .tags { display: flex; align-items: baseline; gap: .4em; }
+.aac-tag {
+  font-family: var(--display); font-weight: 800; font-size: .9em; color: var(--accent);
+  border: .1em solid var(--accent); padding: .05em .5em .1em; border-radius: .25em;
+}
+/* Titles and both rows are children of one grid, so the columns are shared and the titles stay over their boxes. */
+.aac-grid {
+  display: grid; grid-template-columns: 8.5em 4.2em 1.2em 4.2em 1.2em 4.6em 1fr;
+  align-items: center; gap: .25em .3em; margin-top: .2em;
+}
+.aac-grid .head { text-align: center; white-space: nowrap; }
+.aac-bonus .what { font-weight: 700; font-size: .9em; }
+.aac-bonus .cell { height: 1.85em; }
+.aac-bonus .cell.total { border-width: .16em; }
+.aac-bonus .op { text-align: center; font-weight: 700; color: var(--accent); }
+.aac-bonus .row .hint { font-size: .72em; }
+/* ---------- ruler sheets: dominion and army (rulers.py, rulers.js) ---------- */
+.r-doc, .r-forces { width: 100%; display: grid; justify-items: center; gap: 24px; }
+.r-sheet .page { gap: .8em; }
+.r-head { display: flex; flex-direction: column; gap: .45em; }
+.r-head .brand h1 { font-size: 2.3em; }
+.r-fields { display: grid; grid-template-columns: 1.4fr 1.2fr .9fr 1.2fr .9fr; gap: .4em .8em; }
+.r-fields-3 { grid-template-columns: 1.4fr 1fr 1fr; }
+.r-out { direction: ltr; unicode-bidi: isolate; font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.r-big { font-size: 1.25em; font-weight: 800; }
+.r-huge { font-size: 2.1em; font-weight: 800; line-height: 1; }
+.r-table th {
+  font-size: .72em; font-weight: 700; color: var(--accent); text-align: start;
+  padding: 0 .35em .2em; border-bottom: .14em solid var(--ink); vertical-align: bottom;
+}
+.r-table th.c, .r-table td.c { text-align: center; }
+.r-table td { height: 1.85em; border-bottom: .07em solid var(--rule); border-inline-start: .07em solid var(--faint); padding: 0 .3em; font-size: .92em; }
+.r-table td:first-child { border-inline-start: 0; }
+.r-table td .fill { height: 1.75em; font-weight: 600; }
+.r-table td select.fill { cursor: pointer; }
+.r-table td.n .fill, .fill.num { text-align: center; }
+.r-table td.n, .r-table td.f { width: 3.6em; text-align: center; }
+.r-table td.o { text-align: center; background: var(--wash); width: 6em; }
+.r-table tfoot td { border-top: .14em solid var(--ink); border-bottom: 0; font-weight: 700; height: 2em; }
+.r-table .w-type { width: 6.5em; } .r-table .w-role { width: 9em; } .r-table .w-role2 { width: 5.5em; }
+.r-table .w-lvl { width: 7em; } .r-table .w-pay { width: 6em; } .r-table .w-n { width: 3.5em; }
+.r-table td.o .r-out.on { color: #b3261e; }
+.r-table td.o .r-out.on::after { content: " !"; }
+.r-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6em; margin-top: .5em; }
+.r-stats > div { display: flex; flex-direction: column; gap: .1em; background: var(--wash); border-radius: .3em; padding: .3em .5em; }
+.r-stats .r-out { font-size: 1.15em; }
+.r-note { margin: .45em 0 0; line-height: 1.35; }
+.r-line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6em; padding-block: .14em; min-height: 1.9em; border-bottom: .06em solid var(--faint); font-weight: 600; font-size: .92em; }
+.r-line:last-child { border-bottom: 0; }
+.r-line > span:first-child { display: flex; flex-direction: column; }
+.r-line .hint { font-size: .72em; font-weight: 400; }
+.r-line .r-out { min-width: 4.5em; text-align: center; }
+.r-total { border-top: .14em solid var(--ink); border-bottom: 0; margin-top: .2em; padding-top: .3em; }
+.r-muted { color: var(--rule); }
+.r-sep { height: .3em; border-bottom: .14em solid var(--ink); margin-bottom: .2em; }
+.fill.r-small { width: 4.2em; height: 1.75em; border: .1em solid var(--rule); border-radius: .2em; background: #fff; text-align: center; }
+.fill.r-mid { width: 6.5em; height: 1.75em; border: .1em solid var(--rule); border-radius: .2em; background: #fff; padding-inline: .3em; }
+.r-pair { display: flex; align-items: center; gap: .35em; }
+.r-check { display: inline-flex; align-items: center; gap: .4em; cursor: pointer; }
+.r-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.r-check i { width: 1.1em; height: 1.1em; border: .12em solid var(--ink); border-radius: .2em; background: #fff; display: inline-grid; place-items: center; flex: none; }
+.r-check input:checked + i::after { content: "✓"; font-style: normal; font-weight: 800; font-size: .85em; line-height: 1; }
+.r-check input:focus-visible + i { box-shadow: 0 0 0 .15em #e3c9a4; }
+.r-strip { display: grid; grid-template-columns: 1.4fr auto 1fr auto 1fr auto 1.2fr; align-items: end; gap: .5em; border: .14em solid var(--ink); border-radius: .35em; padding: .5em .75em; }
+.r-strip > div { display: flex; flex-direction: column; gap: .15em; }
+.r-strip .r-out { border-bottom: .09em solid var(--rule); height: 1.5em; text-align: center; }
+.r-strip .op { font-size: 1.4em; font-weight: 800; padding-bottom: .1em; }
+.r-strip p { grid-column: 1 / -1; margin: 0; }
+.r-conf { flex: 1; min-height: 0; }
+.r-conf-grid { display: grid; grid-template-columns: 1fr 15em; gap: 1em; }
+.r-base { display: flex; align-items: end; gap: .35em; margin-bottom: .5em; flex-wrap: wrap; }
+.r-ab { display: flex; flex-direction: column; align-items: center; gap: .1em; }
+.r-ab .fill, .r-ab .r-out { width: 3em; height: 1.9em; border: .12em solid var(--ink); border-radius: .25em; background: #fff; text-align: center; display: grid; place-items: center; }
+.r-ab .label { font-size: .66em; }
+.r-base .op { font-weight: 800; padding-bottom: .4em; }
+.r-adjs { display: grid; grid-template-columns: 1fr 1fr; gap: .2em .8em; margin-top: .15em; }
+.r-adj { display: grid; grid-template-columns: 1fr 3.5em; gap: .3em; }
+.r-adj .fill { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.r-level { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2em; background: var(--wash); border-radius: .35em; padding: .5em; }
+.r-level b { font-family: var(--display); font-size: 1.3em; color: var(--accent); }
+.r-conf-text { margin: 0; font-size: .78em; line-height: 1.35; }
+.r-ref { flex: 1; min-height: 0; }
+.r-cols { columns: 2; column-gap: 1.6em; margin: 0; padding: 0; list-style: none; font-size: .8em; line-height: 1.35; }
+.r-cols li { break-inside: avoid; padding-block: .12em; }
+.r-reftable td { height: auto; padding: .28em .4em; font-size: .85em; line-height: 1.3; vertical-align: top; }
+.r-reftable td.nw { white-space: nowrap; }
+.r-reftable tr.on td { background: #f6ecd9; }
+.r-reftable tr.on td:first-child { box-shadow: inset -.3em 0 0 var(--accent); }
+.r-gap { margin-top: .7em; }
+.r-small-text { margin: 0 0 .35em; font-size: .8em; line-height: 1.38; }
+.r-small-text b { color: var(--accent); }
+.r-comp td.f, .r-comp th.f { width: 3.1em; padding-inline: 0; }
+.r-comp th.f { font-size: .62em; text-align: center; line-height: 1.1; }
+.r-comp td.f { text-align: center; }
+.r-pct { font-size: .75em; }
+.r-under { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin-top: .45em; font-size: .88em; font-weight: 600; }
+.r-warn { color: #b3261e; font-size: .85em; }
+.r-three { display: grid; grid-template-columns: 1fr 1.25fr 1.15fr; gap: .8em; }
+.r-three .field { margin-bottom: .35em; }
+.r-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35em; text-align: center; }
+.r-mini label { display: flex; flex-direction: column; gap: .1em; }
+.r-mini .label { font-size: .64em; }
+.r-mini .fill { height: 1.9em; border: .12em solid var(--ink); border-radius: .25em; background: #fff; text-align: center; font-weight: 700; }
+.fill.r-lineinp { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.r-rating { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.1em; }
+.r-factors .r-line .r-out { min-width: 3em; }
+.r-factors b[data-out] { font-family: var(--display); color: var(--accent); font-size: 1.05em; }
+.r-conds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .1em .8em; font-size: .76em; line-height: 1.25; }
+.r-conds li { padding: .15em .3em; border-radius: .2em; position: relative; padding-inline-start: 1.4em; }
+.r-conds li::before { content: ""; position: absolute; inset-inline-start: .25em; top: .3em; width: .8em; height: .8em; border: .1em solid var(--ink); border-radius: .15em; background: #fff; }
+.r-conds li.on { background: #f6ecd9; }
+.r-conds li.on::after { content: "✓"; position: absolute; inset-inline-start: .3em; top: .1em; font-weight: 800; font-size: .95em; }
+.r-conds b { color: var(--accent); }
+.r-br-sum { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: .5em; margin-top: .55em; }
+.r-br-sum > div { display: flex; flex-direction: column; align-items: center; gap: .1em; background: var(--wash); border-radius: .3em; padding: .3em; }
+.r-br-sum .r-out { font-size: 1.2em; }
+.r-br-sum .r-huge { font-size: 1.9em; }
+.r-br-sum .hint { font-size: .62em; }
+.r-del { font: 700 .72em var(--body); color: var(--accent); background: transparent; border: .12em solid var(--accent); border-radius: .3em; padding: .2em .6em; cursor: pointer; margin-inline-start: auto; margin-inline-end: .8em; }
+.r-del[hidden] { display: none; }
+.r-sum td { height: 1.9em; }
+.r-battle { flex: 1; min-height: 0; }
+.r-crt td { height: auto; padding: .2em .2em; font-size: .78em; }
+.r-crt th { font-size: .66em; text-align: center; padding-inline: .15em; }
+.r-crt tbody tr:nth-child(n+5):nth-child(-n+9) td { background: var(--wash); }
+.r-tc td { padding-block: .2em; }
+.r-echo { display: flex; align-items: end; font-family: var(--display); font-weight: 700; }
+.r-ratio td { font-size: .74em; padding: .15em .1em; white-space: nowrap; }
+.r-ratio td:nth-child(even) { font-weight: 700; color: var(--accent); }
+.r-ratio { margin-bottom: .5em; }
+@media print {
+  .r-doc, .r-forces { display: block; }
+  .fill::placeholder { color: transparent; }
+  .r-check input:focus-visible + i { box-shadow: none; }
+  .r-reftable tr.on td, .r-conds li.on { background: transparent; }
+}
+
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+</head>
+<body>
+<div class="desk" dir="rtl" lang="he">
+  <p class="screen-note"><a href="../index.html">← חזרה לאוגדן הכללים</a><br>על המסך אפשר ללחוץ על משבצת כדי לסמן תור או סיבוב, ולהקליד מבוך, תאריך, לחשים פעילים והערות; הכול נשמר בדפדפן הזה בלבד. <button type="button" class="clear-all" data-clear-all>ניקוי הדף</button><br>דף אחד בגודל A4. להדפסה: Ctrl+P ← גודל נייר A4, שוליים: ללא. מסמנים בעיפרון.<br><small>עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</small></p>
+<style>/* Dungeon turn tracker (sheets/turn-tracker.html): one A4 portrait sheet, sizes in em off a cqi font size. */
+.tt-page {
+  --fs: 1.42cqi;
+  font: 400 var(--fs)/1.22 var(--body);
+  box-sizing: border-box; height: 100%;
+  padding: 2.2em 2.4em 1.6em;
+  display: flex; flex-direction: column; gap: .6em;
+}
+
+.tt-top { display: flex; align-items: baseline; gap: 1.2em; border-bottom: .16em solid var(--ink); padding-bottom: .3em; }
+.tt-top h2 { margin: 0; font: 800 1.9em/1 var(--display); flex: 1; }
+.tt-brand { font-weight: 700; font-size: .9em; color: var(--accent); }
+.tt-field { display: flex; align-items: baseline; gap: .4em; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.tt-field .fill { width: 11em; border-bottom: .08em solid var(--rule); color: var(--ink);
+  font: 700 1.05em var(--display); padding: 0 .2em; }
+.tt-how { margin: 0; font-size: .92em; color: #4a433c; }
+.tt-legend { display: inline-flex; gap: 1.2em; margin-inline-start: .6em; color: var(--ink); }
+.tt-legend b { color: var(--accent); }
+
+/* the 24 hours: four to a row */
+.tt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25em 1.4em; margin-top: .3em; }
+.tt-hour { min-width: 0; }
+.tt-head, .tt-row { display: grid; grid-template-columns: repeat(6, 1fr) 1.1em; }
+.tt-head span { text-align: center; font: 800 .8em/1.3 var(--display); color: var(--accent); }
+.tt-h { display: block; margin-top: .15em; font: 700 .75em/1 var(--body); color: var(--rule); }
+.tt-box {
+  position: relative; aspect-ratio: 1; margin: 0; padding: 0; cursor: pointer;
+  background: transparent; border: .1em solid var(--ink); border-inline-start-width: 0;
+  font: inherit; color: inherit;
+}
+.tt-box:first-child { border-inline-start-width: .1em; }
+.tt-n { position: absolute; top: .15em; inset-inline-start: .25em; font-size: .6em; line-height: 1; color: var(--rule); }
+.tt-end { font: 800 .8em/1.25 var(--display); color: var(--accent); padding-inline-start: .3em; align-self: center; }
+/* a ticked box: a pencil-like slash (a border, so it prints without background graphics) */
+.tt-box.on::after, .tt-rd.on::after {
+  content: ""; position: absolute; left: 50%; top: 8%; height: 84%;
+  border-left: .14em solid var(--ink); transform: rotate(40deg);
+}
+
+.tt-bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.08fr 1.12fr; gap: 0 1.6em; margin-top: .4em; }
+.tt-col { min-width: 0; display: flex; flex-direction: column; gap: .8em; }
+.tt-block h3 {
+  margin: 0 0 .3em; font: 800 1.2em/1.15 var(--display);
+  border-bottom: .07em solid var(--rule); padding-bottom: .15em;
+  display: flex; justify-content: space-between; align-items: baseline; gap: .5em;
+}
+.tt-pg { font: 600 .65em var(--body); color: var(--rule); }
+.tt-note { margin: .3em 0 0; font-size: .88em; color: #4a433c; }
+.tt-steps { margin: 0; padding-inline-start: 1.2em; }
+.tt-steps li { margin: .1em 0; }
+.tt-steps li::marker { font-weight: 700; color: var(--accent); }
+.tt-steps b { color: var(--ink); }
+.tt-rules { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .2em .7em; }
+.tt-rules dt { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.tt-rules dd { margin: 0; }
+.tt-time { gap: .05em .7em; }
+
+.tt-rounds { display: grid; grid-template-columns: repeat(2, 1fr); gap: .45em 1em; }
+.tt-min { display: grid; grid-template-columns: repeat(6, 1fr); }
+.tt-rd {
+  position: relative; aspect-ratio: 1; margin: 0; padding: 0; cursor: pointer; background: transparent;
+  border: .08em solid var(--ink); border-inline-start-width: 0;
+}
+.tt-rd:first-child { border-inline-start-width: .08em; }
+
+.tt-fx { width: 100%; border-collapse: collapse; }
+.tt-fx th { font-weight: 700; font-size: .85em; color: var(--accent); text-align: right; padding: 0 .2em .1em;
+  border-bottom: .1em solid var(--ink); }
+.tt-fx th:nth-child(2) { width: 26%; }
+.tt-fx th:last-child { width: 18%; text-align: center; }
+.tt-fx td { border-bottom: .06em solid var(--rule); padding: 0; height: 1.75em; }
+.tt-fx td + td { border-inline-start: .06em solid var(--faint); }
+.tt-fx .fill { font: 600 1em var(--display); padding: 0 .2em; height: 100%; }
+.tt-fx .tt-num { text-align: center; }
+.tt-block:has(.tt-notes) { flex: 1; display: flex; flex-direction: column; }
+.tt-notes {
+  flex: 1; resize: none; min-height: 4em; border: .07em solid var(--rule); padding: .3em .4em;
+  font: 600 1em/1.4 var(--display);
+}
+.tt-foot { font-size: .75em; color: var(--rule); border-top: .07em solid var(--rule); padding-top: .25em; }
+
+@media screen {
+  .tt-box:hover, .tt-rd:hover { background: #f6ecd9; }
+}
+</style><section class="sheet"><div class="tt-page">
+<header class="tt-top">
+  <span class="tt-brand">אוגדן הכללים</span><h2>מעקב זמן במבוך</h2>
+  <label class="tt-field">מבוך <input class="fill" data-key="place"></label>
+  <label class="tt-field">תאריך במערכה <input class="fill" data-key="date"></label>
+</header>
+<p class="tt-how">כל משבצת – תור של 10 דקות; שורה של שש – שעה; כל הדף – יום (144 תורים). מסמנים משבצת בסוף כל תור.
+המספר במשבצת הוא מספר התור: לחש שנגמר בעוד 12 תורים – רושמים למטה את התור שבו ייגמר. <span class="tt-legend"><span><b>מ</b> בדיקת מפלצות משוטטות</span><span><b>ל</b> הלפיד כבה</span><span><b>ש</b> השמן במנורה נגמר</span></span></p>
+<div class="tt-grid"><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="1" aria-label="תור 1"><span class="tt-n">1</span></button><button type="button" class="tt-box" data-t="2" aria-label="תור 2"><span class="tt-n">2</span></button><button type="button" class="tt-box" data-t="3" aria-label="תור 3"><span class="tt-n">3</span></button><button type="button" class="tt-box" data-t="4" aria-label="תור 4"><span class="tt-n">4</span></button><button type="button" class="tt-box" data-t="5" aria-label="תור 5"><span class="tt-n">5</span></button><button type="button" class="tt-box" data-t="6" aria-label="תור 6"><span class="tt-n">6</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 1</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="7" aria-label="תור 7"><span class="tt-n">7</span></button><button type="button" class="tt-box" data-t="8" aria-label="תור 8"><span class="tt-n">8</span></button><button type="button" class="tt-box" data-t="9" aria-label="תור 9"><span class="tt-n">9</span></button><button type="button" class="tt-box" data-t="10" aria-label="תור 10"><span class="tt-n">10</span></button><button type="button" class="tt-box" data-t="11" aria-label="תור 11"><span class="tt-n">11</span></button><button type="button" class="tt-box" data-t="12" aria-label="תור 12"><span class="tt-n">12</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 2</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="13" aria-label="תור 13"><span class="tt-n">13</span></button><button type="button" class="tt-box" data-t="14" aria-label="תור 14"><span class="tt-n">14</span></button><button type="button" class="tt-box" data-t="15" aria-label="תור 15"><span class="tt-n">15</span></button><button type="button" class="tt-box" data-t="16" aria-label="תור 16"><span class="tt-n">16</span></button><button type="button" class="tt-box" data-t="17" aria-label="תור 17"><span class="tt-n">17</span></button><button type="button" class="tt-box" data-t="18" aria-label="תור 18"><span class="tt-n">18</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 3</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="19" aria-label="תור 19"><span class="tt-n">19</span></button><button type="button" class="tt-box" data-t="20" aria-label="תור 20"><span class="tt-n">20</span></button><button type="button" class="tt-box" data-t="21" aria-label="תור 21"><span class="tt-n">21</span></button><button type="button" class="tt-box" data-t="22" aria-label="תור 22"><span class="tt-n">22</span></button><button type="button" class="tt-box" data-t="23" aria-label="תור 23"><span class="tt-n">23</span></button><button type="button" class="tt-box" data-t="24" aria-label="תור 24"><span class="tt-n">24</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 4</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="25" aria-label="תור 25"><span class="tt-n">25</span></button><button type="button" class="tt-box" data-t="26" aria-label="תור 26"><span class="tt-n">26</span></button><button type="button" class="tt-box" data-t="27" aria-label="תור 27"><span class="tt-n">27</span></button><button type="button" class="tt-box" data-t="28" aria-label="תור 28"><span class="tt-n">28</span></button><button type="button" class="tt-box" data-t="29" aria-label="תור 29"><span class="tt-n">29</span></button><button type="button" class="tt-box" data-t="30" aria-label="תור 30"><span class="tt-n">30</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 5</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="31" aria-label="תור 31"><span class="tt-n">31</span></button><button type="button" class="tt-box" data-t="32" aria-label="תור 32"><span class="tt-n">32</span></button><button type="button" class="tt-box" data-t="33" aria-label="תור 33"><span class="tt-n">33</span></button><button type="button" class="tt-box" data-t="34" aria-label="תור 34"><span class="tt-n">34</span></button><button type="button" class="tt-box" data-t="35" aria-label="תור 35"><span class="tt-n">35</span></button><button type="button" class="tt-box" data-t="36" aria-label="תור 36"><span class="tt-n">36</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 6</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="37" aria-label="תור 37"><span class="tt-n">37</span></button><button type="button" class="tt-box" data-t="38" aria-label="תור 38"><span class="tt-n">38</span></button><button type="button" class="tt-box" data-t="39" aria-label="תור 39"><span class="tt-n">39</span></button><button type="button" class="tt-box" data-t="40" aria-label="תור 40"><span class="tt-n">40</span></button><button type="button" class="tt-box" data-t="41" aria-label="תור 41"><span class="tt-n">41</span></button><button type="button" class="tt-box" data-t="42" aria-label="תור 42"><span class="tt-n">42</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 7</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="43" aria-label="תור 43"><span class="tt-n">43</span></button><button type="button" class="tt-box" data-t="44" aria-label="תור 44"><span class="tt-n">44</span></button><button type="button" class="tt-box" data-t="45" aria-label="תור 45"><span class="tt-n">45</span></button><button type="button" class="tt-box" data-t="46" aria-label="תור 46"><span class="tt-n">46</span></button><button type="button" class="tt-box" data-t="47" aria-label="תור 47"><span class="tt-n">47</span></button><button type="button" class="tt-box" data-t="48" aria-label="תור 48"><span class="tt-n">48</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 8</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="49" aria-label="תור 49"><span class="tt-n">49</span></button><button type="button" class="tt-box" data-t="50" aria-label="תור 50"><span class="tt-n">50</span></button><button type="button" class="tt-box" data-t="51" aria-label="תור 51"><span class="tt-n">51</span></button><button type="button" class="tt-box" data-t="52" aria-label="תור 52"><span class="tt-n">52</span></button><button type="button" class="tt-box" data-t="53" aria-label="תור 53"><span class="tt-n">53</span></button><button type="button" class="tt-box" data-t="54" aria-label="תור 54"><span class="tt-n">54</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 9</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="55" aria-label="תור 55"><span class="tt-n">55</span></button><button type="button" class="tt-box" data-t="56" aria-label="תור 56"><span class="tt-n">56</span></button><button type="button" class="tt-box" data-t="57" aria-label="תור 57"><span class="tt-n">57</span></button><button type="button" class="tt-box" data-t="58" aria-label="תור 58"><span class="tt-n">58</span></button><button type="button" class="tt-box" data-t="59" aria-label="תור 59"><span class="tt-n">59</span></button><button type="button" class="tt-box" data-t="60" aria-label="תור 60"><span class="tt-n">60</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 10</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="61" aria-label="תור 61"><span class="tt-n">61</span></button><button type="button" class="tt-box" data-t="62" aria-label="תור 62"><span class="tt-n">62</span></button><button type="button" class="tt-box" data-t="63" aria-label="תור 63"><span class="tt-n">63</span></button><button type="button" class="tt-box" data-t="64" aria-label="תור 64"><span class="tt-n">64</span></button><button type="button" class="tt-box" data-t="65" aria-label="תור 65"><span class="tt-n">65</span></button><button type="button" class="tt-box" data-t="66" aria-label="תור 66"><span class="tt-n">66</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 11</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="67" aria-label="תור 67"><span class="tt-n">67</span></button><button type="button" class="tt-box" data-t="68" aria-label="תור 68"><span class="tt-n">68</span></button><button type="button" class="tt-box" data-t="69" aria-label="תור 69"><span class="tt-n">69</span></button><button type="button" class="tt-box" data-t="70" aria-label="תור 70"><span class="tt-n">70</span></button><button type="button" class="tt-box" data-t="71" aria-label="תור 71"><span class="tt-n">71</span></button><button type="button" class="tt-box" data-t="72" aria-label="תור 72"><span class="tt-n">72</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 12</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="73" aria-label="תור 73"><span class="tt-n">73</span></button><button type="button" class="tt-box" data-t="74" aria-label="תור 74"><span class="tt-n">74</span></button><button type="button" class="tt-box" data-t="75" aria-label="תור 75"><span class="tt-n">75</span></button><button type="button" class="tt-box" data-t="76" aria-label="תור 76"><span class="tt-n">76</span></button><button type="button" class="tt-box" data-t="77" aria-label="תור 77"><span class="tt-n">77</span></button><button type="button" class="tt-box" data-t="78" aria-label="תור 78"><span class="tt-n">78</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 13</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="79" aria-label="תור 79"><span class="tt-n">79</span></button><button type="button" class="tt-box" data-t="80" aria-label="תור 80"><span class="tt-n">80</span></button><button type="button" class="tt-box" data-t="81" aria-label="תור 81"><span class="tt-n">81</span></button><button type="button" class="tt-box" data-t="82" aria-label="תור 82"><span class="tt-n">82</span></button><button type="button" class="tt-box" data-t="83" aria-label="תור 83"><span class="tt-n">83</span></button><button type="button" class="tt-box" data-t="84" aria-label="תור 84"><span class="tt-n">84</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 14</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="85" aria-label="תור 85"><span class="tt-n">85</span></button><button type="button" class="tt-box" data-t="86" aria-label="תור 86"><span class="tt-n">86</span></button><button type="button" class="tt-box" data-t="87" aria-label="תור 87"><span class="tt-n">87</span></button><button type="button" class="tt-box" data-t="88" aria-label="תור 88"><span class="tt-n">88</span></button><button type="button" class="tt-box" data-t="89" aria-label="תור 89"><span class="tt-n">89</span></button><button type="button" class="tt-box" data-t="90" aria-label="תור 90"><span class="tt-n">90</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 15</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="91" aria-label="תור 91"><span class="tt-n">91</span></button><button type="button" class="tt-box" data-t="92" aria-label="תור 92"><span class="tt-n">92</span></button><button type="button" class="tt-box" data-t="93" aria-label="תור 93"><span class="tt-n">93</span></button><button type="button" class="tt-box" data-t="94" aria-label="תור 94"><span class="tt-n">94</span></button><button type="button" class="tt-box" data-t="95" aria-label="תור 95"><span class="tt-n">95</span></button><button type="button" class="tt-box" data-t="96" aria-label="תור 96"><span class="tt-n">96</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 16</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="97" aria-label="תור 97"><span class="tt-n">97</span></button><button type="button" class="tt-box" data-t="98" aria-label="תור 98"><span class="tt-n">98</span></button><button type="button" class="tt-box" data-t="99" aria-label="תור 99"><span class="tt-n">99</span></button><button type="button" class="tt-box" data-t="100" aria-label="תור 100"><span class="tt-n">100</span></button><button type="button" class="tt-box" data-t="101" aria-label="תור 101"><span class="tt-n">101</span></button><button type="button" class="tt-box" data-t="102" aria-label="תור 102"><span class="tt-n">102</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 17</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="103" aria-label="תור 103"><span class="tt-n">103</span></button><button type="button" class="tt-box" data-t="104" aria-label="תור 104"><span class="tt-n">104</span></button><button type="button" class="tt-box" data-t="105" aria-label="תור 105"><span class="tt-n">105</span></button><button type="button" class="tt-box" data-t="106" aria-label="תור 106"><span class="tt-n">106</span></button><button type="button" class="tt-box" data-t="107" aria-label="תור 107"><span class="tt-n">107</span></button><button type="button" class="tt-box" data-t="108" aria-label="תור 108"><span class="tt-n">108</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 18</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="109" aria-label="תור 109"><span class="tt-n">109</span></button><button type="button" class="tt-box" data-t="110" aria-label="תור 110"><span class="tt-n">110</span></button><button type="button" class="tt-box" data-t="111" aria-label="תור 111"><span class="tt-n">111</span></button><button type="button" class="tt-box" data-t="112" aria-label="תור 112"><span class="tt-n">112</span></button><button type="button" class="tt-box" data-t="113" aria-label="תור 113"><span class="tt-n">113</span></button><button type="button" class="tt-box" data-t="114" aria-label="תור 114"><span class="tt-n">114</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 19</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="115" aria-label="תור 115"><span class="tt-n">115</span></button><button type="button" class="tt-box" data-t="116" aria-label="תור 116"><span class="tt-n">116</span></button><button type="button" class="tt-box" data-t="117" aria-label="תור 117"><span class="tt-n">117</span></button><button type="button" class="tt-box" data-t="118" aria-label="תור 118"><span class="tt-n">118</span></button><button type="button" class="tt-box" data-t="119" aria-label="תור 119"><span class="tt-n">119</span></button><button type="button" class="tt-box" data-t="120" aria-label="תור 120"><span class="tt-n">120</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 20</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="121" aria-label="תור 121"><span class="tt-n">121</span></button><button type="button" class="tt-box" data-t="122" aria-label="תור 122"><span class="tt-n">122</span></button><button type="button" class="tt-box" data-t="123" aria-label="תור 123"><span class="tt-n">123</span></button><button type="button" class="tt-box" data-t="124" aria-label="תור 124"><span class="tt-n">124</span></button><button type="button" class="tt-box" data-t="125" aria-label="תור 125"><span class="tt-n">125</span></button><button type="button" class="tt-box" data-t="126" aria-label="תור 126"><span class="tt-n">126</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 21</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="127" aria-label="תור 127"><span class="tt-n">127</span></button><button type="button" class="tt-box" data-t="128" aria-label="תור 128"><span class="tt-n">128</span></button><button type="button" class="tt-box" data-t="129" aria-label="תור 129"><span class="tt-n">129</span></button><button type="button" class="tt-box" data-t="130" aria-label="תור 130"><span class="tt-n">130</span></button><button type="button" class="tt-box" data-t="131" aria-label="תור 131"><span class="tt-n">131</span></button><button type="button" class="tt-box" data-t="132" aria-label="תור 132"><span class="tt-n">132</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 22</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="133" aria-label="תור 133"><span class="tt-n">133</span></button><button type="button" class="tt-box" data-t="134" aria-label="תור 134"><span class="tt-n">134</span></button><button type="button" class="tt-box" data-t="135" aria-label="תור 135"><span class="tt-n">135</span></button><button type="button" class="tt-box" data-t="136" aria-label="תור 136"><span class="tt-n">136</span></button><button type="button" class="tt-box" data-t="137" aria-label="תור 137"><span class="tt-n">137</span></button><button type="button" class="tt-box" data-t="138" aria-label="תור 138"><span class="tt-n">138</span></button><span class="tt-end">ל</span></div><span class="tt-h">שעה 23</span></div><div class="tt-hour"><div class="tt-head"><span></span><span>מ</span><span></span><span>מ</span><span></span><span>מ</span></div><div class="tt-row"><button type="button" class="tt-box" data-t="139" aria-label="תור 139"><span class="tt-n">139</span></button><button type="button" class="tt-box" data-t="140" aria-label="תור 140"><span class="tt-n">140</span></button><button type="button" class="tt-box" data-t="141" aria-label="תור 141"><span class="tt-n">141</span></button><button type="button" class="tt-box" data-t="142" aria-label="תור 142"><span class="tt-n">142</span></button><button type="button" class="tt-box" data-t="143" aria-label="תור 143"><span class="tt-n">143</span></button><button type="button" class="tt-box" data-t="144" aria-label="תור 144"><span class="tt-n">144</span></button><span class="tt-end">ל<br>ש</span></div><span class="tt-h">שעה 24</span></div></div>
+<div class="tt-bottom">
+  <div class="tt-col">
+    <section class="tt-block"><h3>סדר התור <span class="tt-pg">עמ׳ <span class="num-ltr">90</span></span></h3><ol class="tt-steps"><li><b>מפלצות משוטטות:</b> אם הבדיקה בסוף התור הקודם הצליחה – הן מגיעות עכשיו, <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span> × 3</span> מ׳ מהחבורה. עוברים לנוהל ההיתקלות.</li><li><b>פעולות:</b> השחקנים (או הדובר) אומרים מה החבורה עושה: תנועה, הקשבה, חיפוש.</li><li><b>תוצאות:</b> שה״מ מתאר מה נמצא, אזור חדש למשרטט, או עובר לנוהל ההיתקלות.</li><li><b>סוף התור:</b> מסמנים משבצת. ליד ״מ״ – <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> למשוטטות; 1 – הן מגיעות בתחילת התור הבא.</li></ol></section>
+    <section class="tt-block"><h3>זמן <span class="tt-pg">עמ׳ <span class="num-ltr">87</span></span></h3><dl class="tt-rules tt-time"><dt>סיבוב</dt><dd>10 שניות</dd><dt>דקה</dt><dd>6 סיבובים</dd><dt>תור</dt><dd>10 דקות, 60 סיבובים</dd><dt>שעה</dt><dd>6 תורים</dd><dt>יום</dt><dd>144 תורים</dd></dl></section>
+    <section class="tt-block"><h3>סיבובים בתור הזה <span class="tt-pg">עמ׳ <span class="num-ltr">87</span></span></h3><div class="tt-rounds"><span class="tt-min"><button type="button" class="tt-rd" data-r="1" aria-label="סיבוב 1"></button><button type="button" class="tt-rd" data-r="2" aria-label="סיבוב 2"></button><button type="button" class="tt-rd" data-r="3" aria-label="סיבוב 3"></button><button type="button" class="tt-rd" data-r="4" aria-label="סיבוב 4"></button><button type="button" class="tt-rd" data-r="5" aria-label="סיבוב 5"></button><button type="button" class="tt-rd" data-r="6" aria-label="סיבוב 6"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="7" aria-label="סיבוב 7"></button><button type="button" class="tt-rd" data-r="8" aria-label="סיבוב 8"></button><button type="button" class="tt-rd" data-r="9" aria-label="סיבוב 9"></button><button type="button" class="tt-rd" data-r="10" aria-label="סיבוב 10"></button><button type="button" class="tt-rd" data-r="11" aria-label="סיבוב 11"></button><button type="button" class="tt-rd" data-r="12" aria-label="סיבוב 12"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="13" aria-label="סיבוב 13"></button><button type="button" class="tt-rd" data-r="14" aria-label="סיבוב 14"></button><button type="button" class="tt-rd" data-r="15" aria-label="סיבוב 15"></button><button type="button" class="tt-rd" data-r="16" aria-label="סיבוב 16"></button><button type="button" class="tt-rd" data-r="17" aria-label="סיבוב 17"></button><button type="button" class="tt-rd" data-r="18" aria-label="סיבוב 18"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="19" aria-label="סיבוב 19"></button><button type="button" class="tt-rd" data-r="20" aria-label="סיבוב 20"></button><button type="button" class="tt-rd" data-r="21" aria-label="סיבוב 21"></button><button type="button" class="tt-rd" data-r="22" aria-label="סיבוב 22"></button><button type="button" class="tt-rd" data-r="23" aria-label="סיבוב 23"></button><button type="button" class="tt-rd" data-r="24" aria-label="סיבוב 24"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="25" aria-label="סיבוב 25"></button><button type="button" class="tt-rd" data-r="26" aria-label="סיבוב 26"></button><button type="button" class="tt-rd" data-r="27" aria-label="סיבוב 27"></button><button type="button" class="tt-rd" data-r="28" aria-label="סיבוב 28"></button><button type="button" class="tt-rd" data-r="29" aria-label="סיבוב 29"></button><button type="button" class="tt-rd" data-r="30" aria-label="סיבוב 30"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="31" aria-label="סיבוב 31"></button><button type="button" class="tt-rd" data-r="32" aria-label="סיבוב 32"></button><button type="button" class="tt-rd" data-r="33" aria-label="סיבוב 33"></button><button type="button" class="tt-rd" data-r="34" aria-label="סיבוב 34"></button><button type="button" class="tt-rd" data-r="35" aria-label="סיבוב 35"></button><button type="button" class="tt-rd" data-r="36" aria-label="סיבוב 36"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="37" aria-label="סיבוב 37"></button><button type="button" class="tt-rd" data-r="38" aria-label="סיבוב 38"></button><button type="button" class="tt-rd" data-r="39" aria-label="סיבוב 39"></button><button type="button" class="tt-rd" data-r="40" aria-label="סיבוב 40"></button><button type="button" class="tt-rd" data-r="41" aria-label="סיבוב 41"></button><button type="button" class="tt-rd" data-r="42" aria-label="סיבוב 42"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="43" aria-label="סיבוב 43"></button><button type="button" class="tt-rd" data-r="44" aria-label="סיבוב 44"></button><button type="button" class="tt-rd" data-r="45" aria-label="סיבוב 45"></button><button type="button" class="tt-rd" data-r="46" aria-label="סיבוב 46"></button><button type="button" class="tt-rd" data-r="47" aria-label="סיבוב 47"></button><button type="button" class="tt-rd" data-r="48" aria-label="סיבוב 48"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="49" aria-label="סיבוב 49"></button><button type="button" class="tt-rd" data-r="50" aria-label="סיבוב 50"></button><button type="button" class="tt-rd" data-r="51" aria-label="סיבוב 51"></button><button type="button" class="tt-rd" data-r="52" aria-label="סיבוב 52"></button><button type="button" class="tt-rd" data-r="53" aria-label="סיבוב 53"></button><button type="button" class="tt-rd" data-r="54" aria-label="סיבוב 54"></button></span><span class="tt-min"><button type="button" class="tt-rd" data-r="55" aria-label="סיבוב 55"></button><button type="button" class="tt-rd" data-r="56" aria-label="סיבוב 56"></button><button type="button" class="tt-rd" data-r="57" aria-label="סיבוב 57"></button><button type="button" class="tt-rd" data-r="58" aria-label="סיבוב 58"></button><button type="button" class="tt-rd" data-r="59" aria-label="סיבוב 59"></button><button type="button" class="tt-rd" data-r="60" aria-label="סיבוב 60"></button></span></div><p class="tt-note">קבוצה = דקה; 60 סיבובים = תור. בקרב או בריצה.</p></section>
+  </div>
+  <div class="tt-col">
+    <section class="tt-block"><h3>משכים נפוצים</h3><dl class="tt-rules"><dt>לפיד</dt><dd>6 תורים (שעה), אור ברדיוס 10 מ׳ (עמ׳ 69)</dd><dt>מנורה</dt><dd>פך שמן ל־24 תורים (4 שעות), ברדיוס 10 מ׳ (עמ׳ 68)</dd><dt>אור (כוהן)</dt><dd>12 תורים</dd><dt>אור (קוסם)</dt><dd>6 תורים ועוד תור לכל דרגה</dd><dt>שיקוי</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span><span class="mod" dir="ltr">+</span><span dir="ltr">6</span></span></span> תורים, אם לא נאמר אחרת (עמ׳ 231)</dd><dt>שמן בוער</dt><dd>פך שנזרק בוער 2 סיבובים, <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">8</span></span></span> לסיבוב (עמ׳ 64)</dd></dl></section>
+    <section class="tt-block"><h3>מפלצות משוטטות <span class="tt-pg">עמ׳ <span class="num-ltr">90-92</span></span></h3><dl class="tt-rules"><dt>מתי</dt><dd>כל תור שני, <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>: 1 – היתקלות. רעש, קרב, חפץ מקולל או אזור מיוחד: אפשר כל תור, ובסיכוי <span class="num-ltr">1–2</span> עד <span class="num-ltr">1–4</span>.</dd><dt>מתוכנן</dt><dd>אם שה״מ כבר קבע היתקלות לשני התורים האלה, או שלא תהיה – לא מגלגלים.</dd></dl></section>
+    <section class="tt-block"><h3>פעולות בתור <span class="tt-pg">עמ׳ <span class="num-ltr">87-90, 146</span></span></h3><dl class="tt-rules"><dt>תנועה</dt><dd>המהירות הרגילה לתור (40 מ׳ בלי עומס), כולל מיפוי, הצצה מעבר לפינות ומנוחה.</dd><dt>חיפוש</dt><dd>דלתות סתרים: תור לכל שטח של <span class="num-ltr">3 × 3</span> מ׳.</dd><dt>היתקלות</dt><dd>היתקלות או קרב נמשכים תור שלם לפחות.</dd><dt>אחר</dt><dd>הקשבה, פתיחת מנעול, חיפוש מלכודות: הספר לא קובע זמן – שה״מ מחליט.</dd><dt>תשישות</dt><dd>ריצה – עד 30 סיבובים; אחריה 3 תורים מנוחה (עמ׳ 88).</dd></dl></section>
+  </div>
+  <div class="tt-col">
+    <section class="tt-block"><h3>לחשים ומשכים פעילים</h3><table class="tt-fx"><thead><tr><th>לחש, שיקוי או אור</th><th>על מי</th><th>נגמר בתור</th></tr></thead><tbody><tr><td><input class="fill" data-key="e0.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e0.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e0.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e1.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e1.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e1.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e2.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e2.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e2.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e3.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e3.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e3.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e4.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e4.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e4.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e5.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e5.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e5.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e6.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e6.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e6.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e7.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e7.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e7.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e8.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e8.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e8.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e9.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e9.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e9.end" aria-label="נגמר בתור"></td></tr><tr><td><input class="fill" data-key="e10.what" aria-label="מה פועל"></td><td><input class="fill" data-key="e10.who" aria-label="על מי"></td><td><input class="fill tt-num" data-key="e10.end" aria-label="נגמר בתור"></td></tr></tbody></table></section>
+    <section class="tt-block"><h3>הערות</h3><textarea class="fill tt-notes" data-key="notes" aria-label="הערות"></textarea></section>
+  </div>
+</div>
+<footer class="tt-foot">אוגדן הכללים · itaiag.github.io/rc-sheets</footer>
+</div></section>
+</div>
+<script>// Turn tracker (sheets/turn-tracker.html): tick turn and round boxes, type the fields. Saved in this browser only.
+(() => {
+  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "turn-tracker.html");
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { data = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* storage blocked */ } };
+
+  // Ticked boxes are stored as lists of numbers: data.t (turns 1-144), data.r (rounds 1-60).
+  const boxes = [["t", "[data-t]"], ["r", "[data-r]"]];
+  const show = () => boxes.forEach(([k, sel]) => {
+    const on = new Set(data[k] || []);
+    document.querySelectorAll(sel).forEach((b) => b.classList.toggle("on", on.has(+b.dataset[k])));
+  });
+  boxes.forEach(([k, sel]) => document.querySelectorAll(sel).forEach((b) => b.addEventListener("click", () => {
+    const n = +b.dataset[k], on = new Set(data[k] || []);
+    if (on.has(n)) on.delete(n); else on.add(n);
+    data[k] = [...on].sort((a, c) => a - c);
+    save();
+    show();
+  })));
+
+  const fields = document.querySelectorAll("[data-key]");
+  fields.forEach((el) => {
+    el.value = data[el.dataset.key] || "";
+    el.addEventListener("input", () => {
+      if (el.value) data[el.dataset.key] = el.value; else delete data[el.dataset.key];
+      save();
+    });
+  });
+  show();
+
+  const all = document.querySelector("[data-clear-all]");
+  if (all) all.addEventListener("click", () => {
+    if (!confirm("למחוק את כל הסימונים ואת מה שהוקלד בדף?")) return;
+    data = {};
+    save();
+    fields.forEach((el) => { el.value = ""; });
+    show();
+  });
+})();
+</script>
+</body>
+</html>

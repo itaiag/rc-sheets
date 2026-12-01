@@ -3313,7 +3313,7 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3675,7 +3675,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
                  "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
                 rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
-                rulers["sheets/referee-screen.html"]])
+                rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "

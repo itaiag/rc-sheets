@@ -163,6 +163,21 @@ Notes: the Hebrew edition leaves out the "Healthy" confidence level (300-349); t
 Distances use the Hebrew edition's 30 m for the book's 100'. Percentages of a force count the officers and troops,
 not the leader, and fractions are rounded up, as in the book's examples.
 
+## Turn tracker
+
+`sheets/turn-tracker.html`, an addition (`turntracker.py`, `turntracker.css`, `turntracker.js`), listed in the menu
+and on the home page under the additions. One A4 page, "מעקב זמן במבוך", after the idea of the Old-School
+Essentials Dungeon Time Tracker, rebuilt for the Rules Cyclopedia: 24 hours of six numbered turn boxes (144 turns,
+one game day, p. 87). Marks: מ – wandering monster check every second turn (p. 90); ל – a torch burns out after six
+turns (p. 69); ש – a lantern's flask of oil after 24 turns (p. 68). Below: the game turn checklist (p. 90), time
+units, common durations (torch, lantern, light for cleric and magic-user, potion 1d6+6 turns p. 231, thrown burning
+oil p. 64), wandering monsters, actions in a turn, a strip of 60 rounds in groups of six (minutes), a list of
+running effects with the turn they end on, and notes. On screen the boxes can be ticked and the fields typed in,
+saved in localStorage (`rc-sheets:turn-tracker.html`).
+Our choices: the OSE sheet's "rest one turn an hour" mark is left out, since the RC has no such rule (normal
+movement already includes resting, p. 87); exhaustion after 30 rounds of running (3 turns of rest, p. 88) is listed
+instead. The RC gives no time for listening, opening a lock or finding traps; the sheet says the referee decides.
+
 ## Reference (ספר עזר)
 
 Web pages for reading on screen (they also print), in `ref/`, built by `reference.py`:
