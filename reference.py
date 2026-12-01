@@ -30,6 +30,8 @@ import monsters as MO
 import monster_rules as MR
 import monster_variants as MV_
 import variant_rules as VR
+import planes as PL
+import world as WO
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1381,6 +1383,128 @@ def variant_rule_rows():
 
 # ---------------------------------------------------------------- appendix 2, race and class (data/adnd.py)
 AD_PAGE, AD_TITLE = "ref/race-class.html", "גזע ומקצוע בנפרד"
+
+
+# ---------------------------------------------------------------- long prose pages (ch. 18, appendix 1)
+
+class ProseLinks(dict):
+    """«label|key» targets for prose pages: smu:/scl:/sdr: spell, i: magic item, w: magic weapon anchors."""
+    PAGES = {"smu": "spells-magic-user.html#", "scl": "spells-cleric.html#", "sdr": "spells-druid.html#"}
+
+    def __bool__(self):   # linked() falls back to MONSTER_RULE_LINKS on an empty (false) mapping
+        return True
+
+    def __missing__(self, key):
+        kind, _, name = key.partition(":")
+        if kind in self.PAGES:
+            return self.PAGES[kind] + slug(name)
+        return {"i": "magic-items.html#", "w": "magic-weapons.html#"}[kind] + name
+
+
+PROSE_LINKS = ProseLinks()
+
+
+def prose_text(text):
+    return linked(text, PROSE_LINKS)
+
+
+def prose(blocks):
+    """Paragraphs and ("h3", id, title), ("rules", rows), ("table", head, rows), ("bullets", items), ("note", text),
+    ("en", English name) blocks (see data/planes.py). Terms and cells that start with "<" are HTML already."""
+    def cell(c):
+        return c if c.startswith("<") else prose_text(c)
+    def bullets(items):
+        return '<ul class="bullets">' + "".join(f"<li>{prose_text(i)}</li>" for i in items) + "</ul>"
+    out = []
+    for b in blocks:
+        if isinstance(b, str):
+            out.append(f"<p>{prose_text(b)}</p>")
+            continue
+        kind = b[0]
+        if kind == "h3":
+            out.append(h3(b[1], b[2]))
+        elif kind == "en":
+            out.append(f'<p class="sub"><span lang="en" dir="ltr">{html.escape(b[1])}</span></p>')
+        elif kind == "note":
+            out.append(f'<p class="note">{prose_text(b[1])}</p>')
+        elif kind == "bullets":
+            out.append(bullets(b[1]))
+        elif kind == "table":
+            out.append(table(b[1], [[cell(c) for c in r] for r in b[2]], "rolltbl"))
+        elif kind == "rules":
+            dl = []
+            for term, text in b[1]:
+                if not term:   # more of the entry above: another paragraph or a list in the same column
+                    more = bullets(text) if isinstance(text, list) else f'<p class="more">{prose_text(text)}</p>'
+                    if dl:
+                        dl[-1] = dl[-1][:-len("</dd>")] + more + "</dd>"
+                    else:
+                        out.append(more)
+                    continue
+                dd = bullets(text) if isinstance(text, list) else prose_text(text)
+                dl.append(f"<dt>{cell(term)}</dt><dd>{dd}</dd>")
+            if dl:
+                out.append('<dl class="rules">' + "".join(dl) + "</dl>")
+    return "".join(out)
+
+
+def prose_plain(blocks):
+    """The text of some blocks as one line, for search descriptions."""
+    parts = []
+    for b in blocks:
+        if isinstance(b, str):
+            parts.append(b)
+        elif b[0] == "rules":
+            parts += [t if isinstance(t, str) else " ".join(t) for _, t in b[1]]
+    text = re.sub(r"«([^|»]+)\|[^»]+»", r"\1", " ".join(parts))
+    return text[:150].rsplit(" ", 1)[0] + "…" if len(text) > 150 else text
+
+
+def prose_sections(data_sections, intro=""):
+    return [(sid, title, (intro if i == 0 else "") + prose(blocks))
+            for i, (sid, title, blocks) in enumerate(data_sections)]
+
+
+def prose_rows(data_sections, page, kind):
+    """Search rows for the headings inside sections (search_index() already adds one per section)."""
+    rows = []
+    for sid, title, blocks in data_sections:
+        for i, b in enumerate(blocks):
+            if isinstance(b, tuple) and b[0] == "h3":
+                en = re.search(r'dir="ltr">([^<]+)<', b[2])
+                name = re.sub(r"<span.*?</span>", "", b[2]).strip()
+                rows.append([name, en.group(1) if en else "", kind, f"{page}#{b[1]}", prose_plain(blocks[i + 1:i + 2])])
+    return rows
+
+
+CH18 = "פרק 18 · מישורי הקיום"
+PLANES_PAGE, PLANES_TITLE = "ref/planes.html", "מישורי הקיום"
+PLANES_LEAD = ("המישור הראשוני, האתר, מישורי היסוד, המישור האסטרלי והמישורים החיצוניים: מערבולות ומחילות תולעים, "
+               "תנועה ונשימה בכל מישור, עליונות וניגוד בין היסודות, ומה קורה ללחשים מחוץ למישור הראשוני.")
+APP1 = "נספח 1 · עולם המשחק של מו״ד"
+WORLD_PAGE, WORLD_TITLE = "ref/world.html", "עולם המשחק של מו״ד"
+WORLD_LEAD = ("מיסטארה: העולם המוכר – קרמאיקוס, ילארום, גלאנטרי, אלפהיים, בית־סלע, הצפון, חמשת המחוזות, תיאטיס, "
+              "אלפאתיה ועוד – והעולם החלול שבתוכו, עם השליטים, הערים וההזדמנויות להרפתקה בכל ארץ.")
+PROSE_NOTE = ("כמעט כל הטקסט של המהדורה העברית, בניסוח מתוקן; המספרים מהספר האנגלי. "
+              "איפה שהמהדורה העברית סותרת את הספר האנגלי, תוקן לפי האנגלי.")
+
+
+def planes_sections():
+    return prose_sections(PL.SECTIONS, note(PROSE_NOTE))
+
+
+def world_sections():
+    return prose_sections(WO.SECTIONS, note(PROSE_NOTE))
+
+
+def planes_rows():
+    return prose_rows(PL.SECTIONS, PLANES_PAGE, PLANES_TITLE)
+
+
+def world_rows():
+    return prose_rows(WO.SECTIONS, WORLD_PAGE, WORLD_TITLE)
+
+
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
 AD_LEAD = ("במו״ד המורחב הגזע והמקצוע נפרדים (גמד כוהן, אלף גנב, זוטון לוחם/גנב). ההמרות האפשריות של הנספח: "
            "דמויי אדם חד־סוגיים, רב־סוגיים ובני אדם דו־סוגיים, דרואידים ופלאדינים, ננסים – וטבלת המרת המקצועות.")
@@ -2885,6 +3009,7 @@ h3 .sub { font-weight:400; color:var(--muted); font-size:.92rem; margin-inline-s
 .bullets { margin:0; padding-inline-start:1.1rem; display:grid; gap:.4rem; }
 .bullets li::marker { color:var(--accent); }
 .note { color:var(--muted); font-size:.92rem; margin:.6rem 0 0; max-width:48rem; }
+dl.rules dd p.more { margin:.5rem 0 0; }
 .note b { color:var(--ink); }
 .cap { color:var(--muted); font-size:.88rem; margin:0 0 .2rem; }
 .tbl { overflow-x:auto; margin:.3rem 0 0; }
@@ -3179,7 +3304,9 @@ MENU = [
                                  (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE)]),
     ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (ITEMS_PAGE, MI_TITLE), (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
+    ("ch18", CH18, [(PLANES_PAGE, PLANES_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
+    ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
@@ -3368,6 +3495,8 @@ def search_index(pages, extra):
     rows += monster_rule_rows()
     rows += variant_rows()
     rows += variant_rule_rows()
+    rows += planes_rows()
+    rows += world_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -3520,8 +3649,12 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])),
         ("ch17", CH17, lst([(CAMP_PAGE, CAMP_TITLE, "Campaigning", CAMP_LEAD,
                              "מטרות · מפה ועיר המוצא · שלטון · עלילות · מילוי מבוך · מלכודות · היה הוגן", "דף אחד")])),
+        ("ch18", CH18, lst([(PLANES_PAGE, PLANES_TITLE, "The Planes of Existence", PLANES_LEAD,
+                             "האתר · מערבולות ומחילות תולעים · מישורי היסוד · עליונות וניגוד · האסטרלי · החיצוניים", "דף אחד")])),
         ("ch19", "פרק 19 · חוקים משתנים", lst([(VR_PAGE, VR_TITLE, "Variant Rules", VR_LEAD,
                                                  "גלגולי הצלה · מוות · דרגה 36 לדמויי אדם · קרב לא־קטלני", "דף אחד")])),
+        ("app1", APP1, lst([(WORLD_PAGE, WORLD_TITLE, "The D&D Game World: Mystara", WORLD_LEAD,
+                             "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
         ("extras", EXTRAS,
@@ -3588,7 +3721,9 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((MAKING_PAGE, MAKING_TITLE, "Artifacts and Making Magical Items", "פרק 16 · אוצר", MAKING_LEAD,
                   making_sections()))
     pages.append((CAMP_PAGE, CAMP_TITLE, "Campaigning", CH17, CAMP_LEAD, campaign_sections()))
+    pages.append((PLANES_PAGE, PLANES_TITLE, "The Planes of Existence", CH18, PLANES_LEAD, planes_sections()))
     pages.append((VR_PAGE, VR_TITLE, "Variant Rules", "פרק 19 · חוקים משתנים", VR_LEAD, variant_rule_sections()))
+    pages.append((WORLD_PAGE, WORLD_TITLE, "The D&D Game World", APP1, WORLD_LEAD, world_sections()))
     pages.append((AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", APP2, AD_LEAD, race_class_sections()))
     pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections(aac_rows)))
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))

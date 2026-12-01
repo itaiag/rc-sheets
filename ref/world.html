@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עולם המשחק של מו״ד · אוגדן הכללים</title>
+<meta name="description" content="מיסטארה: העולם המוכר – קרמאיקוס, ילארום, גלאנטרי, אלפהיים, בית־סלע, הצפון, חמשת המחוזות, תיאטיס, אלפאתיה ועוד – והעולם החלול שבתוכו, עם השליטים, הערים וההזדמנויות להרפתקה בכל ארץ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
+<style>
+:root { color-scheme:light; --ink:#1b1b1b; --muted:#5f5f5f; --paper:#fdfdfb; --line:#dcdcd6; --rule:#1b1b1b; --accent:#7b2a1c; --hover:#f3f2ee; --band:#f6f5f1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19;
+} }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Assistant, "Segoe UI", Arial, sans-serif; line-height:1.55; font-size:1.02rem; }
+a { color:var(--accent); }
+.num-ltr { direction:ltr; unicode-bidi:isolate; }
+.dice { direction:rtl; unicode-bidi:isolate; white-space:nowrap; }
+.layout { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:3rem; max-width:76rem; margin:0 auto; padding:2.6rem 1.25rem 4rem; }
+.toc { position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto; font-size:.95rem;
+  padding-inline-end:1.4rem; border-inline-end:1px solid var(--line);
+  scrollbar-width:thin; scrollbar-color:transparent transparent; scrollbar-gutter:stable; }
+.toc:hover, .toc:focus-within { scrollbar-color:var(--line) transparent; }
+.toc::-webkit-scrollbar { width:6px; }
+.toc::-webkit-scrollbar-thumb { background:transparent; border-radius:3px; }
+.toc:hover::-webkit-scrollbar-thumb { background:var(--line); }
+.toc .back { display:inline-block; font-weight:700; text-decoration:none; margin-bottom:1.4rem; }
+.toc .back:hover { text-decoration:underline; }
+.toc h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:1.1rem 0 .35rem; }
+.toc ol { list-style:none; margin:0; padding:0; }
+.toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
+.toc li a:hover { color:var(--accent); }
+.toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
+.toc ol.here { margin:.1rem 0 .4rem; padding-inline-start:.8rem; border-inline-start:1.5px solid var(--line); }
+.toc ol.here a { color:var(--muted); font-size:.9rem; padding:.1rem 0; }
+.toc ol.here a:hover { color:var(--accent); }
+main { min-width:0; max-width:56rem; }
+/* "In this page": the page's sections on the left, only where the screen has room for a third column */
+.onpage { display:none; }
+@media (min-width:84rem) {
+  .layout.has-onpage { grid-template-columns:15rem minmax(0, 1fr) 11rem; gap:2.5rem; max-width:92rem; }
+  .onpage { display:block; position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto;
+    font-size:.9rem; padding-inline-start:1.2rem; border-inline-start:1px solid var(--line); scrollbar-width:thin; }
+  .onpage h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 .45rem; }
+  .onpage ol { list-style:none; margin:0; padding:0; }
+  .onpage a { display:block; color:var(--muted); text-decoration:none; padding:.18rem 0; line-height:1.35; }
+  .onpage a:hover { color:var(--accent); }
+  .onpage a.on { color:var(--accent); font-weight:700; }
+  .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
+}
+header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+.eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
+h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
+h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+.lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
+section { margin-top:2.4rem; }
+section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
+h3 { font-size:1.1rem; font-weight:800; margin:1.3rem 0 .2rem; }
+h3 .sub { font-weight:400; color:var(--muted); font-size:.92rem; margin-inline-start:.4rem; }
+.facts { display:grid; grid-template-columns:minmax(8rem, 11rem) 1fr; margin:0; }
+.facts dt, .facts dd { margin:0; padding:.42rem 0; border-bottom:1px solid var(--line); }
+.facts dt { font-weight:700; padding-inline-end:1rem; }
+.facts dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.85rem; }
+.bullets { margin:0; padding-inline-start:1.1rem; display:grid; gap:.4rem; }
+.bullets li::marker { color:var(--accent); }
+.note { color:var(--muted); font-size:.92rem; margin:.6rem 0 0; max-width:48rem; }
+dl.rules dd p.more { margin:.5rem 0 0; }
+.note b { color:var(--ink); }
+.cap { color:var(--muted); font-size:.88rem; margin:0 0 .2rem; }
+.tbl { overflow-x:auto; margin:.3rem 0 0; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem; }
+th { text-align:start; font-weight:700; vertical-align:bottom; padding:.35rem .45rem; border-bottom:1.5px solid var(--rule); line-height:1.2; }
+td { padding:.24rem .45rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th.n, td.n { text-align:center; white-space:nowrap; }
+tbody tr:hover td { background:var(--hover); }
+tr.group th { font-weight:800; font-size:1rem; color:var(--accent); padding-top:1rem; border-bottom:1px solid var(--line); }
+tr.rank td { color:var(--muted); }
+tr.rank td:nth-child(2) { color:var(--ink); font-weight:700; }
+.sp { display:inline-block; min-width:1.2em; }
+table.levels td.n:first-child { font-weight:700; }
+table.narrow { width:auto; min-width:22rem; }
+table.wide { min-width:44rem; }
+table.turn td, table.turn th { padding-inline:.3rem; }
+table.compare td:first-child a { font-weight:800; font-size:1.05rem; text-decoration:none; }
+table.compare td:first-child a:hover { text-decoration:underline; }
+table.weapons td:last-child { white-space:nowrap; }
+.sub { font-weight:400; color:var(--muted); font-size:.85em; }
+.nw { white-space:nowrap; }
+.legend { display:grid; grid-template-columns:2.2rem 1fr; gap:.15rem .4rem; margin:.8rem 0 0; font-size:.92rem; color:var(--muted); max-width:48rem; }
+.legend dt { font-weight:800; color:var(--ink); margin:0; }
+.legend dd { margin:0; }
+.spell-index { display:grid; grid-template-columns:repeat(auto-fill, minmax(11.5rem, 1fr)); gap:.2rem 1.6rem; margin-top:.4rem; }
+.spell-index h3 { font-size:.95rem; margin:.9rem 0 .25rem; padding-bottom:.15rem; border-bottom:1px solid var(--line); }
+.spell-index h3 a { color:var(--accent); text-decoration:none; }
+.spell-index ol { list-style:none; margin:0; padding:0; font-size:.95rem; }
+.spell-index li a { color:var(--ink); text-decoration:none; }
+.spell-index li a:hover { color:var(--accent); text-decoration:underline; }
+.spell { padding:.75rem 0 .8rem; border-bottom:1px solid var(--line); max-width:48rem; }
+.spell h3 { margin:0; font-size:1.12rem; }
+.spell h3 .sub { margin-inline-start:.35rem; }
+.spell .rev { font-size:.8rem; font-weight:700; color:var(--accent); margin-inline-start:.5rem; }
+.spell .meta { display:flex; flex-wrap:wrap; gap:.1rem 1.4rem; color:var(--muted); font-size:.9rem; margin:.1rem 0 .3rem; }
+.spell p { margin:0 0 .35rem; }
+.spell p:last-child { margin-bottom:0; }
+.spell .reverse b { color:var(--accent); margin-inline-end:.3rem; }
+.spell .tbl { margin:.2rem 0 .5rem; }
+.spell-tbl { width:auto; min-width:16rem; }
+.spell:target h3 { color:var(--accent); }
+.monster { padding:.9rem 0 1rem; border-bottom:1px solid var(--line); max-width:52rem; }
+.monster h3 { margin:0 0 .35rem; font-size:1.15rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .4rem; }
+.monster h3 .pg { margin-inline-start:auto; font-weight:400; font-size:.82rem; color:var(--muted); }
+.monster:target h3 { color:var(--accent); }
+.monster p { margin:.45rem 0 0; }
+.stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:0 1.4rem; margin:0; font-size:.93rem; }
+.stats div { display:flex; gap:.6rem; border-bottom:1px solid var(--line); padding:.14rem 0; }
+.stats dt { color:var(--muted); min-width:6.6rem; flex:none; }
+.stats dd { margin:0; }
+table.mstats { font-size:.9rem; }
+table.mstats th:not(:first-child) { color:var(--accent); }
+table.mstats td:first-child { white-space:nowrap; width:7rem; }
+table.mstats td:first-child b { font-weight:400; color:var(--muted); }
+table.mstats + .tbl, .tbl + .tbl { margin-top:.6rem; }
+@media (max-width:38rem) { table.mstats td:not(:first-child) { min-width:7.5rem; } }
+.rules { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:.4rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.rules dt { font-weight:700; margin:0; }
+.rules dd { margin:0; }
+.rolls { list-style:none; margin:.3rem 0 1rem; padding:0; columns:13rem; column-gap:1.6rem; font-size:.93rem; }
+.cols { list-style:none; margin:.3rem 0 1rem; padding:0; columns:10rem; column-gap:1.6rem; font-size:.93rem; }
+.cols li { break-inside:avoid; padding:.08rem 0; }
+.rolls li { break-inside:avoid; display:flex; gap:.6rem; padding:.08rem 0; }
+.rolls .roll { color:var(--muted); min-width:3.2rem; flex:none; font-variant-numeric:tabular-nums; }
+.rolls a { color:var(--ink); text-decoration:none; }
+.rolls a:hover { color:var(--accent); text-decoration:underline; }
+.rolls .code { color:var(--muted); }
+.gen { display:grid; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); gap:0 1.6rem; align-items:start; }
+table.rolltbl, table.desc { font-size:.92rem; }
+table.byhd { font-size:.88rem; }
+table.byhd td:nth-child(2), table.byhd td:nth-child(3), table.byhd td:nth-child(7) { white-space:nowrap; }
+table.byhd td:first-child { min-width:9rem; }
+table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
+.hd-index { line-height:1.9; }
+table.rolltbl td .num-ltr { white-space:nowrap; }
+table.ttypes td { white-space:nowrap; }
+table.ttypes td:last-child { white-space:normal; min-width:9rem; }
+table.ttypes .nil { color:var(--muted); }
+table.desc td.r { white-space:nowrap; color:var(--muted); width:3.6rem; }
+table.desc td.pg { color:var(--muted); width:2.4rem; }
+table.desc .sub { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+table.desc tr:target td { background:var(--band); }
+table.desc tr:target b { color:var(--accent); }
+.formula { margin:.4rem 0 .2rem; padding:.55rem .9rem; border-inline-start:3px solid var(--accent); background:var(--band); font-weight:700; max-width:48rem; }
+.example { margin:.7rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.example b { color:var(--accent); }
+table.tactics td.c { white-space:nowrap; }
+.tac { display:inline-flex; gap:.3em; }
+.tac i { font-style:normal; color:var(--muted, #888); }
+.pair { display:flex; flex-wrap:wrap; gap:0 2rem; align-items:flex-start; }
+.steps { margin:.4rem 0 1rem; padding-inline-start:1.4rem; display:grid; gap:.35rem; max-width:52rem; font-size:.95rem; }
+.steps li::marker { color:var(--accent); font-weight:700; }
+table.wild { font-size:.88rem; }
+table.wild th:not(:first-child), table.wild td:not(:first-child) { min-width:4.6rem; }
+table.wild td:first-child, table.atk td:first-child { color:var(--muted); white-space:nowrap; }
+table.wild a, #dungeon table a { color:var(--ink); text-decoration:none; }
+table.wild a:hover, #dungeon table a:hover { color:var(--accent); text-decoration:underline; }
+table.atk { font-size:.84rem; }
+table.atk th, table.atk td { padding:.2rem .3rem; text-align:center; white-space:nowrap; }
+table.atk th:first-child, table.atk td:first-child { text-align:start; position:sticky; inset-inline-start:0; background:var(--paper); }
+table.atk + .tbl, .tbl + .tbl { margin-top:.6rem; }
+table.mastery { font-size:.9rem; }
+table.mastery tr.group th { text-align:start; font-weight:400; padding-top:.9rem; }
+table.mastery tr.group th b { font-size:1.02rem; }
+table.mastery td:first-child { color:var(--muted); width:2.6rem; }
+table.mastery .ps { display:block; white-space:nowrap; }
+table.mastery .def { white-space:nowrap; }
+.star { color:var(--accent); font-size:.8em; }
+ul.skills { list-style:none; margin:.2rem 0 0; padding:0; columns:2; column-gap:1rem; }
+ul.skills li { padding:.1rem 0; break-inside:avoid; }
+.rules dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.82rem; }
+.rules dt .en-name { direction:ltr; unicode-bidi:isolate; }
+h3[id^="sub"] { scroll-margin-top:1rem; }
+@media (max-width:38rem) { .rules { grid-template-columns:1fr; gap:0 0; } .rules dd { margin-bottom:.4rem; }
+  table.desc td:nth-child(3) { min-width:13rem; } }
+.toc .brand { display:block; color:var(--ink); text-decoration:none; font-weight:800; font-size:1.15rem; line-height:1.15; }
+.toc .brand span { display:block; color:var(--muted); font-weight:400; font-size:.8rem; }
+.toc .brand:hover { color:var(--accent); }
+.search { margin:1rem 0 .4rem; }
+.search input { width:100%; font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:0;
+  border-bottom:1.5px solid var(--rule); padding:.35rem .1rem; border-radius:0; }
+.search input:focus { outline:none; border-bottom-color:var(--accent); }
+.search input::placeholder { color:var(--muted); }
+.results { list-style:none; margin:.4rem 0 0; padding:0; }
+.results li a { display:block; padding:.4rem .3rem; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.results li a:hover, .results li a.on { background:var(--hover); }
+.results .t { font-weight:700; }
+.results .k { display:block; color:var(--muted); font-size:.78rem; }
+.results .x { display:block; color:var(--muted); font-size:.84rem; line-height:1.35; margin-top:.1rem; }
+.results mark { background:none; color:var(--accent); font-weight:700; }
+.results .none { color:var(--muted); font-size:.9rem; padding:.4rem 0; }
+.searching .menu { display:none; }
+section:target > h2, h3:target { color:var(--accent); }
+.list { list-style:none; margin:0; padding:0; }
+.item { display:grid; grid-template-columns:10rem 1fr auto; gap:.25rem 1.4rem; align-items:baseline;
+  padding:.9rem .2rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.item:hover, .item:focus-visible { background:var(--hover); outline:none; }
+.item:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+/* a character sheet row holds two links (book THAC0 and ascending AC), so the row itself is not a link */
+.item.sheet:hover { background:none; }
+.item.sheet a.name { color:inherit; text-decoration:none; }
+.item.sheet .go { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; justify-content:flex-end; }
+.item.sheet .go a { color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }
+.item.sheet a:hover, .item.sheet a:focus-visible { border-bottom-color:var(--accent); outline:none; }
+.item .name { font-weight:800; font-size:1.3rem; line-height:1.15; }
+.item .name .en { display:block; font-weight:400; font-size:.78rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; text-align:right; }
+.item .desc { margin:0; }
+.item .meta { grid-column:2; margin:0; color:var(--muted); font-size:.88rem; }
+.item .meta b { color:var(--ink); font-weight:600; }
+.item .go { grid-row:1 / span 2; grid-column:3; align-self:center; color:var(--accent); font-weight:700; white-space:nowrap; font-size:.92rem; }
+.howto { margin-top:1.2rem; }
+.howto h3 { margin-top:0; }
+.howto ol { margin:0; padding-inline-start:1.2rem; color:var(--muted); display:grid; gap:.2rem; }
+.howto b { color:var(--ink); }
+footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
+footer a { color:var(--accent); }
+footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+.icon-btn { display:none; }
+.bar { display:flex; align-items:flex-start; gap:.2rem; }
+.bar .brand { flex:1; }
+.theme-btn { display:inline-grid; place-items:center; width:2.2rem; height:2.2rem; padding:0; border:0; background:none;
+  color:var(--muted); cursor:pointer; flex:none; }
+.theme-btn:hover, .theme-btn:focus-visible { color:var(--accent); outline:none; }
+.theme-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+.theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display:none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display:block; }
+/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
+@media (max-width:64rem) { .layout { grid-template-columns:12.5rem minmax(0, 1fr); gap:1.75rem; } }
+@media (max-width:46rem) {
+  .layout { grid-template-columns:1fr; gap:1.4rem; padding-top:0; }
+  .toc { position:sticky; top:0; z-index:10; max-height:none; overflow:visible; background:var(--paper);
+    margin:0 -1.25rem; padding:.55rem 1.25rem; border-inline-end:0; border-bottom:1px solid var(--line); }
+  .bar { align-items:center; }
+  .theme-btn { width:2.6rem; height:2.6rem; color:var(--ink); }
+  .bar .brand { flex:1; font-size:1.05rem; }
+  .bar .brand span { font-size:.74rem; }
+  .icon-btn { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; border:0;
+    background:none; color:var(--ink); cursor:pointer; }
+  .icon-btn:hover, .icon-btn:focus-visible { color:var(--accent); outline:none; }
+  .icon-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .menu-btn .i-close, .toc.open .menu-btn .i-menu { display:none; }
+  .toc.open .menu-btn .i-close { display:block; }
+  .toc.open .search-btn { visibility:hidden; }
+  .drawer { display:none; }
+  /* align-self:start (from the grid) would size a fixed grid child to its content, so set the height outright */
+  .toc.open { position:fixed; inset:0; align-self:stretch; height:100vh; height:100dvh; margin:0; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; border:0; overscroll-behavior:contain; }
+  .toc.open .bar { border-bottom:1.5px solid var(--rule); padding-bottom:.55rem; }
+  .toc.open .drawer { display:block; padding-bottom:3rem; }
+  .toc li a { padding:.42rem 0; font-size:1.05rem; }
+  .toc ol.here a { font-size:.95rem; padding:.3rem 0; }
+  .toc h2 { margin-top:1.3rem; }
+  body.locked { overflow:hidden; }
+  header { padding-top:.4rem; }
+}
+@media (max-width:38rem) {
+  .item { grid-template-columns:1fr auto; gap:.2rem 1rem; }
+  .item .name { grid-column:1; }
+  .item .go { grid-row:1; grid-column:2; align-self:baseline; }
+  .item .desc, .item .meta { grid-column:1 / -1; }
+  .item.sheet .go { grid-row:auto; grid-column:1 / -1; justify-content:flex-start; }
+}
+@media (max-width:34rem) {
+  .facts { grid-template-columns:1fr; }
+  .facts dt { border-bottom:0; padding-bottom:0; }
+  table.narrow { min-width:0; width:100%; }
+}
+/* thief skill points (thiefpoints.js) */
+table.tp-alloc { border-collapse:collapse; font-size:.9rem; }
+table.tp-alloc th, table.tp-alloc td { border-bottom:1px solid var(--line); padding:.2rem .25rem; text-align:center; }
+table.tp-alloc thead th { font-size:.78rem; line-height:1.2; vertical-align:bottom; }
+table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:0; padding:.1rem .2rem; text-align:center; }
+table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
+#tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
+#tp .muted { color:var(--muted); }
+/* NPC generator (npcgen.js) */
+.npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
+.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
+.npc-ctl select, .npc-ctl button { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.3rem .7rem; }
+.npc-ctl button { cursor:pointer; }
+.npc-ctl button:hover { background:var(--hover); }
+.npc-ctl button.primary { background:var(--accent); border-color:var(--accent); color:var(--paper); font-weight:700; }
+.npc { margin-top:1.4rem; }
+.npc-name { font-size:1.6rem; margin:0; }
+.npc-line { color:var(--muted); margin:.1rem 0 .6rem; }
+.npc .facts { border-top:1.5px solid var(--rule); }
+.npc-abil { display:inline-flex; flex-wrap:wrap; gap:.1rem 1rem; }
+.rr { font:inherit; font-size:.9rem; line-height:1; color:var(--muted); background:none; border:0; padding:.1rem .35rem;
+  margin-inline-start:.3rem; cursor:pointer; vertical-align:baseline; }
+.rr:hover, .rr:focus-visible { color:var(--accent); }
+.npc-secret summary { cursor:pointer; color:var(--accent); }
+.npc-secret[open] summary { color:var(--muted); font-size:.85rem; }
+.npc-secret p { margin:.2rem 0 0; }
+.npc-list { list-style:none; margin:0; padding:0; }
+.npc-list > li { border-bottom:1px solid var(--line); padding:.5rem 0; }
+.npc-list summary { cursor:pointer; }
+.npc-list summary .npc-line { display:inline; margin-inline-start:.5rem; font-size:.92rem; }
+.npc-list .npc { margin-top:.4rem; }
+.npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
+.npc-tools { margin:.5rem 0 0; font-size:.9rem; }
+button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+@media print {
+  .npc-ctl, .npc-ctl + .note, .rr, .npc-tools { display:none; }
+  .npc-secret summary { display:none; }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ink:#000; --muted:#444; --paper:#fff; --line:#bbb; --rule:#000; --accent:#7b2a1c; --hover:transparent; }
+  @page { size:A4; margin:14mm 12mm; }
+  body { font-size:10pt; }
+  .toc, .onpage, footer { display:none; }
+  .layout { display:block; padding:0; max-width:none; }
+  main { max-width:none; }
+  .tbl { overflow:visible; }
+  table { font-size:8.5pt; }
+  td { padding:.1rem .3rem; }
+  tr, .facts dd, .facts dt { break-inside:avoid; }
+  section > h2, h3 { break-after:avoid; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+</head>
+<body>
+<div class="layout has-onpage">
+  <nav class="toc" id="toc" aria-label="תוכן">
+    <div class="bar">
+      <a class="brand" href="../index.html">אוגדן הכללים<span>ספר עזר ודפי רישום בעברית</span></a>
+      <button class="theme-btn" type="button" aria-label="מעבר בין רקע בהיר לכהה"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-moon"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></button>
+      <button class="icon-btn search-btn" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-search"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button class="icon-btn menu-btn" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-close"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer" id="drawer">
+      <div class="search" role="search">
+        <input id="q" type="search" data-root="../" placeholder="חיפוש: לחש, מפלצת, נשק…" aria-label="חיפוש באתר" autocomplete="off" spellcheck="false">
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <div class="menu"><h2>פרק 1 · צעדים ביצירת דמות</h2><ol><li><a href="creation.html">יצירת דמות</a></li></ol><h2>פרק 2 · סוגי דמויות</h2><ol><li><a href="classes.html">במבט אחד</a></li><li><a href="cleric.html">כוהן</a></li><li><a href="fighter.html">לוחם</a></li><li><a href="magic-user.html">קוסם</a></li><li><a href="thief.html">גנב</a></li><li><a href="dwarf.html">גמד</a></li><li><a href="elf.html">אלף</a></li><li><a href="halfling.html">זוטון</a></li><li><a href="cleric.html#druid">דרואיד</a></li><li><a href="mystic.html">מיסטיקן</a></li></ol><h2>פרק 3 · לחשים</h2><ol><li><a href="spells-cleric.html">לחשי כוהנים</a></li><li><a href="spells-druid.html">לחשי דרואידים</a></li><li><a href="spells-magic-user.html">לחשי קוסמים</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li></ol><h2>פרק 4 · ציוד</h2><ol><li><a href="equipment.html">ציוד ומחירים</a></li><li><a href="weapons-armor.html">תיאורי נשק ושריון</a></li></ol><h2>פרק 5 · יכולות נוספות לדמויות</h2><ol><li><a href="mastery.html">מומחיות בנשק</a></li><li><a href="skills.html">מיומנויות כלליות</a></li></ol><h2>פרק 6 · תנועה</h2><ol><li><a href="movement.html">תנועה</a></li></ol><h2>פרק 7 · היתקלות והתחמקות</h2><ol><li><a href="encounters.html">היתקלויות והתחמקות</a></li></ol><h2>פרק 8 · קרב</h2><ol><li><a href="combat.html">קרב</a></li></ol><h2>פרק 9 · קרב המוני</h2><ol><li><a href="war-machine.html">חוקי מכונת המלחמה</a></li><li><a href="../sheets/army.html">דף הצבא</a></li><li><a href="siege.html">מצור ומכונת המצור</a></li></ol><h2>פרק 10 · ניסיון</h2><ol><li><a href="experience.html">ניסיון</a></li></ol><h2>פרק 11 · דמויות בלא שחקן</h2><ol><li><a href="npcs.html">מלווים, שכירי חרב ומומחים</a></li></ol><h2>פרק 12 · מבצרים ושליטה</h2><ol><li><a href="strongholds.html">בניית מבצרים</a></li><li><a href="../sheets/dominion.html">דומיניון</a></li></ol><h2>פרק 13 · הוראות לשליט המבוך</h2><ol><li><a href="procedures.html">בדיקות, מצבים מיוחדים ונהלים</a></li></ol><h2>פרק 14 · מפלצות</h2><ol><li><a href="monster-rules.html">קריאת תיאורי המפלצות</a></li><li><a href="monsters.html">מפלצות</a></li><li><a href="monsters-by-hd.html">מפלצות לפי קוביות פגיעה</a></li><li><a href="monster-variants.html">שינוי מפלצות, שאמאנים ואל־מתים</a></li></ol><h2>פרק 16 · אוצר</h2><ol><li><a href="treasure.html">סוגי אוצר וערכים</a></li><li><a href="magic-items.html">חפצי קסם</a></li><li><a href="magic-weapons.html">נשק ושריון קסומים</a></li><li><a href="magic-making.html">עתקים ויצירת קסם</a></li></ol><h2>פרק 17 · ניהול מערכה</h2><ol><li><a href="campaign.html">ניהול מערכה</a></li></ol><h2>פרק 18 · מישורי הקיום</h2><ol><li><a href="planes.html">מישורי הקיום</a></li></ol><h2>פרק 19 · חוקים משתנים</h2><ol><li><a href="variant-rules.html">חוקים משתנים</a></li></ol><h2>נספח 1 · עולם המשחק של מו״ד</h2><ol><li><a href="world.html" aria-current="page">עולם המשחק של מו״ד</a><ol class="here"><li><a href="#known">העולם המוכר</a></li><li><a href="#karameikos">הדוכסות הגדולה של קרמאיקוס</a></li><li><a href="#ylaruam">האמירויות של ילארום</a></li><li><a href="#glantri">נסיכויות גלאנטרי</a></li><li><a href="#alfheim">אלפהיים</a></li><li><a href="#rockhome">בית־סלע</a></li><li><a href="#north">סודרפיורד, וסטלנד ואוסטלנד</a></li><li><a href="#shires">חמשת המחוזות</a></li><li><a href="#thyatis">תיאטיס</a></li><li><a href="#alphatia">אלפאתיה</a></li><li><a href="#other">אזורים אחרים בעולם המוכר</a></li><li><a href="#hollow">העולם החלול</a></li><li><a href="#hollow-areas">אזורים בעולם החלול</a></li><li><a href="#sources">מקורות למערכה</a></li></ol></li></ol><h2>נספח 2 · המרה למשחק מו״ד מורחב</h2><ol><li><a href="race-class.html">גזע ומקצוע בנפרד</a></li></ol><h2>תוספות · לא מתוך הספר</h2><ol><li><a href="ascending-ac.html">דרג״ש עולה</a></li><li><a href="thief-options.html">חיזוק הגנב</a></li><li><a href="npc-generator.html">מחולל דב״שים</a></li><li><a href="adventures.html">הרפתקאות קלסיות</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li><li><a href="../sheets/cleric.html">דף דמות – כוהן</a></li><li><a href="../sheets/fighter.html">דף דמות – לוחם</a></li><li><a href="../sheets/magic-user.html">דף דמות – קוסם</a></li><li><a href="../sheets/thief.html">דף דמות – גנב</a></li><li><a href="../sheets/dwarf.html">דף דמות – גמד</a></li><li><a href="../sheets/elf.html">דף דמות – אלף</a></li><li><a href="../sheets/halfling.html">דף דמות – זוטון</a></li><li><a href="../sheets/druid.html">דף דמות – דרואיד</a></li><li><a href="../sheets/mystic.html">דף דמות – מיסטיקן</a></li></ol></div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">נספח 1 · עולם המשחק של מו״ד</p>
+      <h1>עולם המשחק של מו״ד <span class="en" lang="en">The D&amp;D Game World</span></h1>
+      <p class="lead">מיסטארה: העולם המוכר – קרמאיקוס, ילארום, גלאנטרי, אלפהיים, בית־סלע, הצפון, חמשת המחוזות, תיאטיס, אלפאתיה ועוד – והעולם החלול שבתוכו, עם השליטים, הערים וההזדמנויות להרפתקה בכל ארץ.</p>
+    </header>
+    <section id="known"><h2>העולם המוכר</h2><p class="note">כמעט כל הטקסט של המהדורה העברית, בניסוח מתוקן; המספרים מהספר האנגלי. איפה שהמהדורה העברית סותרת את הספר האנגלי, תוקן לפי האנגלי.</p><p>הנספח הזה מתאר עולמות פנטזיה למשחקי מו״ד. שניהם נמצאים על כוכב לכת (או בתוכו) במישור הראשוני, הנקרא מיסטארה: העולם המוכר, אזורי המערכה של העולם החיצוני שבהם הדמויות מתחילות בדרך כלל את דרכן, והעולם החלול, עולם תת־קרקעי ענק ומסתורי שהדמויות יכולות לגלות ולחקור מאוחר יותר. העולם המוכר והעולם החלול תוארו בסדרה ארוכה של עזרי משחק; כאן יש תיאור קצר של שני אזורי המערכה.</p><p>בעולם המוכר התרבויות ורמת הטכנולוגיה מזכירות את אירופה של העולם שלנו בסביבות המאה ה־15. בעולם המוכר אין אבק שריפה ואין דפוס, אבל מבחינות רבות אחרות שני העולמות דומים.</p><p>שיטת הממשל הנפוצה ביותר היא פאודליזם של סוף ימי הביניים: אציל, בדרך כלל לוחם חזק, שולט בחבל ארץ ויושב במבצר (לרוב טירה) בבירתו; הוא שומר על האזור ואוכף את חוקיו בעזרת חיילים, שבדרך כלל באים מן האוכלוסייה המקומית. איכרי האזור משלמים לו מסים ושירותים; הוא, מצידו, מגן עליהם מפני פולשים ועושי רע.</p><p>כשם שהאיכרים משרתים את האציל, כך גם האציל משרת שליט גדול ממנו, מלך או קיסר. האציל הקטן משלם מסים לשליט הגדול, ובעת מלחמה תומך בו בחיילים ובכסף נוסף, ולעיתים קרובות גם יוצא איתו למלחמה. השליט הגדול, מצידו, חייב להגן על זכותו של השליט הקטן לאצולתו ולעזור לו להתגונן בעת פלישה. שבועת השירות והתמיכה ההדדית ביניהם נקראת שבועת אמונים.</p><p>אומות רבות בעולם המוכר מנוהלות כך, ויש שמנוהלות אחרת. יש אומות שכל תושביהן דמויי אדם או דמויי אנוש.</p><p class="note">מפות הספר (עמ׳ <span class="num-ltr">270–288</span>: מפת סקירה בשחור־לבן ומפות צבעוניות של העולם המוכר ושל העולם החלול) אינן מופיעות כאן.</p></section><section id="karameikos"><h2>הדוכסות הגדולה של קרמאיקוס</h2><p class="sub"><span lang="en" dir="ltr">The Grand Duchy of Karameikos</span></p><dl class="rules"><dt>תיאור</dt><dd>אזור מיוער בצפיפות, שנקרא פעם טראלאדארה: "אומה" שהייתה למעשה ברית רופפת של ברוניות עצמאיות. לפני שלושים שנה החליף סטפאן קרמאיקוס, אציל שאפתן מאימפריית תיאטיס השכנה, את אדמות אבותיו עם קיסר תיאטיס תמורת הכרה של תיאטיס בזכותו של קרמאיקוס לשלוט בטראלאדארה כשליט עצמאי. הוא הוציא את כל הון משפחתו על צבאות שכירים, פלש לטראלאדארה, כבש במהירות את הנמל הגדול ביותר שלה, מארילנב, והציב חילות מצב בכל הקהילות הגדולות באזור. הוא קרא לאומה על שמו: הדוכסות הגדולה של קרמאיקוס. למארילנב קרא ספקולארום, שם תיאטי הרבה יותר. תיאטיס הכירה בדוכסות הגדולה כאומה עצמאית; אף ששליטיה מעולם לא קראו לה ממלכה, זה מה שהיא למעשה.<p class="more">סטפאן קרמאיקוס מינה את בעלי בריתו ומקורביו לשליטי אזורים, והתיר לשליטים הטראלאדארים המקוריים לשמור על הברוניות שלהם רק אם נשבעו לו אמונים. השליטים התיאטים, אף שבידיהם הכוח הכלכלי והצבאי של האומה, אינם שולטים בארץ שליטה מלאה. קרמאיקוס חשוכה ומיוערת, ובה מאות קילומטרים רבועים שחיים בהם רק בעלי חיים, חוטבי עצים ויערנים, ויצורים לא אנושיים כמו אלפים וגובלינים. יערות טראלאדארה הם ביתם העתיק של ערפדים, אנשי זאב ויצורים אפלים אחרים מן האגדות. תנועות עממיות טראלאדאריות חשאיות מתנגדות לתיאטים, ומדי פעם מחבלות בתוכניות ובמעשים של שליטיהן.</p></dd><dt>השליט</dt><dd>הדוכס סטפאן קרמאיקוס, מבוגר ומנוסה בשלושים שנה, עדיין שולט בארצו. הוא מנסה לשמור על אומה חזקה, כדי להרתיע פלישה של שכנים מסוכנים – כמו תיאטיס. הוא אינו מדכא את הטראלאדארים כדי להיטיב עם התיאטים שלו; החוקים שהוא מחוקק כתובים כך שיהיו הוגנים כלפי כולם. אבל קרמאיקוס עצמו אינו יכול לאכוף כל חוק, ורבים מכפופיו התיאטים אינם הגונים כמוהו ביחסם לטראלאדארים. אשתו היא הדוכסית אוליביה, אישה קרירה ונבונה שהיא יועצת טובה שלו. בין ילדיו: הליידי אדריאנה (בת 20, לוחמת עצמאית הידועה לשמצה), לורד ג'סטין (בן 18, צעיר צנום שיש לו כישרון למתמטיקה ולמסחר) ולורד ואלן (בן 14, צעיר פיקח וקצת ערמומי שמשתוקק ללמוד על העולם).</dd><dt>אוכלוסייה</dt><dd>קרמאיקוס היא ארץ מפולגת: רוב טראלאדארי שנשלט בידי האוכלוסייה התיאטית הפולשת. הטראלאדארים הם עם חופשי ברוחו, ולבושם ושמותיהם דומים לאלה של הבלקן באירופה. התיאטים מעשיים ואנוכיים, ויש להם יצר הכיבוש של הרומאים הקדמונים (וגם טעמם בבידור). שתי הקבוצות נוטות לא לאהוב זו את זו כלל.</dd><dt>ספקולארום</dt><dd>בבירת קרמאיקוס 50,000 תושבים או יותר (הטראלאדארים אינם משתפים פעולה ברצון במפקד). יש בה מפרץ עמוק שעוברות בו ספינות רבות, ארמון המלוכה המבוצר של משפחת קרמאיקוס, רובע זרים, שכונת עוני מסוכנת הנקראת "הקן", כמה רובעי סוחרים, פארק הדוכס המוקף חומה, ועוד הרבה.</dd><dt>תרשהולד</dt><dd>עיירה צפונית של 5,000 תושבים, קהילה של חוטבי עצים וחקלאים המוקפת שממה פראית. עיר מוצא אידאלית לדמויות השחקנים. בתרשהולד שולט הברון הלאראן (הידוע גם כפטריארך שרליין, כוהן).</dd><dt>מצודת הדין</dt><dd>בירת ברוניית הנשר השחור, שבה שולט בן דודו של סטפאן קרמאיקוס, הברון לודוויג פון הנדריקס. פון הנדריקס הוא אדם מסוכן שמטיל אימה על תושבי שטחו ומתעלל בהם; הוא גם קושר קשר לתפוס את כס הדוכסות הגדולה. במצודת הדין 10,000 תושבים.</dd><dt>אפשרויות להרפתקה</dt><dd>הדוכסות הגדולה של קרמאיקוס היא באמת מקום של תעלומות. חלק קטן כל כך ממנה מיושב בבני אדם, שיש אינסוף הזדמנויות להרפתקה ביערות ובהרים הצפוניים. יש בה חורבות עתיקות שהטראלאדארים שכחו מזמן והתיאטים עוד לא גילו; מאורות שערפדים אורבים בהן; מערות שמהן גובלינים ודובגובלינים יוצאים לפשוט על ישובים מבודדים; ומחנות סתר של לוחמי חופש טראלאדארים שזוממים את נפילתו של סטפאן קרמאיקוס.</dd></dl></section><section id="ylaruam"><h2>האמירויות של ילארום</h2><p class="sub"><span lang="en" dir="ltr">The Emirates of Ylaruam</span></p><dl class="rules"><dt>תיאור</dt><dd>ארץ מדבר: שמש קופחת, דיונות מתגלגלות ונאות מדבר רחוקות זו מזו, הדומה במראה ובתרבות לחצי האי ערב של ימי הביניים. במאות האחרונות באו התיאטים והאלפאתים לכבוש את ילארום; הם נכנסו מן הדרום ומן הצפון ונלחמו במרכז, ומלחמותיהם נמשכו עשרות שנים, עד שהעם הילארי גירש אותם.</dd><dt>השליט</dt><dd>הסולטאן (הקיסר) של העיר ילארום, צאצא ישיר של אל־כאלים, הוא השליט הרשמי של האומה, אבל אין בידו כוח מוחלט: לווזיר הגדול יש השפעה רבה, וכך גם לאמירים (מלכים), למאליכים (דוכסים), לבייס (רוזנים) ולשייח'ים (ויקונטים).</dd><dt>אוכלוסייה</dt><dd>התרבות האלסייאנית, השלטת בילארום, קשה כמו המדבר שהוליד אותה. הילארים מעריצים את לוחם המדבר: הגיבור חבוש הטורבן, עם חרב החרמש המבריקה וסוס המדבר האציל. השימוש בקסם אסור כאן; קוסמים ואלפים נרדפים, נשפטים ומוצאים להורג כשנודע עליהם. לעומת זאת, כוהנים זוכים בארץ הזאת לכבוד רב. הילארים הולכים בדרכו של אל־כאלים, לוחם ומורה שמת (או יצא בדרך אל האלמוות) לפני מאה שנה. חלומו היה גן המדבר: כל ארצות המדבר של ילארום יהפכו בעבודה ובשיתוף פעולה לירוקות וליפות שבארצות; כשהילארים צריכים משהו שיאחד אותם, הם משתמשים בדבריו של אל־כאלים. אף שהשבטים והחמולות של ילארום נלחמים זה בזה לעיתים קרובות, הם שוכחים ברצון את המחלוקות כדי להתאחד נגד פולשים זרים – ומחדשים ברצון את מאבקיהם הפנימיים ברגע שהפלישה נהדפת.</dd><dt>ילארום</dt><dd>בבירת האמירויות 20,000 תושבים (כולל החוות שמסביב), כעשירית מכל אוכלוסיית האמירויות. זו עיר מסחר, שעובר בה רוב השפע החקלאי של הארץ: עדרי נוודי המדבר, תבואת השדות, ותוצרת האומנים הנודעים של ילארום.</dd><dt>אפשרויות להרפתקה</dt><dd>הרפתקאות באמירויות יכולות לכלול הדיפת פולשים תיאטים מן הדרום, מסעות מפרכים במדבר, חקירת חורבות עתיקות (מן הזמן שבו חלק מאזורי המדבר הצחיחים ביותר היו ירוקים ופוריים), וניהול משא ומתן בין אמירי האומה לשליטי הארצות שמסביב.</dd></dl></section><section id="glantri"><h2>נסיכויות גלאנטרי</h2><p class="sub"><span lang="en" dir="ltr">The Principalities of Glantri</span></p><dl class="rules"><dt>תיאור</dt><dd>ארץ צפונית מיוערת והררית זו היא מגוקרטיה, ארץ שבה שולטים קוסמים. כוהנים הוצאו אל מחוץ לחוק (הם נידונים למוות כשהם נתפסים). גלאנטרי מחולקת לנסיכויות רבות, ולכל אחת שליט וחוקים משלה:<ul class="bullets"><li>אאלבאן מפורסמת במכונות ובמכשירים שאומניה מייצרים.</li><li>בלקאדיז היא ביתם של אלפים הנודעים בעבודות המתכת שלהם ובתחרה השחורה העדינה שלהם; האלפים באומה הזאת חיים יותר כמו בני אדם מאשר כמו אלפים, בבתים נאים ובערים ולא בקהילות יער.</li><li>ברגדהובן מפורסמת בפרחיה (ובצבעים ובבשמים שמפיקים מהם), בגבינותיה, ובתכשיטיה ובמלטשי אבני החן שלה.</li><li>בלקהיל ידועה בשפע הפירות והירקות שלה, ובפחם שכורים בה.</li><li>בולדאביה היא ספקית עיקרית של מלח (שכורים אסירים ועבדים) ושל קרח (שנשלח בחיפזון לעיר גלאנטרי ולמקומות אחרים).</li><li>קאורנזה ידועה באדריכלות השיש החיננית שלה, ובמכרות הזהב ובכלי הנשק המשובחים שלה.</li><li>אראוואן היא ארץ של אלפי יער מסורתיים יותר, שהם קשתים־בוני קשתות, נגרים ואמנים מעולים.</li><li>קלאנטיר היא ספקית עיקרית של צמר ובשר כבש, עצים ועבודות עץ כבדות.</li><li>קרונדאהר מייצרת משי ומוצרי עור, בקר משובח ויוגורט.</li><li>אבריון החדשה ידועה ביותר ביינותיה ובאמנות הבישול שלה.</li></ul></dd><dt>השליט</dt><dd>"השליט" של גלאנטרי הוא למעשה מועצה של עשרה נסיכים־מכשפים, שמנהלים בירוקרטיה יעילה מאוד. הממשלה חייבת להיות יעילה: השליטים אוהבים לזמום זה נגד זה, אבל לא אוהבים את עבודת השלטון עצמה. כל השליטים בגלאנטרי הם קוסמים או אלפים; מי שאינו מטיל לחשים אינו יכול לשלוט. הנסיכים השולטים:<ul class="bullets"><li>אאלבאן – הנסיך יאגאר פון דראכנפלס (אדם)</li><li>בלקאדיז – הנסיכה קרנליה דה פדוריאס אי בלקאדיז (אלפית)</li><li>ברגדהובן – הנסיך ונסרי ולארדון ה־11 (אדם)</li><li>בלקהיל – הנסיך וולוספין אנדיר (אדם)</li><li>בולדאביה – הנסיך מורפאיל גורביץ'־ווזלאני (אדם/ערפד)</li><li>קאורנזה – הנסיך אינוצ'נטי די מאלאפייטרה (אדם)</li><li>אראוואן – הנסיכה קרלוטינה אראוואן (אלפית)</li><li>קלאנטיר – הנסיך ברנארט מקגרגור (אדם/ליץ')</li><li>קרונדאהר – הנסיך ג'רק ויראיאנה ה־4 (אדם)</li><li>אבריון החדשה – הנסיך אטיין ד'אמברוויל (אדם)</li></ul></dd><dt>אוכלוסייה</dt><dd>תערובת של תרבויות עתיקות רבות, ובהן אלפים עירוניים מאוד, צאצאי אלפאתים, מתיישבים תיאטים, טראלאדארים, ואפילו אנשי זאב (ליקנתרופים) וערפדים.</dd><dt>העיר גלאנטרי</dt><dd>בירת האומה, שבה נבנה בית הספר הגדול לקסם, שוכנת בעמק פורה שבו נפגשים שני נהרות. דרכים ותעלות חוצות אותה לכל הכיוונים. זו קהילה מתוחכמת מאוד: קסם מאיר את הרחובות, גונדולות ומרכבות מסיעות נוסעים ממקום למקום, ואפשר להשיג בה כל מותרות שעולים על הדעת.</dd><dt>אפשרויות להרפתקה</dt><dd>מקום טוב למערכה שבה רוב הדמויות קוסמים (ואף אחת מהן אינה מודה בגלוי שהיא כוהן). בית הספר הגדול לקסם, שמספק מפלצות שנוצרו בטעות, לחשים חדשים ושערים לא מכוונים לעולמות חדשים, מבטיח אספקה קבועה של הרפתקאות.</dd></dl></section><section id="alfheim"><h2>אלפהיים</h2><p class="sub"><span lang="en" dir="ltr">Alfheim</span></p><dl class="rules"><dt>תיאור</dt><dd>מולדתם של האלפים. פעם הייתה זו מישור חסר ייחוד, והיא הפכה בקסם ליער עמוק וסבוך – מאיים בעיני זרים, אבל בית עליז לאלפים. זו ארץ של עצי ענק, ושל ערי אלפים העשויות בתי עץ התלויים מאות מטרים באוויר ומחוברים בגשרי עץ. מעטים שאינם אלפים מגיעים לכאן, אלא אם הוזמנו או באו לפלוש.</dd><dt>השליט</dt><dd>המלך דוריאת' הוא שליטם של אלפי אלפהיים בענייני היום־יום; החלטות לטווח ארוך מתקבלות במועצת השבטים, שבה המלך וראשי שבעת שבטי האלפים הגדולים של אלפהיים.</dd><dt>אוכלוסייה</dt><dd>כל תושבי אלפהיים הם אלפים – חוץ מתושבי העיר אלפהיים (10,000 בני אדם, 300 גמדים, 800 זוטונים ועוד אחדים). האלפים כאן דומים לאלפים בשאר העולם: גמישים ומסתוריים, קסומים ועליזים, עובדי הטבע וכל מה שצומח. הם אינם ידידים של הגמדים בבית־סלע או של דמויי האנוש באדמות השבורות.</dd><dt>העיר אלפהיים</dt><dd>העיר שמבקרים רואים בדרך כלל היא העיר אלפהיים, שבה 15,000 תושבים – ו־80% מהם אינם אלפים.</dd><dt>אפשרויות להרפתקה</dt><dd>אלפהיים היא מקום טוב להפחיד בו הרפתקנים מדרגה נמוכה, או להרפתקאות ביער.</dd></dl></section><section id="rockhome"><h2>בית־סלע</h2><p class="sub"><span lang="en" dir="ltr">Rockhome</span></p><dl class="rules"><dt>תיאור</dt><dd>ארץ של עמקים נמוכים ופוריים המוקפים הרים גבוהים ובוגדניים. בית־סלע היא מולדתם של גמדי העולם המוכר, וטבעת ההרים העבה שלה מתאימה להם היטב, הן להגנה והן לטעמם. הגמדים בונים את קהילותיהם מאבן חזקה, בכישורי ההנדסה המפורסמים שלהם. עיירות וכפרים רבים בבית־סלע בנויים בחלקם או כולם מתחת לאדמה, במיוחד במערות הטבעיות הגדולות שמחוררות את השטח. השילוב החזק הזה – הרים מסביב, ביצורי אבן וקהילות תת־קרקעיות – הופך את בית־סלע לקשה לפלישה.</dd><dt>השליט</dt><dd>המלך אוורסט ה־15 (לפנים ביפין בן בופין, משבט אוורסט). בנו של המלך אוורסט ה־14 היה בתחילת דרכו קצין צבא מוכשר, אם כי לא בולט. הוא פוליטיקאי מקצועי, גמד חלקלק ונעים הליכות שלעולם אינו מראה לזרים את פניו האמיתיות. הוא אוהב למצוא הרפתקנים צעירים ונלהבים ולשלוח אותם נגד איומים על בית־סלע – כלומר, איומים שאינם מצריכים להוציא את הצבא.</dd><dt>אוכלוסייה</dt><dd>כמעט כל תושבי בית־סלע הם גמדים. בעיני זרים גמדי בית־סלע נראים מרוחקים, זועפים וחשדנים, אבל בינם לבין עצמם הם עליזים וידידותיים.</dd><dt>דנגר</dt><dd>בירתה הגדולה של בית־סלע, שנבנתה למרגלות – ומתחת – לפסגת אוורסט, ההר הגבוה ביותר בבית־סלע. העיר מחולקת לשניים. דנגר העליונה (15,000 תושבים, ובהם 1,500 בני אדם ו־150 זוטונים) היא עיר חזקה ומוקפת חומה, שנבנתה על פני הקרקע למרגלות ההר. במקום שבו העיר נוגעת בהר, מנהרה גדולה יורדת אל דנגר התחתונה (40,000 תושבים, ובהם 400 בני אדם), עיר רחבת ידיים שנבנתה בשורה עצומה של מערות טבעיות מתחת להר.</dd><dt>אפשרויות להרפתקה</dt><dd>פשיטות של דמויי אנוש מן האדמות השבורות נפוצות, וכך גם מארבים של שני הצדדים.</dd></dl></section><section id="north"><h2>סודרפיורד, וסטלנד ואוסטלנד</h2><p class="sub"><span lang="en" dir="ltr">Soderfjord, Vestland, and Ostland</span></p><dl class="rules"><dt>תיאור</dt><dd>שלוש האומות האלה, בארצות חוף צפוניות וקרות, דומות כולן לתרבויות הוויקינגים. היארלדומים של סודרפיורד הם אומה ענייה, מלאה יארלים (רוזנים) מתקוטטים, שפולשים דמויי אנוש מציקים לה בלי הפסקה. וסטלנד היא ארץ ביבשה עם היסטוריה של הישגים צבאיים. אוסטלנד היא אומת אי עם מסורת גדולה של ימאות ושוד ים.</dd><dt>השליט</dt><dd><ul class="bullets"><li>היארלדומים של סודרפיורד: אין לסודרפיורד שליט אחד; לכל יארל יש אומה עצמאית קטנה משלו.</li><li>וסטלנד: המלך הראלד גודמונדסון, שליט מודרני והוגן, שמייעצת לו מועצה של נציגי האצילים, ראשי גילדות האומנים, הסוחרים, הכוהנים ואחרים בווסטלנד.</li><li>אוסטלנד: המלך הורד עין־אופל, מלך מסורתי בגיל העמידה (שעניינו בשלטון דעך בעשר השנים שעברו מאז מתו אשתו הראשונה ובנו שטרם נולד בלידה), והמלכה ירסה, אשתו השנייה והשאפתנית של הורד; הרבה כוח פוליטי נמצא גם בידי כוהני בן האלמוות אודין.</li></ul></dd><dt>אוכלוסייה</dt><dd>גברי ונשי סודרפיורד, וסטלנד ואוסטלנד גבוהים, בהירים וקשוחים. סביבתם ותולדות המלחמות וההרפתקאות האציליות שלהם עיצבו אותם לעם תוקפני מאוד.</dd><dt>אפשרויות להרפתקה</dt><dd>נוסעים בארצות האלה יכולים להיתקל בשודדי ים מאוסטלנד, לעזור לאנשי וסטלנד נגד פלישות מטרולהיים ומאזורים אחרים של דמויי אנוש, או להיקלע למלחמה קטנה בין שני יארלים מתחרים בסודרפיורד.</dd></dl></section><section id="shires"><h2>חמשת המחוזות</h2><p class="sub"><span lang="en" dir="ltr">The Five Shires</span></p><dl class="rules"><dt>תיאור</dt><dd>אומת חוף מצפון לאירנדי, מולדתם של הזוטונים ("הין"). אף שזרים שלטו בארצות האלה שלוש פעמים (פעמיים אורקים ופעם אחת גמדים), חמשת המחוזות נשלטים עכשיו כולם בידי ההין, והם אומה עצמאית עם צבא וצי חזקים. אזור חמשת המחוזות הוא חבל ארץ רחב, גבעי ומיוער בצפיפות. האדמה פורייה מאוד, וחקלאי ההין קוצרים שניים או שלושה יבולים בשנה; חמשת המחוזות מייצאים הרבה תבואה לדרוקין, לגלאנטרי ולקרמאיקוס. הארץ מחולקת לחמישה אזורים, הנקראים מחוזות, כל אחד עצמאי למחצה ונשלט בידי שריף: מחוז הים, המחוז הגבוה, המחוז המזרחי, מחוז הלב ומחוז הדרום.</dd><dt>השליט</dt><dd><ul class="bullets"><li>מחוז הים: ירווש מגפיים־מאובקות</li><li>המחוז הגבוה: מולתים זקן־אפור</li><li>המחוז המזרחי: מירה צחקוקים</li><li>מחוז הלב: דלון עיניים־כהות</li><li>מחוז הדרום: סילדיל עיני־ים</li></ul></dd><dt>אוכלוסייה</dt><dd>רוב גדול של תושבי חמשת המחוזות הם זוטונים. אבל אף שרוב בני האדם חושבים שזוטונים שוחרי שלום ולא מזיקים, יש באזור הזה זוטונים הרפתקנים ושודדי ים רבים.</dd><dt>אפשרויות להרפתקה</dt><dd>פלישה של אורקים אפשרית תמיד, וההין יהיו אסירי תודה לדמויות שיישארו לעזור.</dd></dl></section><section id="thyatis"><h2>תיאטיס</h2><p class="sub"><span lang="en" dir="ltr">Thyatis</span></p><dl class="rules"><dt>תיאור</dt><dd>אימפריה לחוף הים, המפורסמת בתולדותיה האימפריאליות, בערמומיות ובבוגדנות של מנהיגיה, בשחיתות שעשועיה ובעוצמת צבאה. מבחינות רבות היא דומה לאימפריה הרומית או הביזנטית, בזמן שצבאותיהן נחלו את נצחונותיהם הגדולים וחצרן כבר הייתה בשקיעה עמוקה. אימפריית תיאטיס כוללת את ממלכת תיאטיס, איי הפנינה (אומת איים שרוב תושביה שחורים), החצי המערבי של אי השחר (אי שהתיישבו בו בני אדם מגזעים רבים), אוכלאה (אי שהתיישבו בו צאצאי האלפאתים, אנשי המזרח המסתוריים בעלי עור הנחושת), וההינטרלנדס (שולי הג'ונגל הצפוניים של היבשת הדרומית). כאן נעסוק רק בממלכת תיאטיס, לב האימפריה.<p class="more">תיאטיס היא ברובה מישור (עם הרים שגובלים בה מצפון ועוברים לאורך האי הטיאס בדרום). ככל שהולכים מערבה, הנוף ירוק יותר; הגבול המערבי מיוער בצפיפות. תיאטיס גובלת באמירויות ילארום מצפון (ובדרך כלל אינה ידידותית כלפיהן), בקרמאיקוס ממערב (ונשארת ידידותית, אף שיום אחד תכבוש את הממלכה הזאת), ובגילדות מינרותאד מדרום־מערב (ונשארת ידידותית; יחסי המסחר לבביים). בשאר הכיוונים היא תחומה בים, והים עזר לתיאטיס להפוך לכוח ימי חשוב, עם מסורת של מסחר וגם של שוד ים.</p></dd><dt>השליט</dt><dd>תינקול הראשון (תינקול טוריון). תינקול היה פעם גלדיאטור מפורסם מאוד בעיר תיאטיס. לפני שנים רבות, בזמן פלישה מן האימפריה הרחוקה אלפאתיה, תפס תינקול את הפיקוד על חיילי העיר והדף את הפולשים. מאוחר יותר נשא לאישה את בת הקיסר (שנהרג בפלישה). תינקול עדיין לוחם גדול; הוא גם פוליטיקאי מיומן במסורת התיאטית של הונאה, ערמומיות ובגידה.</dd><dt>אוכלוסייה</dt><dd>בני תיאטיס מעריכים יכולת לחימה מעל לכול. הם נוטים להיות סוחרים פיקחים. על הפוליטיקאים, הסוחרים וקציני הצבא השאפתנים שלהם אי אפשר לסמוך כמעט, אבל ההרפתקנים הפשוטים אמינים למדי.</dd><dt>העיר תיאטיס</dt><dd>הבירה והעיר הגדולה ביותר באימפריה, 600,000 תושבים. העיר תיאטיס מפורסמת בצדק באדריכלות השיש המפוארת שלה, ובתחכום ובשחיתות של מעמד האצילים השליט. זה הנמל הגדול ביותר באימפריה, עם נמל סגור ומבוצר, ומושב ציי הסחר והמלחמה של האימפריה. כמו רומא העתיקה בשיא האימפריה הרומית, זו עיר תוססת והומה, שאוכלוסייתה גדולה כל כך שהיא נלחצת אל החומות; אנשיה מוקסמים ממופעי הגלדיאטורים (הקולוסיאום מושיב בבת אחת כמעט עשירית מאוכלוסיית העיר), והסנאט שלה הוא ממש בית ספר לתככים ולהונאה.</dd><dt>אפשרויות להרפתקה</dt><dd>הרפתקאות בתיאטיס צומחות מן המאמצים של האימפריה להחזיק את הארצות הכפופות לה בשליטה, לכבוש שטחים חדשים, ולחקור שטחים חדשים לכבוש. דמויות שמרפתקות בתיאטיס צריכות להיזהר ביחסיהן עם מעסיקים ואצילים, ולדאוג שיהיה קשה או לא משתלם למעסיקים לבגוד בהן.</dd></dl></section><section id="alphatia"><h2>אלפאתיה</h2><p class="sub"><span lang="en" dir="ltr">Alphatia</span></p><dl class="rules"><dt>תיאור</dt><dd>יבשת אדירה של קוסמים, ממזרח לאימפריה התיאטית; היא אינה מופיעה באף מפה בספר. אלפאתיה שולטת בארצות רבות אחרות; היבשת הראשית יחד עם האומות הכפופות לה הן האימפריה האלפאתית. יבשת אלפאתיה רחבה ועשירה, ומחולקת לאומות רבות התלויות זו בזו. האזורים הדרום־מערביים, המוכרים ביותר למבקרים מארצות זרות, שטופי שמש וממוזגים, טובים לחקלאות ולמרעה. האזורים הצפון־מערביים קרים והרריים, פראיים הרבה יותר ומיושבים פחות מן הדרום. גם הצפון־מזרח של היבשת הוא שממה קרה; יש בו מעט ישובי אדם, אבל פזורים בו מגדלי מכשפים ווילות הקיץ של אצילי אלפאתיה. הדרום־מזרח של אלפאתיה מישורי ואדמתו עשירה, מלא חוות. באזורים המרכזיים של היבשת יערות עמוקים ומסוכנים שמפלצות משגשגות בהם, אלפים מסוכנים חיים בהם חופשיים, והקוסמים המרושעים ביותר עורכים בהם את ניסוייהם המזוויעים.</dd><dt>השליטה</dt><dd>אריאדנה החכמה. היא גודלה מילדות לשלוט בבני אדם, ותפסה את כס הקיסרות מידי אביה כשזה פתח בפלישה יקרה וכושלת לתיאטיס, והמועצה הגדולה של מכשפי אלפאתיה איימה להוציא את כס הקיסרות ממשפחתה. בקסם היא שומרת על מראה של בת 30, אף שהיא למעשה בת 80 ויש לה חמישה ילדים בוגרים.</dd><dt>אוכלוסייה</dt><dd>האלפאתים אינם ילידי המישור הזה. מולדתם המקורית, הרחק במישור אחר, נהרסה במלחמה בין אסכולות קסם יריבות. האלפאתים הגיעו לעולם המוכר, התיישבו בו ובנו אימפריה חדשה המבוססת על קסם. יש שני סוגים של אלפאתים: רגילים וטהורים. לאלפאתים הרגילים עור נחושתי ושיער חום (לפעמים אדום). לאלפאתים הטהורים, מיעוט מובהק, עור לבן חיוור מאוד ושיער כהה. לאף אחד משני הגזעים אין יתרון מעמדי באימפריה. באימפריה כל מטילי הלחשים נחשבים אצילים; למי שאינו מטיל לחשים יש מעט זכויות. מטילי לחשים ומי שאינם מטילי לחשים חיים לפי מערכות חוקים שונות – חוקים שמעדיפים (כמובן) את מטילי הלחשים.</dd><dt>סונדסוואל</dt><dd>בירת האימפריה שוכנת בדרום־מערב היבשת. זו עיר עצומה של 500,000 תושבים, ובה אינספור ארמונות ענק ומבנים עצומים אחרים. כבירת אימפריה של קסם, היא מקושטת ומוגנת בלחשים רבים, ולעיתים קרובות קוראים לה "העיר שנבנתה בקסם".</dd><dt>אפשרויות להרפתקה</dt><dd>אלפאתיה היא ארץ קסומה שופעת מכשפים. הם אוהבים ליצור לחשים חדשים (או לגנוב אותם זה מזה) ומפלצות חדשות (שבורחות לעיתים קרובות מן המכלאות ומשתוללות).</dd></dl></section><section id="other"><h2>אזורים אחרים בעולם המוכר</h2><h3 id="atruaghin-clans">שבטי אטרוחין <span class="sub" lang="en" dir="ltr">Atruaghin Clans</span></h3><p>אזורי רמה מכוסת עשב, יער וגבעות, שחיים בהם רועים וציידים שבטיים בכפרים קטנים. כל הכפריים טוענים שהם צאצאי הגיבור הקדום אטרוחין. בעת איום מלחמה הם מתאחדים תחת מנהיג שנבחר לזמן מוגבל. תרבותם דומה לתרבות האינדיאנים הקדומה.</p><h3 id="the-broken-lands">האדמות השבורות <span class="sub" lang="en" dir="ltr">The Broken Lands</span></h3><p>שממה של גבעות והרים טרשיים, עמקים וקניונים עקרים, שנופצה לפני זמן רב באסון מעשה ידי אדם. מאז היא ארץ מכוערת וחסרת תועלת, שכולם מתרחקים ממנה חוץ מדמויי האנוש: אינספור שבטים של אורקים, קובולדים, גובלינים, הובגובלינים, עוגים, טרולים וגזעים אחרים, ששונאים את בני האדם שגירשו אותם לכאן. לפעמים הם מתקבצים לפשוט על הארצות שמסביב. הארצות העקרות האלה קשות ומסוכנות, אבל השמועות על אוצרות קסם גדולים שהוסתרו כאן לפני האסון אינן פוסקות.</p><h3 id="caverns-of-the-shadow-elves">מערות אלפי הצללים <span class="sub" lang="en" dir="ltr">Caverns of the Shadow Elves</span></h3><p>לפני זמן רב ברחו אלפים ששרדו את האסון שיצר את האדמות השבורות אל תוך האדמה, ומצאו מערות עמוקות ועמוקות יותר שיגנו עליהם. היום, ממערותיהם האפורות והקודרות, הם באים במגע עם עולם פני השטח רק כדי לזמום השתלטות על אלפהיים או להסית את אומות פני השטח זו בזו. אלפי הצללים חיוורים ושבריריים מאוד לעומת אלפי העולם החיצוני. חברתם סגורה ומסתגרת; הם חוששים מנציגי גזעים אחרים ואינם בוטחים בהם.</p><h3 id="the-ethengar-khanates">חאנויות אתנגר <span class="sub" lang="en" dir="ltr">The Ethengar Khanates</span></h3><p>ערבות צפוניות: אדמות עשב רחבות, שטוחות וסחופות רוחות, שבהן שולטים הרוכבים הנוודים של "ההורדה המוזהבת". האתנגרים הם רוכבי ערבות הדומים מאוד למונגולים. הם אוהבי מלחמה מאוד, וכשהם בוחרים להישאר מאורגנים הם סכנה גדולה לכל האומות שמסביבם. ה"בירה" שלהם היא עיר אוהלים (יורטות) של כמה אלפי תושבים, שנודדת על פני ארצות החאנות. במרכזה הביתנים של החאן המוזהב, שורה של אוהלים עצומים המוקפים גדר עץ.</p><h3 id="heldann-freeholds">מאחזי הלדאן <span class="sub" lang="en" dir="ltr">Heldann Freeholds</span></h3><p>ההלדאנים הם עם ברברי בהיר שיער, שצד, דג ומגדל יבולים בחוות מבודדות. הם קרובים לאנשי היארלדומים, אבל אינם מכירים בשום שליט ביניהם מעל לבעל הבית היחיד. תרבותם דומה לזו של איסלנד בימי הביניים.</p><h3 id="kingdom-of-ierendi">ממלכת אירנדי <span class="sub" lang="en" dir="ltr">Kingdom of Ierendi</span></h3><p>ספינות הסוחר של אירנדי מתחרות בספינות תיאטיס, ולממלכה ארמון מלוכה מפואר החצוב כולו מאלמוג לבן טהור. המלך והמלכה הם בדרך כלל גיבורים־הרפתקנים אהובים; אבל אין להם כוח של ממש, והם דמויות סמליות בלבד. השלטון האמיתי בידי כמה משפחות אצולה (וכך אירנדי היא אוליגרכיה). החוק נוטה להיות לא רשמי, ונאכף בידי החזק. אף שלאירנדי צי מקצועי מאוד, שודדי ים פועלים לעיתים קרובות ממימיה.</p><h3 id="minrothad-guilds">גילדות מינרותאד <span class="sub" lang="en" dir="ltr">Minrothad Guilds</span></h3><p>קבוצת האיים מינרותאד היא סינדיקרטיה: את הממשלה מנהלים ראשי גילדות המסחר השונות. רובם דמויי אדם, ורובם אלפים. העם מודע למעמדות ושמרן, ומעדיף בנקאות על מלחמה. הם שומרים על נייטרליות בין תיאטיס לאלפאתיה, וסוחרים ומובילים סחורות לשתיהן. שוד ים מטעם השלטון, במיוחד נגד שודדי ים מאירנדי, הוא עיסוק נפוץ.</p><h3 id="norwold">נורוולד <span class="sub" lang="en" dir="ltr">Norwold</span></h3><p>מצפון ליארלדומים ביבשה הראשית שוכנת ממלכת נורוולד, שנחצבה מן החוף הצפוני הסלעי בידי אדוני מלחמה אדירים – הרפתקנים יוצאי דופן (דרגה 15 ומעלה) שרוצים דומיניון משלהם. אדוני המלחמה נאמנים לאלפאתיה להלכה, אבל ידיהם מלאות בתככים מקומיים קטנים, בפלישות של ענקי כפור לא ידידותיים, ומדי פעם בפלישות בהיקף מלא של כוחות תיאטיס ואלפאתיה גם יחד. בנורוולד יש כבר זמן רב "מרוץ על אדמות", שצפוי להימשך גם בעתיד הנראה לעין.</p><h3 id="republic-of-darokin">הרפובליקה של דרוקין <span class="sub" lang="en" dir="ltr">Republic of Darokin</span></h3><p>הרפובליקה מרוכזת סביב בירתה, דרוקין. עושרה מבוסס על המסחר מאגם אמסורק (האגם הגדול שבפנים הארץ), מנהר סטריל, מנתיב השיירות המזרחי, ומן הסחר הימי שמחלחל דרך ביצת מאלפגי. דרוקין היא פלוטוקרטיה: את הממשלה מנהלות משפחות הסוחרים העשירות ביותר. תרבותה דומה לזו של ונציה או גנואה באיטליה של ימי הביניים. האזורים המיושבים בטוחים למדי, אבל האזורים הפראיים פראיים מאוד.</p><h3 id="thanegioth-archipelago">ארכיפלג תנגיות' <span class="sub" lang="en" dir="ltr">Thanegioth Archipelago</span></h3><p>קבוצת איים כ־1,600 ק״מ מדרום ליבשה הראשית. המעט שידוע על תנגיות' קבור במיתוסים ובאמונות תפלות, אבל יש בה לפחות אזור אחד של רמה – "עולם אבוד" – ובאיים רבים ג'ונגלים טרופיים שחיים בהם בני שבטים פרימיטיביים, אראניאה (עכבישים תבוניים) ורקסטה (אנשי חתול).</p></section><section id="hollow"><h2>העולם החלול</h2><p>כוכב הלכת של העולם המוכר אינו כדור מלא כמו כדור הארץ שלנו. למעשה, הוא חלול. שמש קטנה תלויה במרכז החלל, ופתחים עצומים בקטבים מאפשרים מעבר בין העולם החיצוני לפנימי. הנוף שבפנים נקרא "העולם החלול", מקום של תעלומות קדומות.</p><p>הפתחים הקוטביים שמובילים לעולם החלול עצומים כל כך, שהעקמומיות שלהם הדרגתית מאוד מאוד. זה, יחד עם הערפל שמכסה את האזורים האלה תמיד, גורם לכך שאנשים יכולים לעבור מן העולם החיצוני לפנימי (או להפך) בלי לשים לב.</p><p>השמש הפנימית מאירה את העולם החלול באור יום כל הזמן; הלילה לעולם אינו יורד, ויצורים שאור השמש מזיק להם (כמו ערפדים) נדירים מאוד.</p><p>העולם הפנימי היה מוסתר מן העולם החיצוני זמן רב. מעט החוקרים מן העולם החיצוני שמצאו אותו מתו שם, נשארו שם מרצונם, או חזרו בלי לפרסם את תגליתם. עד היום רוב תושבי העולם החיצוני אינם יודעים על קיומו של העולם החלול.</p><p>העולם החלול הוא ביתם של מפלצות, מיני בעלי חיים ותרבויות שנעלמו מזמן מן העולם החיצוני. כל מיני בעלי החיים הפרהיסטוריים שבפרק 14 נפוצים בעולם החלול. יש בו גם אומות שהן אבותיהן של תרבויות רבות בעולם החיצוני.</p><p>בני האלמוות של העולם המוכר הם שהקימו את העולם החלול. השפעתם שמרה על התרבויות ששתלו בו כמעט ללא שינוי: כל תרבות נשארה קפואה ברמה התרבותית והטכנולוגית שהגיעה אליה רגע לפני שהובאה לכאן. האומות שבמפות העולם החלול נמצאות כולן ביבשת הגדולה איקיריה.</p><p class="note">הערה חשובה: במפות העולם החלול מזרח ומערב מתחלפים, בגלל המבנה המיוחד שלו. לכן, אם הצפון למעלה, בעולם החלול המערב מימין והמזרח משמאל.</p><h3 id="hollow-magic">שינויים בקסם</h3><p>הקסם אינו פועל בעולם החלול כמו בעולם החיצוני. רשימה מלאה של השינויים מופיעה בערכת "העולם החלול". הם אינם מובאים כאן, כדי ששחקנים שמרפתקים שם בפעם הראשונה יגלו אותם בעצמם.</p></section><section id="hollow-areas"><h2>אזורים בעולם החלול</h2><h3 id="azcan-empire">אימפריית אצקאן <span class="sub" lang="en" dir="ltr">Azcan Empire</span></h3><p>תרבות עתיקה של אנשים בעלי עור נחושתי, ארץ של ג'ונגל ושל שדות שמכשירים בכריתה ושריפה. רוב האוכלוסייה חיה בכפרי חקלאים, אבל לאימפריה כמה ערי אבן גדולות ובהן פירמידות מדורגות בסגנון עתיק. אף שרוב האנשים בעלי נטייה נייטרלית, באימפריה שולטים כוהנים רשעים שמצייתים לאצאנטאוטל, בן אלמוות מספירת האנטרופיה (המוות). בארץ הזאת זרים בדרך כלל נלכדים ומוקרבים; היא דומה מאוד לאימפריה האצטקית בשיאה.</p><h3 id="gentle-folk">האנשים העדינים <span class="sub" lang="en" dir="ltr">Gentle Folk</span></h3><p>היערות האלה הם ביתם של אלפים שוחרי שלום. תרבותם פשוטה (אבל מתקדמת יותר משל הנית'אר) וחברתם אינה מתמחה; האלפים חיים לבד או בקבוצות משפחה קטנות. לא הנית'אר ולא הדינוזאורים נכנסים ברצון לארצות האנשים העדינים. הרפתקנים יכולים למצוא כאן מקלט לנוח בו.</p><h3 id="jennite-lands">ארצות ג'ניט <span class="sub" lang="en" dir="ltr">Jennite Lands</span></h3><p>במישורים מדרום לטאנגורו וממערב לניתיה חיים ציידים ברברים נוודים, שהולכים אחרי עדרים גדולים של אורוכים (גזע בקר קדום). הם לוחמים רכובים עזים, בעלי עור נחושתי ושיער חום, שבזים לתרבויות שאינן רוכבות. הם נלחמים גם בטאנגורו וגם בניתים.</p><h3 id="kingdom-of-nithia">ממלכת ניתיה <span class="sub" lang="en" dir="ltr">Kingdom of Nithia</span></h3><p>האומה הזאת, בדרום־מערב היבשת איקיריה, דומה מאוד למצרים העתיקה של העולם האמיתי. הניתים הם גזע חום־עור של בוני מונומנטים. הם עם אדוק מאוד, ושליטם, הפרעה, הוא תמיד כוהן. הם גם עשירים, מן התבואה שהם מייצאים ומן הזהב שהם כורים. הניתים הם האויבים הנצחיים של המילנים, אף שמרחבי שממה גדולים ושבטים עוינים מפרידים בין שתי האימפריות.</p><h3 id="kubitt-valley">עמק קוביט <span class="sub" lang="en" dir="ltr">Kubitt Valley</span></h3><p>מדרום לשאטנאלפן ומצפון לאימפריה המילנית נמצא עמק קוביט. הרפתקנים שהולכים לשם נוטים לא לחזור. הוא נשאר מקום של תעלומה.</p><h3 id="malpheggi-swamp">ביצת מאלפגי <span class="sub" lang="en" dir="ltr">Malpheggi Swamp</span></h3><p>ביצה קדמונית שחיים בה בעיקר <a href="monsters.html#m-lizard-man">לטאישים</a> בתרבות של תחילת תקופת הברזל. חברתם השבטית מטריארכלית, והם הולכים אחרי בן האלמוות קא. לעיתים קרובות הם מדריכים כוחות פשיטה של אצקאן ושל שאטנאלפן דרך הביצה כדי שיילחמו זה בזה. חוץ מזה הם טריטוריאליים מאוד, ובמיוחד יהרגו ניתים (אויביהם הקדומים מן הזמן שבו שני העמים חיו בעולם המוכר).</p><h3 id="merry-pirates">הפיראטים העליזים <span class="sub" lang="en" dir="ltr">Merry Pirates</span></h3><p>ספינות בים שמול חופי המשווה של אימפריות אצקאן ומילניה מותקפות לעיתים קרובות בידי הפיראטים העליזים, שחיים באיים רחוקים במערב. לפעמים הפיראטים נוחתים ובוזזים עיירות שלמות, ולפעמים הם פושטים גם על עיירות הבסיס זה של זה. רברבנותם העליזה אגדית, וכך גם תעוזתם. תרבותם דומה מאוד לזו של הבוקנירים והפיראטים של הקריביים, אלא שאין להם אבק שריפה.</p><h3 id="milenian-empire">האימפריה המילנית <span class="sub" lang="en" dir="ltr">Milenian Empire</span></h3><p>דומה ליוון הקלאסית בשיאה. את האימפריה מגינים חיילי הופליטים בקסדות מצוייצות, נושאי חניתות ארוכות וחרבות קצרות. היא שולטת ברוב דרום איקיריה. אנשיה ידועים באדריכלות שלהם: הם בונים בתים ומבני ציבור גדולים משיש, פסלים מעודנים ומקדשים בעלי עמודים, דרכים חזקות וחומות הגנה. אויביהם הנצחיים הם הניתים והשאטנאלפן, ולעיתים קרובות גם הפיראטים העליזים פושטים עליהם.</p><h3 id="neathar-lands">ארצות נית'אר <span class="sub" lang="en" dir="ltr">Neathar Lands</span></h3><p>מישורים, יערות וג'ונגלים פרהיסטוריים, מאוכלסים בצפיפות בשבטים קטנים של בני אדם מתקופת האבן, הנקראים אלף השבטים של נית'אר. השבטים נלחמים זה בזה לעיתים קרובות, אבל מתאחדים כדי לגרש פולש. באזור הזה הרבה דינוזאורים ובעלי חיים קדומים אחרים בכל קילומטר רבוע. שפת הנית'אר המדוברת כאן היא השפה המשותפת של כל העולם החלול.</p><h3 id="schattenalfen-caverns">מערות שאטנאלפן <span class="sub" lang="en" dir="ltr">Schattenalfen Caverns</span></h3><p>אלפים תת־קרקעיים חיים בהרים שבין האצקאנים למילנים. הם צאצאי אלפי צללים שמצאו את העולם החלול במקרה. אור השמש מזיק להם (נקודת פגיעה אחת בשעה), והם שונאים את כל מי שיכול לעמוד בשמש. רבים מהם הולכים אחרי בן האלמוות הרשע אצאנטאוטל... עובדה שאינה מונעת מן השאטנאלפן ומן האצקאנים להילחם זה בזה כל אימת שהם רוצים.</p><h3 id="tanagoro-plains">מישורי טאנגורו <span class="sub" lang="en" dir="ltr">Tanagoro Plains</span></h3><p>ממערב לניתיה חיים בני שבטי הטאנגורו. הם חיים בכפרים מפוזרים, רועים בקר (אורוכים) ומגדלים תבואה. הלוחמים גבוהים, שחורים ועזים; הם מחזיקים מעמד היטב מול הג'ניטים, ומשמידים פלישות מזדמנות של הניתים ושל המילנים. תרבותם דומה מאוד לזו של הזולו באפריקה.</p></section><section id="sources"><h2>מקורות למערכה</h2><p>רבים מן המקומות בנספח הזה תוארו בעזרי משחק מלאים של TSR. אם אחד מהם מעניין אותך, חפש את העזר המתאים ("רשומון" הוא השם שהמהדורה העברית נותנת ל־Gazetteer). אי אפשר להחזיק את כולם בדפוס תמיד; חלקם נדירים וקשה למצוא אותם.</p><div class="tbl"><table class="rolltbl"><thead><tr><th>קוד</th><th>שם</th><th>בעברית</th></tr></thead><tbody><tr><td>GAZ1</td><td><span lang="en" dir="ltr">The Grand Duchy of Karameikos</span></td><td>הדוכסות הגדולה של קרמאיקוס</td></tr><tr><td>GAZ2</td><td><span lang="en" dir="ltr">The Emirates of Ylaruam</span></td><td>האמירויות של ילארום</td></tr><tr><td>GAZ3</td><td><span lang="en" dir="ltr">The Principalities of Glantri</span></td><td>נסיכויות גלאנטרי</td></tr><tr><td>GAZ4</td><td><span lang="en" dir="ltr">The Kingdom of Ierendi</span></td><td>ממלכת אירנדי</td></tr><tr><td>GAZ5</td><td><span lang="en" dir="ltr">The Elves of Alfheim</span></td><td>האלפים של אלפהיים</td></tr><tr><td>GAZ6</td><td><span lang="en" dir="ltr">The Dwarves of Rockhome</span></td><td>הגמדים של בית־סלע</td></tr><tr><td>GAZ7</td><td><span lang="en" dir="ltr">The Northern Reaches</span></td><td>המרחבים הצפוניים (סודרפיורד, וסטלנד, אוסטלנד)</td></tr><tr><td>GAZ8</td><td><span lang="en" dir="ltr">The Five Shires</span></td><td>חמשת המחוזות</td></tr><tr><td>GAZ9</td><td><span lang="en" dir="ltr">The Minrothad Guilds</span></td><td>גילדות מינרותאד</td></tr><tr><td>GAZ10</td><td><span lang="en" dir="ltr">The Orcs of Thar</span></td><td>האורקים של תאר (האדמות השבורות)</td></tr><tr><td>GAZ11</td><td><span lang="en" dir="ltr">The Republic of Darokin</span></td><td>הרפובליקה של דרוקין</td></tr><tr><td>GAZ12</td><td><span lang="en" dir="ltr">The Golden Khan of Ethengar</span></td><td>החאן המוזהב של אתנגר</td></tr><tr><td>GAZ13</td><td><span lang="en" dir="ltr">The Shadow Elves</span></td><td>אלפי הצללים</td></tr><tr><td>GAZ14</td><td><span lang="en" dir="ltr">Atruaghin Clans</span></td><td>שבטי אטרוחין</td></tr><tr><td></td><td><span lang="en" dir="ltr">Dawn of the Emperors (boxed set)</span></td><td>שחר הקיסרים (תיאטיס, אלפאתיה, אי השחר)</td></tr><tr><td>X1</td><td><span lang="en" dir="ltr">The Isle of Dread</span></td><td>אי האימה (ארכיפלג תנגיות')</td></tr><tr><td>CM1</td><td><span lang="en" dir="ltr">Test of the Warlords</span></td><td>מבחן אדוני המלחמה (נורוולד)</td></tr><tr><td>M2</td><td><span lang="en" dir="ltr">Vengeance of Alphaks</span></td><td>נקמת אלפאקס (נורוולד)</td></tr><tr><td>M5</td><td><span lang="en" dir="ltr">Talons of Night</span></td><td>טפרי הלילה (אי השחר)</td></tr><tr><td></td><td><span lang="en" dir="ltr">HOLLOW WORLD (boxed set)</span></td><td>העולם החלול</td></tr><tr><td>HWR1</td><td><span lang="en" dir="ltr">Sons of Azca</span></td><td>בני אצקה</td></tr><tr><td>HWR2</td><td><span lang="en" dir="ltr">Kingdom of Nithia</span></td><td>ממלכת ניתיה</td></tr></tbody></table></div></section>
+    <footer>מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·
+      <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+  </main>
+  <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#known">העולם המוכר</a></li><li><a href="#karameikos">הדוכסות הגדולה של קרמאיקוס</a></li><li><a href="#ylaruam">האמירויות של ילארום</a></li><li><a href="#glantri">נסיכויות גלאנטרי</a></li><li><a href="#alfheim">אלפהיים</a></li><li><a href="#rockhome">בית־סלע</a></li><li><a href="#north">סודרפיורד, וסטלנד ואוסטלנד</a></li><li><a href="#shires">חמשת המחוזות</a></li><li><a href="#thyatis">תיאטיס</a></li><li><a href="#alphatia">אלפאתיה</a></li><li><a href="#other">אזורים אחרים בעולם המוכר</a></li><li><a href="#hollow">העולם החלול</a></li><li><a href="#hollow-areas">אזורים בעולם החלול</a></li><li><a href="#sources">מקורות למערכה</a></li></ol></aside>
+</div>
+<script src="../search-index.js"></script>
+<script>// Site search for the reference pages. The index (window.RC_INDEX) comes from search-index.js, built by
+// reference.py: one row per page, section, spell and equipment item: [title, English, kind, path, text].
+// Matching is plain substring search over normalised Hebrew (no niqqud, final letters folded, no geresh).
+(function () {
+  var input = document.getElementById("q");
+  var list = document.getElementById("results");
+  var toc = document.querySelector(".toc");
+  var menu = document.querySelector(".menu");
+  if (!input || !list) return;
+  var root = input.getAttribute("data-root") || "";
+  var FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[֑-ׇ]/g, "")
+      .replace(/[׳״"'`’]/g, "")
+      .replace(/[ךםןףץ]/g, function (c) { return FINAL[c]; })
+      .replace(/[\-־–—/]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  var rows = null;
+  function load() {
+    if (rows) return rows;
+    rows = (window.RC_INDEX || []).map(function (r) {
+      return { t: r[0], e: r[1], k: r[2], p: r[3], x: r[4] || "", nt: norm(r[0]), ne: norm(r[1]), nk: norm(r[2]), nx: norm(r[4] || "") };
+    });
+    return rows;
+  }
+
+  // A short piece of the original text around the first match. Normalising only removes or swaps characters
+  // one for one, except for removed ones, so the position is found on a normalised copy built char by char.
+  function snippet(text, token) {
+    var map = [], n = "";
+    for (var i = 0; i < text.length; i++) {
+      var c = norm(text[i]);
+      if (text[i] === " " || /[\-־–—/]/.test(text[i])) c = " ";
+      for (var j = 0; j < c.length; j++) { n += c[j]; map.push(i); }
+    }
+    var at = n.indexOf(token);
+    if (at < 0) return esc(text.slice(0, 90)) + (text.length > 90 ? "…" : "");
+    var s = map[at], e = map[Math.min(at + token.length - 1, map.length - 1)] + 1;
+    var from = Math.max(0, s - 40), to = Math.min(text.length, e + 60);
+    return (from > 0 ? "…" : "") + esc(text.slice(from, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>" +
+      esc(text.slice(e, to)) + (to < text.length ? "…" : "");
+  }
+
+  function search(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var tokens = nq.split(" ");
+    var out = [];
+    load().forEach(function (r) {
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i], s = 0;
+        if (r.nt.indexOf(t) === 0) s = 30;
+        else if (r.nt.indexOf(" " + t) >= 0) s = 24;
+        else if (r.nt.indexOf(t) >= 0) s = 18;
+        else if (r.ne.indexOf(t) >= 0) s = 15;
+        else if (r.nk.indexOf(t) >= 0) s = 4;
+        else if (r.nx.indexOf(t) >= 0) s = 1;
+        else return;
+        score += s;
+      }
+      if (r.nt === nq || r.ne === nq) score += 60;
+      else if (r.nt.indexOf(nq) === 0) score += 20;
+      out.push({ r: r, s: score - r.nt.length / 100 });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 20).map(function (o) {
+      var r = o.r, inTitle = tokens.every(function (t) { return r.nt.indexOf(t) >= 0 || r.ne.indexOf(t) >= 0; });
+      return { r: r, x: inTitle ? "" : snippet(r.x, tokens.filter(function (t) { return r.nx.indexOf(t) >= 0; })[0] || tokens[0]) };
+    });
+  }
+
+  var active = -1;
+  function render() {
+    var q = input.value;
+    var found = search(q);
+    active = -1;
+    if (!norm(q)) { list.hidden = true; list.innerHTML = ""; toc.classList.remove("searching"); return; }
+    toc.classList.add("searching");
+    list.hidden = false;
+    if (!found.length) { list.innerHTML = '<li class="none">לא נמצא דבר.</li>'; return; }
+    list.innerHTML = found.map(function (f) {
+      var en = f.r.e ? ' <span lang="en" dir="ltr" class="k" style="display:inline">' + esc(f.r.e) + "</span>" : "";
+      return '<li><a href="' + esc(root + f.r.p) + '"><span class="t">' + esc(f.r.t) + "</span>" + en +
+        '<span class="k">' + esc(f.r.k) + "</span>" + (f.x ? '<span class="x">' + f.x + "</span>" : "") + "</a></li>";
+    }).join("");
+  }
+  function move(d) {
+    var links = list.querySelectorAll("a");
+    if (!links.length) return;
+    if (active >= 0) links[active].classList.remove("on");
+    active = (active + d + links.length) % links.length;
+    links[active].classList.add("on");
+    links[active].scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") {
+      var links = list.querySelectorAll("a");
+      if (links.length) { e.preventDefault(); location.href = links[Math.max(active, 0)].href; }
+    } else if (e.key === "Escape") {
+      if (input.value) { input.value = ""; render(); } else setOpen(false);
+    }
+  });
+
+  // Phones: the menu and the search live in a full-screen drawer opened from the top bar.
+  var menuBtn = document.querySelector(".menu-btn");
+  var searchBtn = document.querySelector(".search-btn");
+  function setOpen(open) {
+    toc.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "סגירת התפריט" : "תפריט");
+    }
+  }
+  if (menuBtn) menuBtn.addEventListener("click", function () { setOpen(!toc.classList.contains("open")); });
+  if (searchBtn) searchBtn.addEventListener("click", function () { setOpen(true); input.focus(); });
+  // Any link in the menu or the results (also same-page anchors): close the drawer and clear the search.
+  toc.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".drawer a")) return;
+    setOpen(false);
+    setTimeout(function () { input.value = ""; render(); }, 0);
+  });
+  window.matchMedia("(min-width: 46.01rem)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement || {}).tagName;
+    if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      e.preventDefault();
+      if (!window.matchMedia("(min-width: 46.01rem)").matches) setOpen(true);
+      input.focus();
+    }
+    else if (e.key === "Escape" && toc.classList.contains("open")) setOpen(false);
+  });
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; render(); }
+})();
+</script>
+<script>(function () {
+  var toc = document.getElementById("toc"), KEY = "rc-sheets:toc-offset";
+  if (!toc) return;
+  function scrolls() { return toc.scrollHeight > toc.clientHeight + 1 && getComputedStyle(toc).overflowY !== "visible"; }
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".menu a");
+    if (!a || a.getAttribute("href").charAt(0) === "#") return;
+    try { sessionStorage.setItem(KEY, String(a.getBoundingClientRect().top - toc.getBoundingClientRect().top)); } catch (err) {}
+  });
+  var cur = toc.querySelector('.menu a[aria-current="page"]');
+  if (!cur || !scrolls()) return;
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+  var top = cur.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+  if (saved !== null && !isNaN(+saved)) toc.scrollTop += top - +saved;
+  else if (top < 0 || top > toc.clientHeight - 40) toc.scrollTop += top - toc.clientHeight / 3;
+})();</script>
+<script>(function () {
+  var btn = document.querySelector(".theme-btn"), root = document.documentElement;
+  if (!btn) return;
+  function label() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    btn.setAttribute("aria-label", dark ? "מעבר לרקע בהיר" : "מעבר לרקע כהה");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  btn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("rc-sheets:theme", t); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>
+<script>(function () {
+  var links = [].slice.call(document.querySelectorAll(".onpage a"));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var tick = false;
+  function mark() {
+    tick = false;
+    var cur = 0, line = innerHeight / 3;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+})();</script>
+</body>
+</html>

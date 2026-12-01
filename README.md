@@ -192,6 +192,23 @@ Web pages for reading on screen (they also print), in `ref/`, built by `referenc
   has 1d6 × 100 and the page uses ×. The Hebrew edition leaves out the paragraph on announcing the treasure and
   working out experience while the players divide it (English p. 262); the page translates it and says so.
   Distances as the Hebrew edition gives them: 36 km and 12 km hexes, town walls 3-10 m.
+- `planes.html` (chapter 18, "מישורי הקיום", pp. 263-265, data in `data/planes.py`): nearly the full text, not a
+  summary: arrangement of the planes, interplanar adventures (time, gravity, vortexes and wormholes), the Ethereal
+  Plane with its movement table, the elemental planes (components and survival tables), dominance and opposition,
+  spell notes, the Astral Plane and the outer planes. Corrections to the Hebrew edition, from the English book: a
+  wormhole adventure is vertical, not horizontal (the Hebrew swaps them twice); the root-like network of wormholes
+  joins the elemental plane, not the Prime Plane; the Plane of Air has corrosive gas ("מאכל"; the Hebrew prints
+  "אכיל", edible); on the Astral Plane the −5 save penalty against Immortal magic is for all mortals (the Hebrew says
+  all Immortals). Distances as the Hebrew edition gives them (wormholes 15 km and longer, light 10 m, fly 40 m).
+- `world.html` (Appendix 1, "עולם המשחק של מו״ד", pp. 268-290, data in `data/world.py`): nearly the full text of the
+  Known World (feudalism; Karameikos, Ylaruam, Glantri, Alfheim, Rockhome, the northern kingdoms, the Five Shires,
+  Thyatis, Alphatia, each with description, ruler, population, cities and adventure opportunities; eleven other
+  areas), the Hollow World (its nature and eleven areas) and the sources list. The maps (pp. 270-288) are not
+  reproduced. Names as the Hebrew edition writes them; it spells Thyatis both תיאטיס and תיאתיס, the page uses
+  תיאטיס. Corrections from the English book: Minrothad's trade relations with Thyatis are cordial (the Hebrew says
+  tense); the explorers who came back from the Hollow World did not publicize it (the Hebrew says they did); the
+  Neathar language is the common tongue of the whole Hollow World (the Hebrew says it is not); Karameikos' Duke's
+  Park is walled off. Thanegioth is about 1,600 km south (1,000 miles).
 - `variant-rules.html` (chapter 19, "חוקים משתנים", pp. 266-267): ability scores and saving throws, death in the
   campaign, keeping characters alive, demihumans and mystics to level 36 with the Extended Experience Table (marks
   and notes) and the per-class guidelines, and nonlethal combat. The dwarf, elf, halfling and mystic pages and the
