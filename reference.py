@@ -929,14 +929,16 @@ def spell_entry(s, notes):
             f'{spell_body(body)}</div>')
 
 
-def spell_sections(spells, notes, intro):
+def spell_sections(spells, notes, intro, group):
     """One contents block with every spell by level, then a section per level."""
     index = "".join(
         f'<div><h3><a href="#l{lv}">עוצמה {lv}</a></h3><ol>'
         + "".join(f'<li><a href="#{slug(s["en"])}">{s["he"]}</a>{"*" if s["reversible"] else ""}</li>' for s in ss)
         + "</ol></div>"
         for lv, ss in spells.items())
-    out = [("list", "כל הלחשים", note(intro) + f'<div class="spell-index">{index}</div>')]
+    cards = (f'<p class="note">רוצים את הלחשים על קלפים? <a href="../sheets/spell-cards.html#{group}">קלפי לחשים להדפסה</a>: '
+             'בוחרים את הלחשים, ומדפיסים תשעה קלפים בדף.</p>')
+    out = [("list", "כל הלחשים", note(intro) + cards + f'<div class="spell-index">{index}</div>')]
     for lv, ss in spells.items():
         out.append((f"l{lv}", f"לחשים מעוצמה {lv}", "".join(spell_entry(s, notes) for s in ss)))
     return out
@@ -3162,7 +3164,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 MENU = [
     ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
-    ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES]),
+    ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
     ("ch4", "פרק 4 · ציוד", [("ref/equipment.html", "ציוד ומחירים"), (WA_PAGE, WA_TITLE)]),
     ("ch5", CH5, [(MASTERY_PAGE, MASTERY_TITLE), (SKILLS_PAGE, SKILLS_TITLE)]),
     ("ch6", CH6, [(MOVE_PAGE, MOVE_TITLE)]),
@@ -3501,7 +3503,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
     return [
         ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])),
         ("ch2", "פרק 2 · סוגי דמויות", lst([classes])),
-        ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)),
+        ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)
+         + note("להדפסה: קלף לכל לחש שהדמות זוכרת, תשעה קלפים בדף.") + lst([rulers["sheets/spell-cards.html"]])),
         ("ch4", "פרק 4 · ציוד", lst([equipment, weapons_armor])),
         ("ch5", CH5, lst([mastery, skills])),
         ("ch6", CH6, lst([movement])),
@@ -3553,7 +3556,8 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
         eyebrow = "פרק 2 · סוגי דמויות" + (" · אופציונלי" if c.get("optional") else "")
         pages.append(("ref/" + c["file"], title, c["en"], eyebrow, c["lead"], class_sections(c)))
     for file, title, en, lead, spells, notes, intro in SPELL_PAGES:
-        pages.append(("ref/" + file, title, en, "פרק 3 · לחשים", lead, spell_sections(spells, notes, intro)))
+        group = {"spells-cleric.html": "c", "spells-druid.html": "d"}.get(file, "m")
+        pages.append(("ref/" + file, title, en, "פרק 3 · לחשים", lead, spell_sections(spells, notes, intro, group)))
     pages.append(("ref/equipment.html", "ציוד ומחירים", "Equipment", "פרק 4 · ציוד",
                   "כסף, כלי נשק ותחמושת, שריון, ציוד הרפתקנות, תחבורה ועומס.", equipment_sections()))
     pages.append((WA_PAGE, WA_TITLE, "Weapon and Armor Descriptions", "פרק 4 · ציוד", WA_LEAD,

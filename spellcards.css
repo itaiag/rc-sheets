@@ -1,0 +1,97 @@
+/* Spell cards (sheets/spell-cards.html). A sheet is 210 × 297 mm = 100 × 141.43 cqi (1 cqi = 2.1 mm).
+   Cards are 63 × 88 mm = 30 × 41.905 cqi, three by three, centred: 10.5 mm at the sides, 16.5 mm top and bottom.
+   Card sizes are in cqi; the text inside is in em off --fs (set per card by spellcards.js). */
+
+/* ---------- the picker (screen only, outside the sheets) ---------- */
+.sc-pick {
+  width: min(210mm, 100%); box-sizing: border-box;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.14);
+  padding: 16px 20px; font: 400 15px/1.45 var(--body);
+}
+.sc-bar { margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; font-weight: 600; }
+.sc-pick button {
+  font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.sc-pick details { border-top: 1px solid var(--rule); }
+.sc-pick details:last-of-type { border-bottom: 1px solid var(--rule); }
+.sc-pick summary { padding: 8px 0; cursor: pointer; font: 800 17px/1.3 var(--display); }
+.sc-pick summary .sc-n, .sc-pick summary .sc-chosen { font: 400 13px var(--body); color: var(--rule); }
+.sc-pick summary .sc-chosen { color: var(--accent); font-weight: 700; }
+.sc-levels { padding: 0 0 12px; display: grid; gap: 10px; }
+.sc-pick fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.sc-pick legend { width: 100%; padding: 0; margin-bottom: 2px; font-size: 14px; }
+.sc-pick label { display: inline-flex; gap: 5px; align-items: baseline; cursor: pointer; }
+.sc-pick input { accent-color: var(--accent); }
+.sc-hint { margin: 10px 0 0; font-size: 13px; color: var(--rule); }
+
+.sc-sheets { width: 100%; display: grid; justify-items: center; gap: 24px; }
+.sc-sheets:empty { display: none; }
+/* While cards are being fitted they are measured on a full-size sheet, whatever the screen width. */
+.sc-measure { position: absolute; top: 0; left: 0; width: 210mm !important; visibility: hidden; pointer-events: none; }
+
+/* ---------- the sheet ---------- */
+.sc-page {
+  position: relative; height: 100%; box-sizing: border-box;
+  padding: 7.857cqi 5cqi;
+  display: grid; grid-template-columns: repeat(3, 30cqi); grid-template-rows: repeat(3, 41.905cqi);
+  font-family: var(--body);
+}
+/* crop marks: short hairlines outside the card grid, at each cut line */
+.sc-crop { position: absolute; background: var(--rule); }
+.sc-crop.v { width: .1cqi; height: 3.2cqi; }
+.sc-crop.h { height: .1cqi; width: 3.2cqi; }
+
+/* ---------- a card ---------- */
+.card {
+  --fs: 1.55;
+  font-size: calc(var(--fs) * 1cqi); line-height: 1.24;
+  box-sizing: border-box; width: 30cqi; height: 41.905cqi; padding: 1.15cqi;
+  display: flex; min-width: 0;
+}
+.card > .c-frame {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  border: .5cqi double var(--ink); padding: .9cqi 1.1cqi .7cqi;
+}
+.c-head { display: flex; gap: .45em; align-items: flex-start; padding-bottom: .3em; }
+.c-lv {
+  font: 800 2.35cqi/1 var(--display); color: var(--accent);
+  min-width: 1.05em; text-align: center; border-left: .1cqi solid var(--rule); padding-left: .25em; margin-top: .05em;
+}
+.c-title { min-width: 0; }
+.c-title h3 { margin: 0; font: 800 1.75cqi/1.1 var(--display); }
+.c-en { margin: .1em 0 0; font-size: .95cqi; color: var(--rule); letter-spacing: .02em; text-align: right; }
+.c-stats {
+  margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .1em .8em;
+  border-block: .1cqi solid var(--ink); padding: .25em 0 .3em;
+  font-size: 1.12cqi;
+}
+.c-stats div { min-width: 0; display: flex; gap: .35em; align-items: baseline; }
+.c-stats .wide { grid-column: 1 / -1; }
+.c-stats dt { font-weight: 700; color: var(--accent); font-size: .9em; flex: none; }
+.c-stats dd { margin: 0; font-weight: 600; }
+.c-body { flex: 1; min-height: 0; overflow: hidden; padding-top: .35em; }
+.c-body p { margin: 0 0 .32em; }
+.c-body .reverse { border-top: .1cqi solid var(--faint); padding-top: .3em; }
+.c-body .reverse b { color: var(--accent); margin-inline-end: .25em; }
+.c-body table { border-collapse: collapse; margin: .1em 0 .4em; font-size: .92em; }
+.c-body th, .c-body td { border-bottom: .07cqi solid var(--faint); padding: .05em .4em; text-align: right; }
+.c-body th { font-weight: 700; color: var(--accent); }
+.c-body table + p { margin-top: .2em; }
+.c-foot {
+  display: flex; justify-content: space-between; gap: .5em; align-items: baseline;
+  border-top: .1cqi solid var(--rule); padding-top: .2em; margin-top: .15em;
+  font-size: .95cqi; font-weight: 600; color: var(--rule);
+}
+.c-rev { color: var(--accent); font-weight: 700; }
+.c-more { display: none; }
+.card.cont-next .c-more { display: inline; color: var(--accent); }
+.card.cont-next .c-rev { display: none; }
+.card.cont .c-stats { display: none; }
+.card.cont .c-title h3::after { content: " (המשך)"; font-weight: 600; color: var(--rule); font-size: .75em; }
+
+@media print {
+  .sc-pick { display: none; }
+  .sc-sheets { display: block; }
+}

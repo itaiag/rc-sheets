@@ -117,6 +117,18 @@ Two more sheets for high-level characters, with automatic calculations as you ty
   the basic force rating, troop class and battle rating from the force's make-up, leader, training and gear;
   plus a summary page with every force, the battle modifiers and the combat results table. Rules: pp. 117-120.
 
+## Spell cards
+
+`sheets/spell-cards.html` (an addition, linked from chapter 3 and each spell page; `spellcards.py`, `spellcards.js`,
+`spellcards.css`): every spell as a 63 × 88 mm card (playing card size), nine to an A4 sheet with crop marks, text
+only. A picker on screen (by class and level; "עוצמה N" selects the whole level; `#c`, `#d`, `#m` open a list) chooses
+the spells, saved in localStorage (`rc-sheets:spell-cards.html`). Each card has the level, Hebrew and English name,
+range, duration, effect, the description from `data/spell_notes.py` and "הפיך" for reversible spells. The script
+fits each card's text by shrinking the font (about 9 pt down to 6 pt, 5.7 pt for a near miss), measured on a hidden
+210 mm sheet so phone and paper agree; a description that still does not fit goes on to a continuation card
+("המשך"), split between paragraphs or word by word (tables move whole). With every spell chosen: 203 cards, 23 sheets
+(Prismatic Wall and Reincarnation take two cards).
+
 Notes: the Hebrew edition leaves out the "Healthy" confidence level (300-349); the sheet calls it "בריא".
 Distances use the Hebrew edition's 30 m for the book's 100'. Percentages of a force count the officers and troops,
 not the leader, and fractions are rounded up, as in the book's examples.
