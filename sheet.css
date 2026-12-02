@@ -196,6 +196,12 @@ body { background: var(--desk); margin: 0; }
 .hp .field { align-items: stretch; }
 .hp .cell { height: 3.6em; }
 .hp .hint { font-size: .7em; text-align: center; }
+.hp-mode button {
+  font: inherit; color: inherit; background: none; cursor: pointer;
+  border: 0; border-radius: 50%; padding: 0 .35em; line-height: inherit;
+}
+.hp-mode button.on { outline: .12em solid var(--ink); color: var(--ink); font-weight: 700; }
+.hp-mode .hp-ask { font-weight: 700; }
 
 .howto {
   background: var(--wash);

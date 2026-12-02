@@ -206,6 +206,12 @@ body { background: var(--desk); margin: 0; }
 .hp .field { align-items: stretch; }
 .hp .cell { height: 3.6em; }
 .hp .hint { font-size: .7em; text-align: center; }
+.hp-mode button {
+  font: inherit; color: inherit; background: none; cursor: pointer;
+  border: 0; border-radius: 50%; padding: 0 .35em; line-height: inherit;
+}
+.hp-mode button.on { outline: .12em solid var(--ink); color: var(--ink); font-weight: 700; }
+.hp-mode .hp-ask { font-weight: 700; }
 
 .howto {
   background: var(--wash);
@@ -738,7 +744,7 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
               <span class="label">נקודות פגיעה</span>
               <div class="hp">
                 <div class="field"><div class="cell"></div><span class="hint">מרבי</span></div>
-                <div class="field"><div class="cell"></div><span class="hint">עכשיו (בעיפרון)</span></div>
+                <div class="field"><div class="cell"></div><span class="hint hp-mode"><span class="hp-ask">הקיפו:</span> <button type="button" data-choice="hpmode" value="left">נותרו</button> · <button type="button" data-choice="hpmode" value="damage">נזק שספג</button></span></div>
               </div>
             </div>
             <div class="stat"><span class="label">תנועה</span><div class="cell big"></div></div>
@@ -922,6 +928,21 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   });
   showCopies();
 
+  // Circle one of a few words (hit points: remaining or damage taken). Click again to clear.
+  const choices = document.querySelectorAll("[data-choice]");
+  const showChoices = () => choices.forEach((b) => {
+    const on = data[b.dataset.choice] === b.value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  choices.forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.choice;
+    if (data[k] === b.value) delete data[k]; else data[k] = b.value;
+    save();
+    showChoices();
+  }));
+  showChoices();
+
   const file = document.querySelector("[data-portrait]");
   const img = document.querySelector("[data-portrait-img]");
   const clear = document.querySelector("[data-portrait-clear]");
@@ -968,6 +989,7 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
     save();
     fields.forEach((el) => { el.value = ""; if (el.dataset.ab != null) showBonus(el); });
     showCopies();
+    showChoices();
     if (img) showImg("");
   });
 })();

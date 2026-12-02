@@ -467,7 +467,7 @@ def combat_strip(aac=False):
               <span class="label">נקודות פגיעה</span>
               <div class="hp">
                 <div class="field"><div class="cell"></div><span class="hint">מרבי</span></div>
-                <div class="field"><div class="cell"></div><span class="hint">עכשיו (בעיפרון)</span></div>
+                <div class="field"><div class="cell"></div><span class="hint hp-mode"><span class="hp-ask">הקיפו:</span> <button type="button" data-choice="hpmode" value="left">נותרו</button> · <button type="button" data-choice="hpmode" value="damage">נזק שספג</button></span></div>
               </div>
             </div>
             <div class="stat"><span class="label">תנועה</span><div class="cell big"></div></div>

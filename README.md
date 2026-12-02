@@ -95,7 +95,8 @@ clears. `?q=…` in the URL fills it.
 | Druid | sheet, level table (9-36, the cleric's), inventory, 3 spell pages |
 | Mystic | sheet, level table (with AC, move, attacks, unarmed damage, new ability), mystic abilities, inventory |
 
-Page 1 has a small "החבורה" panel under the saving throws (three rows: character, class, player) for the rest of
+Under the current hit points the player circles "נותרו" (hit points left) or "נזק שספג" (damage taken so far),
+whichever way they keep count; on screen a click circles it and it is saved and printed. Page 1 has a small "החבורה" panel under the saving throws (three rows: character, class, player) for the rest of
 the group. On the inventory page the first two rows of the gear table are armor and shield, with their rating in
 the quantity column, and the last row above the total is coins (every coin is 1 מט׳, p. 226), so armor,
 shield and coins all count in the carried total. Its side column has a "מומחיות בנשק" box (pp. 75-86): three weapons, each

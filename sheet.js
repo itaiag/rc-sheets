@@ -42,6 +42,21 @@
   });
   showCopies();
 
+  // Circle one of a few words (hit points: remaining or damage taken). Click again to clear.
+  const choices = document.querySelectorAll("[data-choice]");
+  const showChoices = () => choices.forEach((b) => {
+    const on = data[b.dataset.choice] === b.value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  choices.forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.choice;
+    if (data[k] === b.value) delete data[k]; else data[k] = b.value;
+    save();
+    showChoices();
+  }));
+  showChoices();
+
   const file = document.querySelector("[data-portrait]");
   const img = document.querySelector("[data-portrait-img]");
   const clear = document.querySelector("[data-portrait-clear]");
@@ -88,6 +103,7 @@
     save();
     fields.forEach((el) => { el.value = ""; if (el.dataset.ab != null) showBonus(el); });
     showCopies();
+    showChoices();
     if (img) showImg("");
   });
 })();
