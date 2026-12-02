@@ -9,7 +9,7 @@ each with its level table) and dominion and army sheets.
 general skills), 6 movement,
 7 encounters and evasion, 8 combat, 9 mass combat (army sheet), 10 experience, 11 retainers, mercenaries and
 specialists, 12 strongholds and dominions (building strongholds, dominion sheet), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
-(additions, not from the book): the ascending armor class page, making the thief stronger, the NPC generator and the character sheets. Anything the group adds that
+(additions, not from the book): the ascending armor class page, making the thief stronger, the NPC generator, the encumbrance calculator (also listed under chapter 6) and the character sheets. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
@@ -66,6 +66,17 @@ clears. `?q=…` in the URL fills it.
   (p. 6) with adjustments (p. 9), hit dice + Constitution (p. 7), height/weight rows (p. 12), the reaction bands
   (p. 92). Ours: names, looks, marks, habits, secrets, rumours, age bands (scaled to the maximum ages, p. 143),
   race weights (70% human), 25% adventurers, adventurer level 1d6, pocket money. Gendered Hebrew is "{m|f}".
+- `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
+  carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
+  jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
+  type (1 cn each, p. 62; their value in gp is shown). The total gives the movement band of p. 88 (normal,
+  encounter and running speed) and km per day in clear terrain, with how much to drop to reach the faster band.
+  Several named lists (one per character) are saved in localStorage (`rc-sheets:encumbrance`); a list exports to a
+  JSON file and imports from one (as a new list). Interpretations: clothes, cloaks, belts and boots (`**` on p. 69)
+  are added as worn and not counted, with a checkbox to count them packed; ammunition is offered in the standard
+  loads (20 arrows = 10 cn, p. 63) and silvered shots singly; a weapon's own weight already includes its standard
+  ammunition (note a, p. 63); net and whip by the medium net (2×2 m, 36 cn) and 3 m of whip; jewelry by value band
+  (10/25/50 cn, p. 227); km per day = normal speed in feet per turn ÷ 5 miles, rounded like the Hebrew edition.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line

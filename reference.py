@@ -2332,6 +2332,122 @@ def npcgen_sections():
     return [("gen", "הדמות", gen), ("saved", "הרשימה השמורה", saved), ("source", "מאיפה זה בא", source)]
 
 
+# ---------------------------------------------------------------- additions: encumbrance calculator (encumbrance.js)
+
+ENCCALC_PAGE, ENCCALC_TITLE = "ref/encumbrance.html", "מחשבון עומס"
+ENCCALC_LEAD = ("מה הדמות נושאת וכמה היא שוקלת: בוחרים פריטים מטבלאות הציוד או מוסיפים פריט עם עומס במט׳, "
+                "רושמים את המטבעות, והמחשבון מראה את העומס הכולל, את המהירות ואת המרחק ליום.")
+ENCCALC_JS = (HERE / "encumbrance.js").read_text(encoding="utf-8")
+ENC_COIN_KEYS = ["pp", "gp", "ep", "sp", "cp"]                         # order of E.COINS
+ENC_AMMO_PLURAL = {"חץ": "חיצים", "קליע": "קליעים", "אבן קלע": "אבני קלע", "חץ מעוף": "חיצי מעוף"}
+ENC_SKIP = {"לפיד", "מים קדושים", "שמן בוער"}                          # in the gear list too
+
+
+def enc_data():
+    """Catalogue for encumbrance.js: groups of [name, cn, note, worn] and the movement bands (p. 88)."""
+    weapons = []
+    for group, rows in E.WEAPONS:
+        for name, _, _, _, enc, notes, _ in rows:
+            if name in ENC_SKIP or name.startswith("חרב ממזרית, בשתי"):
+                continue
+            if group == "חרבות" and not name.startswith("חרב"):
+                name = "חרב " + name
+            name = name.replace("חרב ממזרית, ביד אחת", "חרב ממזרית")
+            if enc.isdigit():                                           # net and whip go by size, below
+                weapons.append([name, int(enc), "עם התחמושת הרגילה" if "a" in notes.split() else "", 0])
+    weapons += [["רשת בינונית (2×2 מ׳)", 36, "", 0], ["שוט (3 מ׳)", 10, "", 0]]   # p. 63, note n
+    ammo, weapon = [], ""
+    for w, name, load, _, per_cn in E.AMMO:                              # p. 63: shots per cn
+        weapon = w or weapon
+        ammo.append([f"{load} {ENC_AMMO_PLURAL[name]}" if load > 1 else name, load / per_cn, "ל" + weapon, 0])
+    armor = [[name, enc, "", 0] for _, name, _, enc, _ in E.ARMOR]
+    gear = []
+    for name, desc, _, enc in E.GEAR:                                   # p. 69 marks: * ** ***
+        stars = len(enc) - len(enc.rstrip("*"))
+        note_ = {1: "ריק", 3: "ריקה; עם 20 חיצים או 30 קליעים – 10 מט׳"}.get(stars, desc if len(desc) <= 24 else "")
+        if stars == 1 and desc:
+            note_ = f"ריק; {desc}"
+        gear.append([name, int(enc.rstrip("*")), note_, 1 if stars == 2 else 0])
+    bands = {}
+    for _, value, cn in TR.JEWELRY_VALUE:                                # p. 227
+        bands.setdefault(cn, []).append(int(value.replace(",", "")))
+    jewels = [[f"תכשיט, עד {max(v):,} פ״ז" if min(v) == 100 else f"תכשיט, {min(v):,} עד {max(v):,} פ״ז"
+               if max(v) < 50000 else f"תכשיט, {min(v):,} פ״ז ומעלה", cn, "", 0] for cn, v in bands.items()]
+    treasure = [["אבן חן", 1, "כל אבן, בלי קשר לגודל", 0]] + jewels   # p. 226
+    limits = [400, 800, 1200, 1600, 2400, None]
+    move = [[lim, n, e, r, km(n * 3 / 5)] for lim, (_, n, e, r) in zip(limits, E.MOVEMENT)]   # p. 88: feet/turn ÷ 5
+    return {"groups": [{"label": "כלי נשק", "items": weapons}, {"label": "תחמושת", "items": ammo},
+                       {"label": "שריון ומגן", "items": armor}, {"label": "ציוד הרפתקנות", "items": gear},
+                       {"label": "אוצר", "items": treasure}],
+            "coins": [[k, abbr, name, cp] for k, (abbr, name, cp) in zip(ENC_COIN_KEYS, E.COINS)],
+            "bands": move}
+
+
+ENC_RULES = [
+    ("מט׳", "העומס נמדד במט׳ – משקל ומגושמות של מטבע אחד, כ־1/20 ק״ג. 600 מט׳ הם כ־30 ק״ג (עמ׳ 88)."),
+    ("מטבעות", "כל מטבע, מכל סוג – 1 מט׳ (עמ׳ 62, 226)."),
+    ("אבנים ותכשיטים", "אבן חן – 1 מט׳, גם אבן גדולה. תכשיט – 10, 25 או 50 מט׳, לפי הערך (עמ׳ 226–227)."),
+    ("בגדים", "העומס של בגדים, גלימה, חגורה, מגפיים ונעליים הוא כשהם ארוזים. מה שלובשים – לא נספר (עמ׳ 69)."),
+    ("כלים", "פאוץ׳, שק ותיק גב – העומס כשהם ריקים; מה שבתוכם נספר בנפרד (עמ׳ 69)."),
+    ("תחמושת", "העומס של קשת, רובה-קשת, קלע וקנה נשיפה כבר כולל את התחמושת הרגילה. אשפה עם 20 חיצים או 30 "
+               "קליעים – 10 מט׳ (עמ׳ 63, 69)."),
+    ("חבורה", "חבורה שנעה יחד נעה במהירות של האיטי שבה (עמ׳ 88)."),
+]
+
+
+def enccalc_sections():
+    lists = ('<div class="npc-ctl enc-lists">'
+             '<label>רשימה <select id="enc-list"></select></label>'
+             '<label>שם הדמות <input id="enc-name" autocomplete="off"></label>'
+             '<button type="button" id="enc-new">רשימה חדשה</button>'
+             '<button type="button" id="enc-del">מחיקת הרשימה</button>'
+             '<button type="button" id="enc-export">ייצוא לקובץ</button>'
+             '<button type="button" id="enc-import">ייבוא מקובץ</button>'
+             '<input type="file" id="enc-file" accept=".json,application/json" hidden></div>'
+             + note("הרשימות נשמרות בדפדפן הזה בלבד. כדי להעביר רשימה למחשב או לטלפון אחר, או לשמור עותק – "
+                    "ייצוא לקובץ, ושם ייבוא מקובץ."))
+    add = ('<div class="npc-ctl">'
+           '<label class="enc-wide">מטבלאות הציוד <select id="enc-pick"></select></label>'
+           '<label>כמות <input id="enc-pick-q" type="number" min="1" step="1" value="1" inputmode="numeric"></label>'
+           '<button type="button" id="enc-pick-add" class="primary">הוספה</button></div>'
+           '<div class="npc-ctl">'
+           '<label class="enc-wide">פריט אחר <input id="enc-own-n" autocomplete="off" placeholder="למשל: שיקוי ריפוי"></label>'
+           '<label>מט׳ ליחידה <input id="enc-own-w" type="number" min="0" step="any" inputmode="decimal"></label>'
+           '<label>כמות <input id="enc-own-q" type="number" min="1" step="1" value="1" inputmode="numeric"></label>'
+           '<button type="button" id="enc-own-add" class="primary">הוספה</button></div>'
+           '<p id="enc-msg" class="note" aria-live="polite"></p>')
+    items = ('<div class="tbl"><table id="enc-items" class="rolltbl enc-items"><thead><tr><th>פריט</th>'
+             '<th>כמות</th><th>מט׳ ליחידה</th><th>מט׳</th><th>לבוש</th><th></th></tr>'
+             '</thead><tbody></tbody></table></div><p id="enc-empty" class="note">עוד אין פריטים ברשימה.</p>')
+    coins = ('<div class="tbl"><table class="rolltbl narrow enc-coins"><thead><tr><th>מטבע</th><th>כמה</th>'
+             '<th>מט׳</th></tr></thead><tbody>'
+             + "".join(f'<tr><td>{name} ({abbr})</td><td><input type="number" min="0" step="1" inputmode="numeric" '
+                       f'data-coin="{k}" aria-label="{name}"></td><td data-coin-cn="{k}">0</td></tr>'
+                       for k, (abbr, name, _) in zip(ENC_COIN_KEYS, E.COINS))
+             + '</tbody></table></div><p class="note">כל מטבע – 1 מט׳. השווי של כל המטבעות: '
+               '<b id="enc-value">0</b> פ״ז.</p>')
+    band_rows = "".join(f'<tr data-band="{i}"><td>{fix(e)}</td><td>{n}</td><td>{c}</td><td>{r}</td><td>{d[4]}</td></tr>'
+                        for i, ((e, n, c, r), d) in enumerate(zip(E.MOVEMENT, enc_data()["bands"])))
+    total = ('<dl class="facts enc-sum">'
+             '<dt>פריטים</dt><dd><b id="enc-t-items">0</b> מט׳</dd>'
+             '<dt>מטבעות</dt><dd><b id="enc-t-coins">0</b> מט׳</dd>'
+             '<dt>עומס כולל</dt><dd><b id="enc-t-all" class="enc-big">0</b> מט׳ '
+             '<span id="enc-t-kg" class="muted"></span></dd>'
+             '<dt>מהירות</dt><dd id="enc-t-speed"></dd>'
+             '<dt>מדרגה הבאה</dt><dd id="enc-t-next"></dd></dl>'
+             '<div class="tbl"><table id="enc-bands" class="rolltbl narrow"><thead><tr><th>עומס (מט׳)</th>'
+             '<th>מהירות רגילה<br>(מ׳ לתור)</th><th>מהירות היתקלות<br>(מ׳ לסיבוב)</th><th>מהירות ריצה<br>(מ׳ לסיבוב)</th>'
+             f'<th>ק״מ ליום<br>(שטח פתוח)</th></tr></thead><tbody>{band_rows}</tbody></table></div>'
+             + note(f'הטבלה מעמ׳ 88; הק״מ ליום – המהירות הרגילה ברגל לתור חלקי 5, במילין, כמו ב<a href="{MOVE_PAGE[4:]}#land">'
+                    "טבלת המסע</a>. גבעות, יער והרים מאטים."))
+    data = json.dumps(enc_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    script = f"<script>window.ENC_DATA={data};</script><script>{ENCCALC_JS}</script>"
+    return [("lists", "הרשימה", lists), ("add", "הוספת פריט", add), ("items", "מה הדמות נושאת", items),
+            ("coins", "מטבעות", coins), ("total", "העומס והמהירות", total + script),
+            ("rules", "החוקים", rules(ENC_RULES)
+             + note(f'כל העומסים – <a href="equipment.html">בדף הציוד</a>. לבהמות ולעגלות יש עומס משלהן, שם.'))]
+
+
 def combat_sections():
     round_ = note(REF_NOTE) + rules(CB.ROUND) + "<h3>נוהל סדר הקרב</h3>" + rules(CB.SEQUENCE)
     morale = (rules(CB.MORALE) + "<h3>טבלת ערכי המוראל</h3>"
@@ -3230,6 +3346,33 @@ table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:v
 table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
 #tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
 #tp .muted { color:var(--muted); }
+/* Encumbrance calculator (encumbrance.js) */
+.enc-wide { flex:1 1 16rem; }
+.enc-wide select, .enc-wide input { width:100%; }
+.npc-ctl input { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .5rem; }
+.npc-ctl input[type=number] { width:5.5em; }
+.npc-ctl input:focus, .npc-ctl select:focus { outline:none; border-color:var(--accent); }
+table.enc-items input, table.enc-coins input { font:inherit; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:0; padding:.1rem .3rem; width:5em; }
+table.enc-items input.enc-n { width:100%; min-width:10rem; }
+table.enc-items input:focus, table.enc-coins input:focus { outline:none; border-color:var(--accent); }
+table.enc-items .enc-note { display:block; color:var(--muted); font-size:.82rem; }
+table.enc-items td.enc-cn, table.enc-coins td:last-child { font-weight:700; }
+table.enc-items tr.worn td.enc-cn { color:var(--muted); font-weight:400; text-decoration:line-through; }
+button.enc-x { font:inherit; color:var(--muted); background:none; border:0; cursor:pointer; padding:.1rem .4rem; }
+button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
+.enc-big { font-size:1.5rem; color:var(--accent); }
+.enc-sum .muted, #enc-t-next .muted { color:var(--muted); }
+#enc-bands tr.on td { background:var(--hover); font-weight:800; box-shadow:inset 0 -1.5px 0 var(--accent); }
+#enc-msg:empty { display:none; }
+@media (max-width:560px) {
+  table.enc-items th, table.enc-items td { padding-inline:.15rem; }
+  table.enc-items input { width:3.4em; padding-inline:.15rem; }
+  table.enc-items input.enc-n { min-width:6.5rem; }
+  table.enc-items th { font-size:.78rem; }
+}
+@media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
 .npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
@@ -3296,7 +3439,7 @@ MENU = [
     ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
     ("ch4", "פרק 4 · ציוד", [("ref/equipment.html", "ציוד ומחירים"), (WA_PAGE, WA_TITLE)]),
     ("ch5", CH5, [(MASTERY_PAGE, MASTERY_TITLE), (SKILLS_PAGE, SKILLS_TITLE)]),
-    ("ch6", CH6, [(MOVE_PAGE, MOVE_TITLE)]),
+    ("ch6", CH6, [(MOVE_PAGE, MOVE_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE)]),
     ("ch7", "פרק 7 · היתקלות והתחמקות", [(ENC_PAGE, ENC_TITLE)]),
     ("ch8", "פרק 8 · קרב", [(COMBAT_PAGE, COMBAT_TITLE)]),
     ("ch9", "פרק 9 · קרב המוני", [(WAR_PAGE, WAR_TITLE), ("sheets/army.html", "דף הצבא"), (SIEGE_PAGE, SIEGE_TITLE)]),
@@ -3313,7 +3456,7 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3599,6 +3742,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
            "דכ״ב · רמת היחידה · ד״ק · התאמות · טבלת התוצאות · טקטיקות · צעידה מאולצת", "דף אחד")
     movement = (MOVE_PAGE, MOVE_TITLE, "Movement", MOVE_LEAD,
                 "עומס ומהירות · השפעות הסביבה · ק״מ ליום · טביעה · מזג אוויר בים", "דף אחד")
+    enccalc = (ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", ENCCALC_LEAD,
+               "פריטים מטבלאות הציוד · פריט משלכם · מטבעות · מהירות וק״מ ליום · ייצוא וייבוא", "מחשבון")
     npcs = (NPC_PAGE, NPC_TITLE, "Nonplayer Characters", NPC_LEAD,
             "תגובת המלווה · שכירי חרב לפי גזע · מומחים ושכרם", "דף אחד")
     strongholds = (STRONG_PAGE, STRONG_TITLE, "Strongholds", STRONG_LEAD,
@@ -3641,7 +3786,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
          + note("להדפסה: קלף לכל לחש שהדמות זוכרת, תשעה קלפים בדף.") + lst([rulers["sheets/spell-cards.html"]])),
         ("ch4", "פרק 4 · ציוד", lst([equipment, weapons_armor])),
         ("ch5", CH5, lst([mastery, skills])),
-        ("ch6", CH6, lst([movement])),
+        ("ch6", CH6, lst([movement]) + note("מחשבון: מה הדמות נושאת, כמה זה שוקל ובאיזו מהירות היא נעה.")
+         + lst([enccalc])),
         ("ch7", "פרק 7 · היתקלות והתחמקות", lst([encounters])),
         ("ch8", "פרק 8 · קרב", lst([combat])),
         ("ch9", "פרק 9 · קרב המוני", lst([war]) + note("דף מחושב: הדירוגים מתעדכנים תוך כדי הקלדה.") + lst([rulers["sheets/army.html"]]) + lst([siege])),
@@ -3672,6 +3818,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
                 (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
                  "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל"),
+                enccalc,
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
                  "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
                 rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
@@ -3737,6 +3884,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
+    pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
