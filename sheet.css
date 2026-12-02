@@ -328,6 +328,14 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 .inv tr.armor td .hint { font-size: .62em; padding-inline: .4em; }
 .inv tr.armor td .label + .hint { padding-inline: 0; }
 
+.mastery .write { border-bottom: .09em solid var(--rule); height: 1.55em; }
+.mastery .m-top { display: grid; grid-template-columns: 1fr 4.2em; gap: .4em; align-items: end; }
+.mastery .m-top.head { font-size: .7em; font-weight: 700; color: var(--accent); }
+.mastery .m-entry { padding-bottom: .3em; border-bottom: .06em solid var(--faint); margin-bottom: .2em; }
+.mastery .m-fx { display: grid; grid-template-columns: auto 1fr; gap: .4em; align-items: end; }
+.mastery .m-fx .label, .mastery .m-other .label { font-size: .7em; }
+.mastery .m-other { margin-top: .3em; }
+
 .load { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
 .check { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .9em; }
 .check i { width: 1.1em; height: 1.1em; border: .12em solid var(--ink); border-radius: .2em; display: inline-block; background: #fff; }

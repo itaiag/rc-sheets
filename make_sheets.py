@@ -789,6 +789,20 @@ def page_second(cfg, n, total):
 
 # ---------------------------------------------------------------- inventory + spells
 
+def mastery_panel(n=3):
+    """Weapon mastery (pp. 75-86): per weapon its level and the special effects it gives (deflect, disarm, ...),
+    plus lines for other special abilities. On the inventory page, taken from the notes box."""
+    entry = ('<div class="m-entry"><div class="m-top"><div class="write"></div><div class="write"></div></div>'
+             '<div class="m-fx"><span class="label">יתרונות</span><div class="write"></div></div>'
+             '<div class="write"></div></div>')
+    return f"""<div class="panel mastery">
+            <h2 class="box-title">מומחיות בנשק <span class="hint">עמ׳ {ltr("75–86")}</span></h2>
+            <div class="m-top head"><span>נשק</span><span>רמה</span></div>
+            {entry * n}
+            <div class="m-other"><span class="label">יכולות מיוחדות נוספות</span><div class="write"></div><div class="write"></div></div>
+          </div>"""
+
+
 def page_inventory(n, total):
     def rows(k):
         return "".join('<tr><td></td><td></td><td class="wt"></td><td></td></tr>' for _ in range(k))
@@ -829,6 +843,7 @@ def page_inventory(n, total):
             <h2 class="box-title">עומס <span class="hint">ביחידות מט׳ (מטבעות)</span></h2>
             <div class="field"><span class="label">תנועה עם העומס</span><div class="write"></div></div>
           </div>
+          {mastery_panel()}
           <div class="panel" style="display:flex; flex-direction:column; flex:1; min-height:0">
             <h2 class="box-title">הערות <span class="hint">חפצים קסומים: מטענים, מילות הפעלה, מה החפץ עושה</span></h2>
             <div class="lined-box"><div class="lines"></div></div>
