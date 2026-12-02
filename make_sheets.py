@@ -793,6 +793,7 @@ def page_inventory(n, total):
     def rows(k):
         return "".join('<tr><td></td><td></td><td class="wt"></td><td></td></tr>' for _ in range(k))
     # Armour and shield first, so their weight is in the total; the rating sits in the quantity column.
+    # Coins (from the coin box) are the last row above the total: every coin is 1 cn (p. 226).
     armor = "".join(f'<tr class="armor"><td><span class="label">{k}</span></td>'
                     f'<td class="c"><span class="label">דירוג</span></td><td class="wt"></td><td></td></tr>'
                     for k in ("שריון", "מגן"))
@@ -805,7 +806,8 @@ def page_inventory(n, total):
           <table class="inv">
             <thead><tr><th>פריט</th><th class="c num">כמות</th><th class="c wt">עומס (מט׳)</th><th class="notes">הערות</th></tr></thead>
             <tbody>
-              {armor}{rows(26)}
+              {armor}{rows(25)}
+              <tr class="armor"><td><span class="label">מטבעות</span> <span class="hint">כל הסוגים</span></td><td></td><td class="wt"></td><td><span class="hint">מטבע = 1 מט׳</span></td></tr>
               <tr class="total"><td colspan="2">סה״כ עומס שהדמות נושאת</td><td class="wt"></td><td></td></tr>
               <tr class="group"><td colspan="4">על החיה או בעגלה</td></tr>{rows(6)}
               <tr class="group"><td colspan="4">בבית</td></tr>{rows(4)}

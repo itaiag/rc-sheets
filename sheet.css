@@ -325,6 +325,8 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 .party .write { border-bottom: .09em solid var(--rule); height: 1.6em; }
 .inv tr.armor td .label { font-size: .7em; padding-inline: .4em; }
 .inv tr.armor td.c .label { font-weight: 400; color: var(--rule); }
+.inv tr.armor td .hint { font-size: .62em; padding-inline: .4em; }
+.inv tr.armor td .label + .hint { padding-inline: 0; }
 
 .load { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
 .check { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .9em; }

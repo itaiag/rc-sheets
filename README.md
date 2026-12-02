@@ -97,7 +97,8 @@ clears. `?q=…` in the URL fills it.
 
 Page 1 has a small "החבורה" panel under the saving throws (three rows: character, class, player) for the rest of
 the group. On the inventory page the first two rows of the gear table are armor and shield, with their rating in
-the quantity column, so their weight counts in the carried total.
+the quantity column, and the last row above the total is coins (every coin is 1 מט׳, p. 226), so armor,
+shield and coins all count in the carried total.
 
 Interpretations on the new sheets, for the referee:
 - **Druid spells** (p. 28: "any spell that affects good or evil" is barred): the sheet leaves out גילוי רוע, הגנה מרוע,
