@@ -323,15 +323,18 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 .coin .cell { grid-area: cell; width: 100%; height: 1.9em; }
 .coin .hint { grid-area: name; font-size: .8em; }
 
-.armor-rows .row {
+.party { flex: 1; }
+.party .row {
   display: grid;
-  grid-template-columns: 1fr 2.8em 3.2em;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: .4em;
   align-items: end;
-  padding-block: .2em;
+  padding-block: .15em;
 }
-.armor-rows .head { font-size: .7em; font-weight: 700; color: var(--accent); align-items: end; }
-.armor-rows .write { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.party .head { font-size: .7em; font-weight: 700; color: var(--accent); }
+.party .write { border-bottom: .09em solid var(--rule); height: 1.6em; }
+.inv tr.armor td .label { font-size: .7em; padding-inline: .4em; }
+.inv tr.armor td.c .label { font-weight: 400; color: var(--rule); }
 
 .load { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
 .check { display: flex; align-items: center; gap: .4em; font-weight: 600; font-size: .9em; }
@@ -707,6 +710,11 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
             <div class="row"><span>קרן מוות / רעל</span><div class="cell"></div></div><div class="row"><span>בדידי קסם</span><div class="cell"></div></div><div class="row"><span>שיתוק / התאבנות</span><div class="cell"></div></div><div class="row"><span>נשיפת דרקון</span><div class="cell"></div></div><div class="row"><span>קנה / מטה / לחש</span><div class="cell"></div></div>
             <div class="note"><span class="label">בונוס חוכמה נגד לחשים קסומים</span><div class="write"></div></div>
           </div>
+          <div class="panel party">
+            <h2 class="box-title">החבורה</h2>
+            <div class="row head"><span>שם הדמות</span><span>מקצוע</span><span>שחקן</span></div>
+            <div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div><div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div><div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>
+          </div>
         </div>
         <div class="col">
           <div class="combat">
@@ -797,7 +805,7 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
           <table class="inv">
             <thead><tr><th>פריט</th><th class="c num">כמות</th><th class="c wt">עומס (מט׳)</th><th class="notes">הערות</th></tr></thead>
             <tbody>
-              <tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr>
+              <tr class="armor"><td><span class="label">שריון</span></td><td class="c"><span class="label">דירוג</span></td><td class="wt"></td><td></td></tr><tr class="armor"><td><span class="label">מגן</span></td><td class="c"><span class="label">דירוג</span></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr>
               <tr class="total"><td colspan="2">סה״כ עומס שהדמות נושאת</td><td class="wt"></td><td></td></tr>
               <tr class="group"><td colspan="4">על החיה או בעגלה</td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr>
               <tr class="group"><td colspan="4">בבית</td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr><tr><td></td><td></td><td class="wt"></td><td></td></tr>
@@ -805,12 +813,6 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
           </table>
         </div>
         <div class="col">
-          <div class="panel armor-rows">
-            <h2 class="box-title">שריון ומגן</h2>
-            <div class="row head"><span>פריט</span><span>דירוג</span><span>עומס</span></div>
-            <div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>
-            <div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>
-          </div>
           <div class="panel">
             <h2 class="box-title">מטבעות</h2>
             <div class="coins">

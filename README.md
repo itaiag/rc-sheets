@@ -95,6 +95,10 @@ clears. `?q=…` in the URL fills it.
 | Druid | sheet, level table (9-36, the cleric's), inventory, 3 spell pages |
 | Mystic | sheet, level table (with AC, move, attacks, unarmed damage, new ability), mystic abilities, inventory |
 
+Page 1 has a small "החבורה" panel under the saving throws (three rows: character, class, player) for the rest of
+the group. On the inventory page the first two rows of the gear table are armor and shield, with their rating in
+the quantity column, so their weight counts in the carried total.
+
 Interpretations on the new sheets, for the referee:
 - **Druid spells** (p. 28: "any spell that affects good or evil" is barred): the sheet leaves out גילוי רוע, הגנה מרוע,
   הגנה מרוע בטווח 3 מ׳ and ביטול רוע. מילת קדושה (Holy Word) and ידיעת נטייה (Know Alignment) stay in, since they work

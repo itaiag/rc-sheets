@@ -444,6 +444,16 @@ def saves_panel():
           </div>"""
 
 
+def party_panel(n=3):
+    """The other characters in the group, written in pencil; fills what is left under the saves."""
+    row = '<div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>'
+    return f"""<div class="panel party">
+            <h2 class="box-title">החבורה</h2>
+            <div class="row head"><span>שם הדמות</span><span>מקצוע</span><span>שחקן</span></div>
+            {row * n}
+          </div>"""
+
+
 def combat_strip(aac=False):
     label = "דירוג שריון עולה" if aac else "דירוג שריון"
     return f"""<div class="combat">
@@ -632,6 +642,7 @@ def page_one(cfg, total):
         <div class="col">
           {abilities_panel()}
           {saves_panel()}
+          {party_panel()}
         </div>
         <div class="col">
           {combat_strip(aac)}
@@ -781,6 +792,10 @@ def page_second(cfg, n, total):
 def page_inventory(n, total):
     def rows(k):
         return "".join('<tr><td></td><td></td><td class="wt"></td><td></td></tr>' for _ in range(k))
+    # Armour and shield first, so their weight is in the total; the rating sits in the quantity column.
+    armor = "".join(f'<tr class="armor"><td><span class="label">{k}</span></td>'
+                    f'<td class="c"><span class="label">דירוג</span></td><td class="wt"></td><td></td></tr>'
+                    for k in ("שריון", "מגן"))
     inner = f"""      <header class="hd2">
         <h1>ציוד ומטען</h1>
         {NAME_COPY}
@@ -790,7 +805,7 @@ def page_inventory(n, total):
           <table class="inv">
             <thead><tr><th>פריט</th><th class="c num">כמות</th><th class="c wt">עומס (מט׳)</th><th class="notes">הערות</th></tr></thead>
             <tbody>
-              {rows(28)}
+              {armor}{rows(26)}
               <tr class="total"><td colspan="2">סה״כ עומס שהדמות נושאת</td><td class="wt"></td><td></td></tr>
               <tr class="group"><td colspan="4">על החיה או בעגלה</td></tr>{rows(6)}
               <tr class="group"><td colspan="4">בבית</td></tr>{rows(4)}
@@ -798,12 +813,6 @@ def page_inventory(n, total):
           </table>
         </div>
         <div class="col">
-          <div class="panel armor-rows">
-            <h2 class="box-title">שריון ומגן</h2>
-            <div class="row head"><span>פריט</span><span>דירוג</span><span>עומס</span></div>
-            <div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>
-            <div class="row"><div class="write"></div><div class="write"></div><div class="write"></div></div>
-          </div>
           <div class="panel">
             <h2 class="box-title">מטבעות</h2>
             <div class="coins">
