@@ -403,7 +403,11 @@ label.cal-hol { margin-top:.4rem; }
 .cal-events .cal-none { color:var(--muted); }
 .cal-em { display:inline-block; min-width:6.5rem; font-weight:700; }
 .cal-events .cal-how { display:inline; margin-inline-start:.4rem; }
-.cal-moon:empty { display:none; }
+.cal-moon:empty, .cal-hday:empty { display:none; }
+.cal-hday { margin:.2rem 0 .5rem; padding-inline-start:.6rem; border-inline-start:2px solid var(--accent); }
+.cal-hday p { margin:.15rem 0; }
+button.kh .cal-n { color:var(--accent); }
+.cal-hn { font-size:.7rem; font-weight:700; color:var(--accent); line-height:1.15; }
 .cal-moon { margin:.2rem 0 .5rem; }
 .cal-moon ul { margin:.2rem 0 0; padding-inline-start:1.2rem; }
 svg.cal-ph { width:.85em; height:.85em; vertical-align:-.08em; margin-inline-end:.3em; }

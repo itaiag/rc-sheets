@@ -15,7 +15,7 @@
   function fresh() {
     const t = D.startYear * YD;
     return { v: 1, today: t, start: t, sel: t, view: Math.floor(t / MD), climate: "temperate", auto: true,
-             days: {}, events: {} };
+             kh: true, dread: false, days: {}, events: {} };
   }
   let st;
   try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
@@ -26,6 +26,8 @@
     for (const k of ["today", "start", "sel", "view"]) f[k] = Number.isFinite(s[k]) ? Math.max(0, Math.floor(s[k])) : s.today;
     if (D.climates.some((c) => c[0] === s.climate)) f.climate = s.climate;
     f.auto = s.auto !== false;
+    f.kh = s.kh !== false;
+    f.dread = s.dread === true;
     if (s.days && typeof s.days === "object") f.days = s.days;
     if (s.events && typeof s.events === "object") f.events = s.events;
     return f;
@@ -150,6 +152,17 @@
     return html;
   }
 
+  // ---------------------------------------------------------------- holidays of Karameikos
+  // D.holidays: [month, day, name, who, text, kind] (data/thyatian_calendar.py HOLIDAYS); the Day of Dread ("dread")
+  // only when its box is ticked, the others when "Karameikos holidays" is.
+  function holidaysOf(a) {
+    if (!st.kh && !st.dread) return [];
+    const p = parts(a);
+    return D.holidays.filter((h) => h[0] === p.m && h[1] === p.d + 1 && (h[5] === "dread" ? st.dread : st.kh));
+  }
+  const holidayHtml = (a) => holidaysOf(a).map((h) =>
+    "<p><b>" + h[2] + "</b> <span class=\"cal-kind\">" + D.hkinds[h[5]] + " · " + h[3] + "</span><br>" + h[4] + "</p>").join("");
+
   // ---------------------------------------------------------------- moving the date
   let notices = [];
   function goTo(b, rollDays) {
@@ -158,8 +171,12 @@
     notices = [];
     if (b > a) {
       for (let k = Math.floor(a / MD); k * MD <= b; k++) {
+        const inMonth = [];
         const full = k * MD + FULL;
-        if (full > a && full <= b) notices.push(moonIcon("full") + "ליל ירח מלא, " + shortDate(full) + ".");
+        if (full > a && full <= b) inMonth.push([full, moonIcon("full") + "ליל ירח מלא, " + shortDate(full) + "."]);
+        for (let x = Math.max(a + 1, k * MD); x <= Math.min(b, k * MD + MD - 1); x++)
+          holidaysOf(x).forEach((h) => inMonth.push([x, "<b>" + h[2] + "</b>, " + shortDate(x) + "."]));
+        inMonth.sort((p1, p2) => p1[0] - p2[0]).forEach((x) => notices.push(x[1]));
         const boundary = (k + 1) * MD;
         if (boundary > b) break;
         const ended = parts(boundary - 1), now = parts(boundary);
@@ -202,6 +219,8 @@
       "עוד " + n(MD - t.d - 1) + " ימים לסוף החודש · יום " + n(st.today - st.start + 1) + " במערכה";
     $("cal-w").innerHTML = st.days[st.today] && st.days[st.today].w ? "מזג האוויר היום: " + weatherLine(st.today, true) : "";
     $("cal-moon").innerHTML = moonLine(st.today);
+    $("cal-hday").innerHTML = holidayHtml(st.today);
+    $("cal-kh").checked = st.kh; $("cal-dread").checked = st.dread;
     $("cal-notices").innerHTML = notices.map((x) => "<li>" + x + "</li>").join("");
     $("cal-go-d").value = t.d + 1; $("cal-go-m").value = t.m; $("cal-go-y").value = t.y;
     $("cal-climate").value = st.climate; $("cal-auto").checked = st.auto;
@@ -220,11 +239,14 @@
       rows += "<tr>";
       for (let i = 0; i < 7; i++) {
         const a = base + w * 7 + i, x = st.days[a] || {};
-        const cls = [a === st.today ? "today" : "", a === st.sel ? "sel" : "", x.hol ? "hol" : ""].join(" ").trim();
+        const hs = holidaysOf(a);
+        const cls = [a === st.today ? "today" : "", a === st.sel ? "sel" : "", x.hol ? "hol" : "",
+                     hs.length ? "kh" : ""].join(" ").trim();
         rows += '<td><button type="button" data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : "") +
           (a === st.sel ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
           '<span class="cal-n">' + (D.phases.some((ph) => ph[3] && ph[0] === w * 7 + i + 1) ?
             moonIcon(phase(a)[3]) : "") + (w * 7 + i + 1) + "</span>" +
+          (hs.length ? '<span class="cal-hn">' + hs.map((h) => h[2]).join(" · ") + "</span>" : "") +
           '<span class="cal-wx">' + (x.w ? W[x.w][1] : "") + "</span>" +
           '<span class="cal-mk">' + (x.hol ? "חג" : "") + (x.note ? (x.hol ? " · " : "") + "רשומה" : "") +
           (a === st.today ? (x.hol || x.note ? " · " : "") + "היום" : "") + "</span></button></td>";
@@ -238,6 +260,7 @@
     const a = st.sel, x = st.days[a] || {};
     $("cal-sel").innerHTML = dateText(a) + (a === st.today ? " · היום" : "");
     $("cal-sel-moon").innerHTML = moonLine(a);
+    $("cal-sel-hol").innerHTML = holidayHtml(a);
     $("cal-sel-today").hidden = a === st.today;
     $("cal-wsel").value = x.w || "";
     $("cal-weff").innerHTML = x.w ? (W[x.w][2] || "אין השפעה על המשחק.") + (x.how ? '<span class="cal-how">' + dz(x.how) + "</span>" : "") : "";
@@ -288,6 +311,8 @@
   });
   $("cal-climate").addEventListener("change", () => { st.climate = $("cal-climate").value; save(); });
   $("cal-auto").addEventListener("change", () => { st.auto = $("cal-auto").checked; save(); });
+  $("cal-kh").addEventListener("change", () => { st.kh = $("cal-kh").checked; save(); render(); });
+  $("cal-dread").addEventListener("change", () => { st.dread = $("cal-dread").checked; save(); render(); });
   $("cal-start").addEventListener("click", () => { st.start = st.today; save(); render(); });
   document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
     const v = b.dataset.view;

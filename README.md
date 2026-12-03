@@ -147,6 +147,15 @@ PNGs are committed. The same icon is the browser tab's favicon.
   full moon passed, and on a full moon the page lists what the RC ties to it: weresharks must change (p. 190),
   undead pawns are freed at moonrise (p. 217), elves gather oil of moonlight (p. 146). The other lycanthropes are
   not tied to the full moon in the RC.
+  Holidays of Karameikos (also not from the RC): the Karameikan calendar of Karameikos: Kingdom of Adventure (1994),
+  as reproduced on the fan wiki In Search of Adventure: New Year (Nuwmont 1), tax collection every three months
+  (Vatermont, Yarthmont, Fyrmont, Eirmont 1), the start of spring and shipping and the gnome caravan from Highforge
+  (Thaumont 1, 11, 15), Beast's Day (Felmont 1, Traladaran), the ruler's birthday in Specularum (Sviftmont 28) and the
+  Day of Dread (Kaldmont 28, no spells). They show on the grid, on the day, on the date and in the notices when the
+  date passes them; a box turns them off (a campaign outside Karameikos). Interpretations: that set is about AC 1012,
+  so the page writes duke and Specularum (the set has king and Mirros); the Day of Dread only exists after the Wrath
+  of the Immortals and has its own box, off by default; a fixed holiday is not a dominion holiday unless the ruler
+  pays for it, so the "חג בדומיניון" mark stays the player's.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
