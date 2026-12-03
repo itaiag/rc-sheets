@@ -12,7 +12,9 @@ Read `README.md` for what exists. This file is how the work is done, so a new se
   interpretations you made** so the owner can pass them to the referee. Don't stop to ask about every detail.
 - The site is for the **whole group, players as well as the referee**. Write pages so a player can use them at the
   table (what my character can do, how far we get, what it costs), and don't pitch features or summaries as
-  "for the referee" only. Interpretations still go to the referee, because he rules on them.
+  "for the referee" only. Interpretations still go to the referee, because he rules on them. The tools are split by
+  who mainly uses them (the owner's choice): "כלים למנחה" (`TOOLS`) and "כלים לשחקן" (`PLAYER_TOOLS`); put a new
+  tool in the folder of its main user, and in its book chapter as well.
 - Design taste: restrained and editorial — paper, ink, thin rules, one accent colour (`#7b2a1c`). No gradients,
   rounded "cards", pills, emoji or glow. He called the earlier rounded-card index "too much like vibe coding".
 - Scope: do what was asked. Fill-in fields were added only to the RC sheets on purpose ("no need for the other
@@ -30,6 +32,13 @@ script flips lines back, which reverses digits/Latin inside them, and OCR mixes 
 take **numbers and tables from the English book** (or from a rendered page image of the Hebrew book — use
 `image` and look at the PNG), and take **wording from the Hebrew book**. Every table in `data/` and `rulers.py`
 carries a page number comment; keep doing that.
+
+When the RC has nothing on a subject (the Known World calendar, moon, holidays), other sources may be used:
+the Gazetteers and other official Mystara books first, then fan pages that quote them (Vaults of Pandius, fan
+wikis). Then: say on the page and in `README.md` that it is not from the RC and name the source; translate what the
+source says and invent nothing (a festival with only a name stays a name); list where sources disagree; and give
+house rules (like the land weather table) as "ours". Fandom wikis refuse the web-fetch agent (HTTP 402) — read them
+in the built-in browser.
 
 ## Terminology (the owner cares about this)
 1. Hebrew Rules Cyclopedia wording wins, even where it differs from the Basic Fantasy (BFRPG) Hebrew glossary.
@@ -144,10 +153,14 @@ Update `README.md` too.
   screen, so `overflow:auto` never scrolls (the mobile menu bug). Give it `align-self:stretch` and `height:100dvh`.
   Test phone menus with a scroll check (`scrollHeight` > `clientHeight`), not only screenshots.
 - Query selectors on the root element itself (`doc.querySelector(".r-doc")` from inside `.r-doc`) return null.
+- Don't name a module in `data/` after a standard library module (`calendar.py`, `random.py`, …): `data/` is first on
+  `sys.path`, so it would shadow the real one for every import. Hence `data/thyatian_calendar.py`.
+- `git add` prints an "LF will be replaced by CRLF" warning for every generated file; it is harmless (check
+  `git show --stat` if in doubt), and a full rebuild touches every `ref/*.html` because the menu is on every page.
 - The sister project `C:\Users\itaiag\git\node\bfrpg` must be rebuilt (`node build-he.js`) before its sheets change
   on its site; the Obsidian vault has its own copy of the BFRPG sheets in `.scripts/character_sheets/`.
 
 ## Possible next steps (ideas, not commitments — ask the owner which)
 A Siege Machine calculator on the army sheet (data in `data/siege.py`), weapon mastery tracker, a stronghold cost calculator (from `data/strongholds.py`),
-spell reference cards, a players' side for the referee screen,
+a players' side for the referee screen,
 a calculator for magical item cost and chance of success, special treasure.
