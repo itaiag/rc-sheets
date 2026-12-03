@@ -124,6 +124,23 @@ PNGs are committed. The same icon is the browser tab's favicon.
   mountain, hill meets on 1-2 (the book gives 1-3 for mountains); water termites by terrain (fresh water in
   rivers, salt water at sea, swamp in swamps); a level title (acolyte, veteran) is 6-15 (1d10+5); cleric, fighter,
   magic-user, adventurer and merchant have no number in the book and are left to the referee.
+- `ref/calendar.html` (addition, script `calendar.js`, data from `reference.cal_data()` built from
+  `data/thyatian_calendar.py`, `data/movement.py` WATER and the dominion events of p. 142): the campaign date in the
+  Known World calendar, with day/week/month steps and a jump to any date; a 4 × 7 month grid where each day takes a
+  weather, a sea roll, a note and a holiday mark; a dominion panel (what happens at each month end and each year
+  start, pp. 139-141; days left; the year's events, rolled or added by hand, with a warning for more than one
+  disaster; the year's holidays); a log of noted days; export to and import from a JSON file
+  (`format: "rc-sheets-calendar"`). Saved in localStorage under `rc-sheets:calendar`. Moving forward lists every
+  month that ended (dominion accounts), a new year (confidence check, events) and a new season.
+  **Not from the Rules Cyclopedia**: Appendix 1 has no calendar. The months (Nuwmont … Kaldmont, 28 days), the
+  weekdays (Lunadain … Soladain) and the year count AC 1000 are the Thyatian calendar of the Gazetteers (GAZ1,
+  Karameikos); the Hebrew names are our transliterations. Interpretations (also on the page): seasons as in GAZ1
+  (winter starts in Kaldmont, spring in Thaumont; the Glantri Gazetteer puts them a month later); the land weather
+  table is ours (1d20 per season; yesterday's weather goes on at 1-2 on 1d6; cold and hot-dry climates change rain
+  and snow), with the effects of the Weather Control spell (pp. 42, 53), and "storm" = rain plus strong winds; the
+  sea uses the book's Water Movement Modification Table (2d6, p. 90); dominion events: 1d4 a year, each a random
+  row of a random table kept if 1d100 is within its chance, no repeats, a random month (1d12) each, flood rolled at
+  30% (the book: 10-50% by place).
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
@@ -553,6 +570,7 @@ and "ניקוי הדף" clears it.
 - `search.js` is the search box script, inlined into every reference page.
 - `treasureroll.js` is the treasure roller, inlined into `ref/treasure-roller.html` with `window.TR_DATA`.
 - `encounterroll.js` is the encounter roller, inlined into `ref/encounter-roller.html` with `window.ER_DATA`.
+- `calendar.js` is the Known World calendar, inlined into `ref/calendar.html` with `window.CAL_DATA`.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
   the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
   `icons/*.png`.

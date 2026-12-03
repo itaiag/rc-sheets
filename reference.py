@@ -44,6 +44,7 @@ import spells as SP
 import tables as T
 import treasure as TR
 import experience as XP
+import thyatian_calendar as CAL
 from bidi import dice, dice_in, fix, ltr
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1497,7 +1498,9 @@ def planes_sections():
 
 
 def world_sections():
-    return prose_sections(WO.SECTIONS, note(PROSE_NOTE))
+    return prose_sections(WO.SECTIONS, note(PROSE_NOTE) + note(
+        'הנספח לא נותן לוח שנה. את החודשים והימים של העולם המוכר, ומעקב אחרי התאריך של המערכה – '
+        '<a href="calendar.html">בלוח השנה</a>.'))
 
 
 def planes_rows():
@@ -2649,6 +2652,147 @@ def troll_sections():
     how += note('הטבלאות עצמן – <a href="treasure.html#lair">בדף סוגי האוצר</a>; חפצי הקסם – '
                 '<a href="magic-items.html">בדף חפצי הקסם</a> <a href="magic-weapons.html">ובדף הנשק הקסום</a>.')
     return [("roll", "הגלגול", roll), ("history", "גלגולים קודמים", history), ("how", "איך זה מגלגל", how)]
+
+
+# ---------------------------------------------------------------- additions: Known World calendar (calendar.js)
+
+CAL_PAGE, CAL_TITLE = "ref/calendar.html", "לוח השנה של העולם המוכר"
+CAL_LEAD = ("התאריך של המערכה בלוח התיאטי: חודשים, ימים ועונות, מזג האוויר של כל יום, ומתי מגיע חשבון הדומיניון – "
+            "בסוף כל חודש ובתחילת כל שנה. הלוח עצמו אינו באוגדן הכללים; הוא מספרי ה־Gazetteer של העולם המוכר.")
+CAL_JS = (HERE / "calendar.js").read_text(encoding="utf-8")
+
+
+def cal_data():
+    def span(r):
+        lo, _, hi = r.partition("–")
+        return int(lo), int(hi or lo)
+    return {
+        "months": [[he, en, season] for en, he, season in CAL.MONTHS],
+        "days": [[he, en] for en, he in CAL.DAYS],
+        "seasons": CAL.SEASONS, "startYear": CAL.START_YEAR, "yearWord": CAL.YEAR_WORD,
+        "weather": [[k, he, fix(eff)] for k, he, eff in CAL.WEATHER],
+        "land": [[[hi, k] for hi, k in rows] for rows in CAL.LAND],
+        "climates": [[k, he] for k, he, _ in CAL.CLIMATES], "cont": CAL.CONTINUE,
+        "water": [list(span(r)) + [he, rich(t)] for r, he, t in MV.WATER],
+        "natural": [[he, en, c, dis] for en, he, c, dis in CAL.NATURAL],
+        "unnatural": [[he, en, c, False] for en, he, c in CAL.UNNATURAL],
+    }
+
+
+def cal_sections():
+    months = "".join(f'<option value="{i}">{he}</option>' for i, (_en, he, _s) in enumerate(CAL.MONTHS))
+    days = "".join(f'<option value="{i}">{i}</option>' for i in range(1, CAL.MONTH_DAYS + 1))
+    climates = "".join(f'<option value="{k}" title="{where}">{he}</option>' for k, he, where in CAL.CLIMATES)
+    date = (
+        '<p id="cal-date" class="cal-date" aria-live="polite"></p><p id="cal-sub" class="cal-sub"></p>'
+        '<p id="cal-w" class="cal-w"></p>'
+        '<div class="npc-ctl cal-steps">'
+        '<button type="button" data-step="-1">יום אחורה</button>'
+        '<button type="button" data-step="1" class="primary">יום קדימה</button>'
+        '<button type="button" data-step="7">שבוע קדימה</button>'
+        '<button type="button" data-step="28">חודש קדימה</button></div>'
+        '<ul id="cal-notices" class="cal-notices" aria-live="polite"></ul>'
+        '<div class="npc-ctl">'
+        f'<label>יום <select id="cal-go-d">{days}</select></label>'
+        f'<label>חודש <select id="cal-go-m">{months}</select></label>'
+        f'<label>שנה ({CAL.YEAR_WORD}) <input id="cal-go-y" type="number" min="0" step="1" inputmode="numeric"></label>'
+        '<button type="button" id="cal-go">מעבר לתאריך</button>'
+        '<button type="button" id="cal-start">היום הוא תחילת המערכה</button></div>'
+        '<div class="npc-ctl">'
+        f'<label>אקלים <select id="cal-climate">{climates}</select></label>'
+        '<label class="tr-check"><input id="cal-auto" type="checkbox"> מזג אוויר לכל יום חדש</label></div>'
+        + note("כל מעבר קדימה מסמן את החודשים שנגמרו: אז מגיע חשבון הדומיניון. התאריך, מזג האוויר והרשומות "
+               "נשמרים בדפדפן הזה; כדי להעביר אותם לשולחן אחר – ייצוא לקובץ, בסוף הדף."))
+    head = "".join(f'<th scope="col">{he}</th>' for _en, he in CAL.DAYS)
+    month = (
+        '<div class="cal-mhead"><button type="button" data-view="-1">החודש הקודם</button>'
+        '<div><h3 id="cal-month"></h3><p id="cal-month-sub" class="cal-sub"></p></div>'
+        '<button type="button" data-view="1">החודש הבא</button></div>'
+        f'<div class="tbl"><table id="cal-grid" class="cal-grid"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>'
+        '<p class="npc-tools"><button type="button" class="link" data-view="today">לחודש של היום</button></p>'
+        '<div class="cal-day"><h3 id="cal-sel"></h3>'
+        '<div class="npc-ctl">'
+        '<label>מזג האוויר <select id="cal-wsel"><option value="">—</option>'
+        + "".join(f'<option value="{k}">{he}</option>' for k, he, _ in CAL.WEATHER) + '</select></label>'
+        '<button type="button" id="cal-wroll">גלגול</button>'
+        '<button type="button" id="cal-searoll">גלגול בים</button>'
+        '<button type="button" id="cal-sel-today">זה היום</button></div>'
+        '<p id="cal-weff" class="cal-eff"></p><p id="cal-sea" class="cal-eff"></p>'
+        '<label class="cal-note-l">רשומה ליום הזה<textarea id="cal-note" rows="3" '
+        'placeholder="מה קרה, איפה החבורה, מה הובטח"></textarea></label>'
+        '<label class="tr-check cal-hol"><input id="cal-hol" type="checkbox"> חג בדומיניון</label></div>')
+    ev_opts = ('<option value="">אירוע…</option><optgroup label="טבעיים">'
+               + "".join(f'<option value="n{i}">{he}{" (אסון)" if dis else ""}</option>'
+                         for i, (_en, he, _c, dis) in enumerate(CAL.NATURAL))
+               + '</optgroup><optgroup label="לא טבעיים">'
+               + "".join(f'<option value="u{i}">{he}</option>' for i, (_en, he, _c) in enumerate(CAL.UNNATURAL))
+               + "</optgroup>")
+    dominion = (
+        '<p id="cal-dom-left"></p>'
+        '<div id="cal-monthend" class="cal-when"><h3>בסוף כל חודש</h3>' + rules(CAL.MONTH_END) + "</div>"
+        '<div id="cal-yearstart" class="cal-when"><h3>בתחילת כל שנה</h3>' + rules(CAL.YEAR_START) + "</div>"
+        '<h3>אירועי השנה – <span id="cal-dom-year"></span></h3>'
+        '<ol id="cal-events" class="cal-events"></ol><p id="cal-ev-warn" class="cal-warn" aria-live="polite"></p>'
+        '<div class="npc-ctl"><button type="button" id="cal-ev-roll" class="primary">גלגול אירועי השנה</button>'
+        f'<label>הוספה ביד <select id="cal-ev-pick">{ev_opts}</select></label>'
+        f'<label>בחודש <select id="cal-ev-month">{months}</select></label>'
+        '<button type="button" id="cal-ev-add">הוספה</button></div>'
+        '<p id="cal-hols" class="cal-sub"></p>'
+        + note('את החשבון עצמו עושים <a href="../sheets/dominion.html">בדף הדומיניון</a>; החוקים – '
+               f'<a href="{STRONG_PAGE[4:]}">בדף המבצרים והשליטה</a>. חג מסמנים ביום שלו, בלוח החודש.'))
+    log = ('<ol id="cal-log" class="cal-log"></ol><p id="cal-log-empty" class="note">עוד אין רשומות. בוחרים יום '
+           'בלוח החודש וכותבים מה קרה בו.</p>'
+           '<div class="npc-ctl"><button type="button" id="cal-export">ייצוא לקובץ</button>'
+           '<button type="button" id="cal-import">ייבוא מקובץ</button>'
+           '<button type="button" id="cal-clear">ניקוי הלוח</button>'
+           '<input type="file" id="cal-file" accept=".json,application/json" hidden></div>'
+           '<p id="cal-msg" class="note" aria-live="polite"></p>')
+    data = json.dumps(cal_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    log += f"<script>window.CAL_DATA={data};</script><script>{CAL_JS}</script>"
+    season_of = {i: [he for _en, he, s in CAL.MONTHS if s == i] for i in range(4)}
+    calendar = ("".join(f"<p>{fix(t)}</p>" for t in CAL.ABOUT)
+                + table(["", "חודש", "", "עונה"],
+                        [[ltr(str(i + 1)), f"<b>{he}</b>", f'<span lang="en" dir="ltr">{en}</span>', CAL.SEASONS[s]]
+                         for i, (en, he, s) in enumerate(CAL.MONTHS)], "rolltbl narrow")
+                + table(["", "יום בשבוע", "", "ימים בחודש"],
+                        [[ltr(str(i + 1)), f"<b>{he}</b>", f'<span lang="en" dir="ltr">{en}</span>',
+                          ltr(", ".join(str(i + 1 + 7 * w) for w in range(4)))]
+                         for i, (en, he) in enumerate(CAL.DAYS)], "rolltbl narrow")
+                + note("העונות לפי ספר קרמאיקוס: החורף מתחיל בקאלדמונט והאביב בתאומונט. "
+                       + " · ".join(f"{CAL.SEASONS[i]}: {', '.join(season_of[i])}" for i in range(4)) + "."))
+
+    def band(rows):
+        out, lo = [], 1
+        for hi, k in rows:
+            out.append((f"{lo}–{hi}" if hi > lo else str(lo), k))
+            lo = hi + 1
+        return out
+    land_rows = []
+    for k, he, eff in CAL.WEATHER:
+        cells = []
+        for rows in CAL.LAND:
+            hit = [r for r, kk in band(rows) if kk == k]
+            cells.append(ltr(hit[0]) if hit else "—")
+        land_rows.append([f"<b>{he}</b>"] + cells + [fix(eff) if eff else "—"])
+    weather = (note("לאוגדן הכללים אין טבלת מזג אוויר ליבשה. הטבלה כאן שלנו; ההשפעות הן של הלחש שליטה במזג "
+                    "האוויר (עמ׳ 42, 53). שה״מ יכול תמיד לבחור במקום לגלגל.")
+               + table(["מזג האוויר"] + [f"{s} ({ltr('1ק20')})" for s in CAL.SEASONS] + ["השפעה"], land_rows, "rolltbl")
+               + rules([("האקלים", [f"{he}: {where}." for _k, he, where in CAL.CLIMATES])] + CAL.WEATHER_RULES)
+               + "<h3>בים: טבלת שינויי התנועה במים (עמ׳ 90)</h3>"
+               + table([ltr("2ק6"), "רוח", "תנועה"], [[ltr(r), f"<b>{he}</b>", rich(t)] for r, he, t in MV.WATER],
+                       "rolltbl")
+               + note(MV.WATER_NOTE))
+    events = (rules(CAL.EVENT_RULES)
+              + '<div class="cal-two">'
+              + table(["אירוע טבעי", "סיכוי"], [[fix(he) + (" <b>(אסון)</b>" if dis else ""), ltr(f"{c}%")]
+                                                for _en, he, c, dis in CAL.NATURAL], "rolltbl narrow")
+              + table(["אירוע לא טבעי", "סיכוי"], [[fix(he), ltr(f"{c}%")] for _en, he, c in CAL.UNNATURAL],
+                      "rolltbl narrow")
+              + "</div>" + note("שטפון: 10–50% בספר, לפי המקום. הספר לא מתאר את האירועים; הם נועדו לעורר את דמיונו "
+                                "של שה״מ (עמ׳ 142)."))
+    return [("date", "התאריך", date), ("month", "לוח החודש", month), ("dominion", "הדומיניון לאורך השנה", dominion),
+            ("log", "יומן המערכה", log), ("calendar", "הלוח התיאטי", calendar), ("weather", "מזג האוויר", weather),
+            ("events", "אירועים בדומיניון", events)]
 
 
 # ---------------------------------------------------------------- additions: encounter roller (encounterroll.js)
@@ -3817,6 +3961,63 @@ button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
 .er-sum summary { cursor:pointer; color:var(--accent); }
 .er-sum p { margin:.3rem 0 0; }
 @media print { .er-where, .er-where + .npc-ctl, .er-where + .npc-ctl + .note, .er-again, #history { display:none; } }
+/* Known World calendar (calendar.js) */
+.cal-date { font-size:1.6rem; font-weight:800; margin:.2rem 0 0; }
+.cal-sub { color:var(--muted); margin:.1rem 0 .4rem; }
+.cal-w:empty, .cal-eff:empty, .cal-warn:empty, .cal-notices:empty { display:none; }
+.cal-notices { margin:.4rem 0; padding:.4rem 1.2rem; border-inline-start:2px solid var(--accent); background:var(--band); }
+.cal-notices li { margin:.15rem 0; }
+.cal-mhead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-top:.4rem; }
+.cal-mhead h3 { margin:0; text-align:center; }
+.cal-mhead > div { text-align:center; }
+.cal-mhead button { font:inherit; font-size:.9rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .6rem; cursor:pointer; }
+.cal-mhead button:hover { background:var(--hover); }
+.cal-en { color:var(--muted); font-weight:400; font-size:.85rem; }
+table.cal-grid { width:100%; table-layout:fixed; border-collapse:collapse; }
+table.cal-grid th { font-size:.78rem; color:var(--muted); font-weight:700; padding:.2rem .1rem; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; }
+table.cal-grid td { padding:0; border:1px solid var(--line); }
+table.cal-grid button { display:grid; align-content:start; gap:.05rem; width:100%; min-height:4.2rem; font:inherit;
+  text-align:start; color:var(--ink); background:var(--paper); border:0; padding:.25rem .3rem; cursor:pointer; }
+table.cal-grid button:hover { background:var(--hover); }
+table.cal-grid button.today { box-shadow:inset 0 0 0 2px var(--accent); }
+table.cal-grid button[aria-pressed="true"] { background:var(--hover); box-shadow:inset 0 -3px 0 var(--accent); }
+table.cal-grid button.today[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); }
+.cal-n { font-weight:800; }
+button.hol .cal-n { color:var(--accent); }
+.cal-wx { font-size:.78rem; }
+.cal-mk { font-size:.7rem; color:var(--accent); }
+.cal-day { margin-top:.6rem; padding-top:.4rem; border-top:1.5px solid var(--rule); }
+.cal-day h3 { margin:.2rem 0; }
+.cal-how { display:block; color:var(--muted); font-size:.85rem; }
+.cal-note-l { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; margin-top:.5rem; }
+.cal-note-l textarea { font:inherit; font-size:1rem; font-weight:400; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.35rem .5rem; resize:vertical; }
+label.cal-hol { margin-top:.4rem; }
+.cal-when { border-inline-start:2px solid transparent; padding-inline-start:.7rem; }
+.cal-when.now { border-color:var(--accent); background:var(--band); }
+.cal-events, .cal-log { list-style:none; margin:0; padding:0; }
+.cal-events li, .cal-log li { padding:.35rem 0; border-bottom:1px solid var(--line); }
+.cal-events li.now { box-shadow:inset 2px 0 0 var(--accent); padding-inline-start:.5rem; font-weight:700; }
+.cal-events li.past { color:var(--muted); }
+.cal-events .cal-none { color:var(--muted); }
+.cal-em { display:inline-block; min-width:6.5rem; font-weight:700; }
+.cal-events .cal-how { display:inline; margin-inline-start:.4rem; }
+.cal-dis { color:var(--accent); font-weight:700; font-size:.85rem; }
+.cal-kind { color:var(--muted); font-size:.85rem; }
+.cal-warn { color:var(--accent); font-weight:700; }
+.cal-text { display:block; white-space:pre-wrap; }
+.cal-two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+@media (max-width:560px) {
+  .cal-two { grid-template-columns:1fr; }
+  table.cal-grid th { font-size:.62rem; }
+  table.cal-grid button { min-height:3.6rem; padding:.2rem .15rem; }
+  .cal-wx { font-size:.66rem; }
+  .cal-mk { font-size:.6rem; }
+}
+@media print { .cal-steps, .cal-steps ~ .npc-ctl, .cal-mhead button, #month .npc-tools, .cal-day .npc-ctl,
+  #dominion .npc-ctl, #log .npc-ctl, .enc-x { display:none; } }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
 .npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
@@ -3878,7 +4079,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # also listed under their chapter, and shown as a folder at the top of the menu.
-TOOLS = [(EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE),
+TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE),
          ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")]
 
@@ -3898,7 +4099,7 @@ MENU = [
     ("ch9", "פרק 9 · קרב המוני", [(WAR_PAGE, WAR_TITLE), ("sheets/army.html", "דף הצבא"), (SIEGE_PAGE, SIEGE_TITLE)]),
     ("ch10", CH10, [(XP_PAGE, XP_TITLE)]),
     ("ch11", CH11, [(NPC_PAGE, NPC_TITLE)]),
-    ("ch12", CH12, [(STRONG_PAGE, STRONG_TITLE), ("sheets/dominion.html", "דומיניון")]),
+    ("ch12", CH12, [(STRONG_PAGE, STRONG_TITLE), ("sheets/dominion.html", "דומיניון"), (CAL_PAGE, "לוח השנה")]),
     ("ch13", CH13, [(PROC_PAGE, PROC_TITLE)]),
     ("ch14", "פרק 14 · מפלצות", [(MRULES_PAGE, MRULES_TITLE), ("ref/monsters.html", "מפלצות"),
                                  (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE),
@@ -3908,7 +4109,7 @@ MENU = [
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch18", CH18, [(PLANES_PAGE, PLANES_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
-    ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
+    ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE), (CAL_PAGE, "לוח השנה")]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]
      + [(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
@@ -4248,6 +4449,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 "סוגים A–V · אבני חן · תכשיטים · אוצר מיוחד · פדייה", "דף אחד")
     troll = (TROLL_PAGE, TROLL_TITLE, "Treasure Roller", TROLL_LEAD,
              "סוגים A–V · מטבעות · אבני חן · תכשיטים · אוצר מיוחד · חפצי קסם עם קישורים", "מחולל")
+    cal = (CAL_PAGE, CAL_TITLE, "Known World Calendar", CAL_LEAD,
+           "חודשים וימים · התאריך של המערכה · מזג אוויר יומי · סוף החודש בדומיניון · אירועי השנה · יומן", "מעקב")
     eroll = (EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EROLL_LEAD,
              "רמת מבוך או סוג שטח · מפלצת · מספר · מרחק · הפתעה · תגובה · נתונים וקישור", "מחולל")
     npcgen = (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
@@ -4270,7 +4473,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch10", CH10, lst([experience])),
         ("ch11", CH11, lst([npcs])),
         ("ch12", CH12, lst([strongholds])
-         + note("דף מחושב: ההכנסות ורמת האמון מתעדכנות תוך כדי הקלדה.") + lst([rulers["sheets/dominion.html"]])),
+         + note("דף מחושב: ההכנסות ורמת האמון מתעדכנות תוך כדי הקלדה.") + lst([rulers["sheets/dominion.html"]])
+         + note("מתי מגיע החשבון: סוף כל חודש ותחילת כל שנה בלוח השנה, עם אירועי השנה.") + lst([cal])),
         ("ch13", CH13, lst([procedures])),
         ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])
          + note("להדפסה: קלף לכל מפלצת שעשויה להופיע בהרפתקה, תשעה קלפים בדף.")
@@ -4284,13 +4488,14 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch19", "פרק 19 · חוקים משתנים", lst([(VR_PAGE, VR_TITLE, "Variant Rules", VR_LEAD,
                                                  "גלגולי הצלה · מוות · דרגה 36 לדמויי אדם · קרב לא־קטלני", "דף אחד")])),
         ("app1", APP1, lst([(WORLD_PAGE, WORLD_TITLE, "The D&D Game World: Mystara", WORLD_LEAD,
-                             "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])),
+                             "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])
+         + note("התאריך של המערכה בלוח של העולם המוכר, עם מזג האוויר וחשבון הדומיניון.") + lst([cal])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
         ("tools", "כלים",
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר; כל אחד מופיע גם בפרק שלו.")
-         + lst([eroll, troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])),
         ("extras", EXTRAS,
          note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ודפי הדמות.")
@@ -4364,6 +4569,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))
     pages.append((EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EXTRAS, EROLL_LEAD, eroll_sections()))
+    pages.append((CAL_PAGE, CAL_TITLE, "Known World Calendar", EXTRAS, CAL_LEAD, cal_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")

@@ -1,0 +1,175 @@
+"""The Known World calendar and campaign date tracker (an addition: ref/calendar.html, calendar.js).
+
+The Rules Cyclopedia's Appendix 1 (pp. 268-290) describes the Known World but gives no calendar. The months, the
+days of the week and the seasons are the Thyatian calendar of the Known World Gazetteers (GAZ1, The Grand Duchy of
+Karameikos, 1987), used in most of the Known World: 12 months of 28 days, 4 weeks of 7 days, 336 days a year, every
+month starting on Lunadain. Years are counted AC, After Crowning (of the first emperor of Thyatis); the Gazetteers
+are set in AC 1000. Hebrew names are our transliterations (no Hebrew source has them).
+
+The dominion steps are from the Rules Cyclopedia, chapter 12 (pp. 139-142); the weather effects are the book's
+Weather Control conditions (pp. 42, 53) and the sea weather is the Water Movement Modification Table (p. 90,
+data/movement.py WATER). The land weather table itself is ours: the book has none.
+"""
+
+# (English, Hebrew, season index). The year starts on Nuwmont 1. GAZ1: Kaldmont is the first month of winter and
+# Thaumont the first of spring (the Glantri Gazetteer places the seasons a month later; we follow Karameikos).
+MONTHS = [
+    ("Nuwmont", "נוומונט", 3),
+    ("Vatermont", "ואטרמונט", 3),
+    ("Thaumont", "תאומונט", 0),
+    ("Flaurmont", "פלאורמונט", 0),
+    ("Yarthmont", "יארתמונט", 0),
+    ("Klarmont", "קלארמונט", 1),
+    ("Felmont", "פלמונט", 1),
+    ("Fyrmont", "פירמונט", 1),
+    ("Ambyrmont", "אמבירמונט", 2),
+    ("Sviftmont", "סוויפטמונט", 2),
+    ("Eirmont", "איירמונט", 2),
+    ("Kaldmont", "קאלדמונט", 3),
+]
+
+# Days of the week, Lunadain first. Soladain closes the week.
+DAYS = [
+    ("Lunadain", "לונדיין"),
+    ("Gromdain", "גרומדיין"),
+    ("Tserdain", "צרדיין"),
+    ("Moldain", "מולדיין"),
+    ("Nytdain", "ניטדיין"),
+    ("Loshdain", "לושדיין"),
+    ("Soladain", "סולדיין"),
+]
+
+SEASONS = ["אביב", "קיץ", "סתיו", "חורף"]
+
+MONTH_DAYS, WEEK_DAYS, YEAR_MONTHS = 28, 7, 12
+START_YEAR = 1000      # the Gazetteers' present year
+YEAR_WORD = "לכתרה"    # "AC": years counted from the crowning of the first emperor of Thyatis
+
+ABOUT = [
+    "אוגדן הכללים מתאר את העולם המוכר, אבל אין בו לוח שנה. הלוח כאן הוא הלוח התיאטי של ספרי הGazetteer של העולם "
+    "המוכר (GAZ1, הדוכסות הגדולה קרמאיקוס, 1987), שנהוג ברוב ארצות העולם המוכר.",
+    "בשנה 12 חודשים של 28 יום, 336 יום בסך הכול. בכל חודש ארבעה שבועות של שבעה ימים, ולכן כל חודש מתחיל ביום "
+    "לונדיין ומסתיים ביום סולדיין, וכל תאריך נופל תמיד על אותו יום בשבוע.",
+    "השנים נספרות מהכתרת הקיסר הראשון של תיאטיס (AC, After Crowning). ספרי העולם המוכר מתרחשים בשנת 1000.",
+    "השמות העבריים של החודשים והימים הם תעתיק שלנו.",
+]
+
+# ---------------------------------------------------------------- weather
+# Conditions: (key, Hebrew, effect). Effects from Weather Control (pp. 42, 53; data/spell_notes.py); "clear" and
+# "cloudy" have no game effect; "storm" is rain and strong winds together (our reading).
+WEATHER = [
+    ("clear", "בהיר", ""),
+    ("cloudy", "מעונן", ""),
+    ("rain", "גשם", "−2 לכל הירי. אחרי 3 תורים – בוץ: חצי מהירות."),
+    ("storm", "סערה", "גשם ורוחות עזות: אין ירי ואין מעוף, חצי מהירות; אחרי 3 תורים – בוץ."),
+    ("snow", "שלג", "ראות 7 מ׳, חצי מהירות; נהרות ופלגים עלולים לקפוא; אחרי ההפשרה – בוץ."),
+    ("fog", "ערפל", "ראות 7 מ׳, חצי מהירות; אפשר ללכת לאיבוד."),
+    ("heat", "חום עז", "חצי מהירות; מים עודפים (גשם, שלג, בוץ) מתייבשים."),
+    ("wind", "רוחות עזות", "אין ירי ואין מעוף; חצי מהירות. במדבר – סופת חול: ראות 7 מ׳."),
+]
+
+# Our land weather table: 1d20 per season, (high roll, key). Seasons in SEASONS order.
+LAND = [
+    [(6, "clear"), (11, "cloudy"), (15, "rain"), (17, "fog"), (19, "wind"), (20, "storm")],                # spring
+    [(9, "clear"), (13, "cloudy"), (16, "heat"), (18, "rain"), (19, "wind"), (20, "storm")],               # summer
+    [(5, "clear"), (10, "cloudy"), (14, "rain"), (16, "fog"), (18, "wind"), (20, "storm")],                # autumn
+    [(4, "clear"), (9, "cloudy"), (11, "rain"), (15, "snow"), (16, "fog"), (18, "wind"), (20, "storm")],   # winter
+]
+
+# Climates change the result of the table (our rule). Karameikos, Thyatis, Darokin and the Shires are temperate.
+CLIMATES = [
+    ("temperate", "ממוזג", "קרמאיקוס, תיאטיס, דרוקין, חמשת המחוזות, גלאנטרי"),
+    ("cold", "קר", "הממלכות הצפוניות, אתנגר, הרי הגמדים"),
+    ("hot", "חם ויבש", "ילארום ומדבריות"),
+]
+
+CONTINUE = 2     # 1d6: on 1-2 yesterday's weather goes on (our rule)
+
+WEATHER_RULES = [
+    ("היום", "בתחילת כל יום ⟦1ק6⟧: ב1–2 מזג האוויר של אתמול נמשך. אחרת ⟦1ק20⟧ בטבלת העונה."),
+    ("אקלים קר", "גשם בחורף הופך לשלג; באביב ובסתיו – ב1–3 על ⟦1ק6⟧."),
+    ("אקלים חם ויבש", "שלג וגשם הופכים לבהיר, חוץ מ1 על ⟦1ק6⟧ (אז גשם); בקיץ בהיר הופך לחום עז ב1–3 "
+                      "על ⟦1ק6⟧; רוחות עזות הן סופת חול."),
+    ("בים", "⟦2ק6⟧ בטבלת שינויי התנועה במים (עמ׳ 90): כמה רחוק מפליגה ספינה היום."),
+    ("שה״מ מחליט", "אפשר תמיד לבחור מזג אוויר ביד במקום לגלגל."),
+]
+
+# ---------------------------------------------------------------- dominion time (pp. 139-142)
+MONTH_END = [
+    ("הכנסות", "הכנסה רגילה (10 פ״ז למשפחה), מס (1 פ״ז) ומשאבים, בסוף כל חודש (עמ׳ 139)."),
+    ("הוצאות", "20% מההכנסה לאדון, לרוב כחיילים; 10% מעשר לשלטון הדת; יועצים, מבקרים, חגים, חיילים "
+               "(עמ׳ 140). כל ההוצאות יורדות מהאוצר בסוף החודש."),
+    ("אוכלוסייה", "הגידול לפי מספר המשפחות, ועוד 1–10 משפחות לכל משושה, לכאן או לכאן: מזג אוויר, יבול טוב "
+                  "או רע (עמ׳ 139)."),
+    ("נקודות ניסיון", "השליט מקבל נק״נ כהכנסה ממס וממשאבים, בסוף כל חודש (עמ׳ 140)."),
+    ("רמת האמון", "אפשר לשנות אותה בכל חודש בעקבות מעשי השליט ואירועים: עד ±50 בחודש, ±10 לכל גורם. מזג "
+                  "האוויר ומספר החגים הם בין הגורמים (עמ׳ 141)."),
+]
+YEAR_START = [
+    ("בדיקת אמון", "בתחילת כל שנת משחק נקבעת רמת האמון מחדש: ⟦1ק100 + 150⟧ ועוד סכום התכונות של השליט, "
+                   "ומפעילים את ההשפעות של הרמה, בלי גלגול (עמ׳ 141)."),
+    ("אירועים", "שה״מ בוחר או מגריל ⟦1ק4⟧ אירועים לשנה הבאה, טבעיים ולא טבעיים, ומאזן: ארבעה אסונות בשנה "
+                "אחת יכולים למחוק דומיניון (עמ׳ 142)."),
+    ("חגים", "שלטון הדת מכריז בדרך כלל על שני חגים בשנה, והמלך (אם יש) על אחד. רוזן ומטה משלם 1 פ״ז לאיכר "
+             "(5 למשפחה), דוכס ומעלה 2 פ״ז לאיכר (עמ׳ 141). חג צפוי שבוטל גורם לבדיקת אמון."),
+]
+
+# Natural and unnatural events (p. 142): (English, Hebrew from the Hebrew edition, chance %, disaster).
+# Flood is "10-50%" in the book: the chance depends on the land; we roll it at 30%.
+NATURAL = [
+    ("Comet", "כוכב שביט", 30, False),
+    ("Death (Official, Ruler, etc.)", "מוות (אדם חשוב, שליט וכדומה)", 10, False),
+    ("Earthquake", "רעידת אדמה", 10, True),
+    ("Explosion", "פיצוץ", 10, False),
+    ("Fire, Minor", "שרפה משנית", 50, False),
+    ("Fire, Major", "שרפה ראשית", 10, True),
+    ("Flood", "שטפון", 30, False),
+    ("Hurricane", "הוריקן", 15, True),
+    ("Market Glut", "עודף בשוק", 20, False),
+    ("Market Shortage", "מחסור בשוק", 25, False),
+    ("Meteor Strike (major)", "נפילת מטאורים (ראשית)", 1, True),
+    ("Meteor Shower (minor)", "מטר מטאורים (משני)", 20, False),
+    ("Plague", "מגפה", 25, True),
+    ("Population Change (double normal)", "תוספת או אובדן באוכלוסייה (פי שניים מהרגיל)", 20, False),
+    ("Resource Lost", "משאב אבד", 10, False),
+    ("Resource, New", "משאב חדש", 10, False),
+    ("Sinkhole", "מפולת", 5, False),
+    ("Storm", "סערה", 80, False),
+    ("Tornado", "טורנדו", 25, True),
+    ("Trade Route Lost", "דרך מסחר אבודה", 15, False),
+    ("Trade Route, New", "דרך מסחר חדשה", 15, False),
+    ("Volcano", "הרגעש", 2, True),
+    ("Waterspout", "פרץ מים", 25, False),
+    ("Whirlpool", "מערבולת", 25, False),
+]
+UNNATURAL = [
+    ("Assassination", "רצח", 10),
+    ("Bandits", "שודדים", 50),
+    ("Birth in Ruling Family", "לידה במשפחה השולטת", 20),
+    ("Border Skirmish", "פשיטות בגבול", 40),
+    ("Cultural Discovery", "גילוי תרבותי", 10),
+    ("Fanatic Cult", "כת פנאטית", 10),
+    ("Insurrection", "קשירת קשר למרד", 10),
+    ("Lycanthropy", "ליקנתרופיה", 15),
+    ("Magical Happening", "אירוע קסמי", 30),
+    ("Migration", "הגירה", 10),
+    ("Pretender / Usurper", "טוען לכתר / מתחזה", 10),
+    ("Raiders from other Dominion", "פושטים מדומיניונים אחרים", 25),
+    ("Rebellion (minor)", "מהפכה (משנית)", 10),
+    ("Resident Specialist, New", "תושב מומחה חדש", 20),
+    ("Spy Ring", "רשת ריגול", 60),
+    ("Traitor", "בוגד", 30),
+    ("Accidental Death of Official", "מוות בתאונה של בעל תפקיד", 25),
+    ("VIP Visitor", "אורח חשוב", 10),
+    ("Wandering Monsters, 20 HD +", "מפלצות משוטטות, 20+ קוביות פגיעה", 75),
+]
+
+EVENT_RULES = [
+    ("כמה", "⟦1ק4⟧ אירועים לשנה (עמ׳ 142)."),
+    ("איזה", "לכל אירוע בוחרים באקראי טבלה (טבעית או לא טבעית) ושורה בה, ומגלגלים ⟦1ק100⟧ מול הסיכוי שלה; "
+             "אם הגלגול גבוה מהסיכוי – בוחרים שורה אחרת. כך אירוע שכיח (סערה, 80%) עולה יותר מנדיר. שטפון "
+             "(10–50% לפי המקום) מגולגל ב30%. אותו אירוע לא חוזר באותה שנה."),
+    ("מתי", "לכל אירוע חודש אקראי, ⟦1ק12⟧. הספר לא קובע מתי; שה״מ יכול להזיז."),
+    ("איזון", "יותר מאסון אחד (מסומן „אסון”) מקבל אזהרה: הספר ממליץ לאזן. בדומיניון אידיאלי יש 25% שאסון לא "
+              "יקרה (עמ׳ 141)."),
+]
