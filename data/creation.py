@@ -211,3 +211,68 @@ XP_OTHER = [
     ("זוטון", "כוח או זריזות 13 ומעלה: +5%. שניהם 13 ומעלה: +10%."),
     ("מיסטיקן", "כוח 3–5: −10%; 6–8: −5%; 13–15: +5%; 16–18: +10%."),
 ]
+
+
+# ---------------------------------------------------------------- character creation wizard (an addition)
+# ref/character-wizard.html (wizard.js). The classes a 1st-level character can start in, with what the wizard needs
+# to check and to buy. Abilities by index: 0 Str, 1 Int, 2 Wis, 3 Dex, 4 Con, 5 Cha.
+# key: the sheet (sheets/<file>, saved as rc-sheets:<file>); prime: abilities that may be raised (p. 7; the mystic's
+# Dexterity is our reading, see README); need: {ability: minimum} (p. 7); hd: hit die (p. 7); xp: rule of the XP
+# bonus (p. 12): "one" = the standard steps on prime[0], "elf", "halfling", "mystic"; armor: "any", "leather"
+# (no shield), "none"; weapons: "any", "blunt" (note c), "mu" (dagger; note w with the referee's leave), "thief"
+# (one-handed melee and any missile), "dwarf" (small or medium melee, short bow, crossbows), "halfling" (small
+# melee, short bow, light crossbow); choices: weapon choices at 1st level (p. 74; demihumans get none, they know
+# every weapon they may use); spells: 1st-level spells in the spell book (p. 42: two); langs: languages beyond
+# the common tongue and the alignment tongue (class pages); saves: level 1 (tables.py); race: the heights table.
+WIZARD_CLASSES = [
+    dict(key="cleric", file="cleric.html", name="כוהן", prime=[2], need={}, hd=6, xp="one", armor="any",
+         weapons="blunt", choices=2, spells=0, langs=[], race="דמויות אנושיות", page=14),
+    dict(key="fighter", file="fighter.html", name="לוחם", prime=[0], need={}, hd=8, xp="one", armor="any",
+         weapons="any", choices=4, spells=0, langs=[], race="דמויות אנושיות", page=16),
+    dict(key="mu", file="magic-user.html", name="קוסם", prime=[1], need={}, hd=4, xp="one", armor="none",
+         weapons="mu", choices=2, spells=2, langs=[], race="דמויות אנושיות", page=18),
+    dict(key="thief", file="thief.html", name="גנב", prime=[3], need={}, hd=4, xp="one", armor="leather",
+         weapons="thief", choices=2, spells=0, langs=[], race="דמויות אנושיות", page=19),
+    dict(key="dwarf", file="dwarf.html", name="גמד", prime=[0], need={4: 9}, hd=8, xp="one", armor="any",
+         weapons="dwarf", choices=0, spells=0, langs=["גמדית", "נומית", "גובלינית", "קובולדית"], race="גמדים",
+         page=22),
+    dict(key="elf", file="elf.html", name="אלף", prime=[0, 1], need={1: 9}, hd=6, xp="elf", armor="any",
+         weapons="any", choices=0, spells=2, langs=["אלפית", "נולית", "הובגובלינית", "אורקית"], race="אלפים",
+         page=24),
+    dict(key="halfling", file="halfling.html", name="זוטון", prime=[0, 3], need={3: 9, 4: 9}, hd=6, xp="halfling",
+         armor="any", weapons="halfling", choices=0, spells=0, langs=[], race="זוטונים", page=26),
+    dict(key="mystic", file="mystic.html", name="מיסטיקן", prime=[0, 3], need={2: 13, 3: 13}, hd=6, xp="mystic",
+         armor="none", weapons="any", choices=2, spells=0, langs=[], race="דמויות אנושיות", page=29,
+         optional=True),
+]
+WIZARD_CLASS_NOTES = {
+    "dwarf": "רואה חום בחושך (זיוונות); מגלה מלכודות ובנייה חדשה.",
+    "elf": "רואה חום בחושך (זיוונות); מוצא דלתות סודיות; חסין לשיתוק של גועל.",
+    "halfling": "שריון ומגן בגודל של זוטון. −2 לדרג״ש מול גדולים מאדם, +1 להתקפה בכלי קליעים, +1 ליוזמה.",
+    "mystic": "שה״מ מחליט אם יש מיסטיקנים במערכה. בלי שריון ובלי מגן; דירוג השריון מטבלת המיסטיקן.",
+    "mu": "פגיון בלבד. באישור שה״מ גם הכלים המסומנים ל (מטה, קלע, שוט ועוד).",
+    "cleric": "נשק קהה בלבד: בלי להב ובלי חוד.",
+    "thief": "שריון עור בלבד, בלי מגן. כל נשק ביד אחת וכל כלי ירייה.",
+}
+
+# Shown on the wizard page: where each step comes from.
+WIZARD_RULES = [
+    ("גלגול התכונות", "⟦3ק6⟧ לכל תכונה, לפי הסדר: כוח, תבונה, חוכמה, זריזות, כושר, כריזמה (עמ׳ 6). שתי הדרכים "
+                      "האחרות – סידור התוצאות לפי הבחירה, ו־⟦4ק6⟧ בלי הקוביה הנמוכה – אינן מהספר: חוקי בית, "
+                      "רק אם שה״מ מסכים."),
+    ("שה״מ צופה", "שליט המבוך צופה ביצירת כל דמות ובכל גלגולי הקוביות (עמ׳ 6). כל גלגול נרשם ביומן שבתחתית "
+                  "הדף, גם גלגול חוזר."),
+    ("התאמת התכונות", "מורידים 2 נקודות מתכונה אחרת ומעלים את הדרישה הראשית ב־1. לא מורידים כושר, כריזמה "
+                      "וזריזות; לא מתחת ל־9; תכונה של 10 או פחות לא יורדת. זריזות עולה רק לגנב ולזוטון "
+                      "(עמ׳ 6–7)."),
+    ("נקודות פגיעה", "קוביית הפגיעה של המקצוע ועוד התאמת הכושר; לפחות נקודה אחת (עמ׳ 7, 9)."),
+    ("כסף", "⟦3ק6 × 10⟧ פ״ז, ומלבדם רק בגדים רגילים (עמ׳ 7)."),
+    ("ציוד", "קונים מטבלאות פרק 4, לפי מה שהמקצוע מתיר (עמ׳ 62–69). דירוג השריון לפי השריון, המגן והזריזות "
+             "(עמ׳ 8)."),
+    ("אפשרויות נשק", "רק אם משחקים עם חוקי המומחיות בנשק: לוחם 4, דמות אנושית אחרת 2, כל אחת בכלי נשק אחר. "
+                     "גמד, אלף וזוטון יודעים כל נשק שמותר להם (עמ׳ 75)."),
+    ("לחשים", "קוסם ואלף מתחילים עם ספר לחשים ובו שני לחשים מעוצמה 1; שה״מ אומר אילו, או מאשר את בחירת "
+              "השחקן (עמ׳ 8, 42)."),
+    ("שפות ומיומנויות", "שפות נוספות לפי התבונה (עמ׳ 10). מיומנויות כלליות, אם משחקים איתן: 4 חריצים, ועוד "
+                        "1–3 לפי התבונה (עמ׳ 81)."),
+]

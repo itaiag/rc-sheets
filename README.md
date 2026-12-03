@@ -17,8 +17,8 @@ footer to say the page is an addition. On phones the menu folds under "תוכן 
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
 is in `reference.FOLDERS` are drawn as folders; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
 monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
-"כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the encumbrance
-calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
+"כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
+creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
 `reference.CHARACTER_SHEETS`, also a menu folder), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
@@ -169,6 +169,26 @@ PNGs are committed. The same icon is the browser tab's favicon.
   announced on its first. Differences between the sources (Thyatian shipping season Vatermont 25 or 28; Glantri's
   Spring Break 8-14 or maybe 14-16 Thaumont; the Great Horse Fair has no nation) are listed on the page. No
   holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
+- `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
+  `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
+  order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
+  the book, only if the referee agrees"), see which classes the rolls allow (p. 7), adjust (pp. 6-7), roll hit
+  points and money once, buy equipment from the chapter 4 tables limited by class, with gold left, AC, encumbrance
+  and movement; then weapon choices (if the group uses weapon mastery), the spell book, languages and general skills
+  (optional), name, alignment and description. Every roll, rerolls included, goes in a log on the page, because the
+  referee watches every roll (p. 6). At the end it writes the sheet's fill-in fields (`rc-sheets:<class>.html`: name,
+  player, alignment, description, XP adjustment, abilities; it asks before replacing a saved character, and the
+  sheet keeps one character per class), saves the purchases as a list in the encumbrance calculator, and prints a
+  card with everything written in pencil (HP, AC, THAC0, saves, money, gear, languages, thief skills). The work in
+  progress is saved under `rc-sheets:character-wizard`. Interpretations (for the referee): the druid is not offered
+  (it starts as a cleric); the mystic is marked "if the referee allows"; a prime requisite is never lowered to raise
+  another, and nothing is lowered below the class minimum; the mystic may raise Dexterity as a prime requisite
+  (p. 6 names only the thief and the halfling, from before the mystic); HP at least 1; the magic-user and elf
+  choose two 1st-level spells (p. 42; p. 7 says they know one, which is the one memorized a day); demihumans get no
+  weapon choices (p. 75); a dwarf may buy both crossbows ("crossbows", p. 22) and any small or medium melee weapon,
+  including two-handed ones; a halfling only small melee weapons, the short bow and the light crossbow, so no sling
+  (p. 26); a thief any one-handed weapon and any missile weapon; the magic-user's note-w weapons are offered "with
+  the referee's leave"; with several armors bought, the best one counts.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
@@ -596,6 +616,7 @@ and "ניקוי הדף" clears it.
 - `make_sheets.py` builds `sheets/*.html`, then calls `reference.py`, which builds `index.html`, `ref/*.html` and
   `search-index.js`. Run `python make_sheets.py` after any change.
 - `search.js` is the search box script, inlined into every reference page.
+- `wizard.js` is the character creation wizard, inlined into `ref/character-wizard.html` with `window.WZ_DATA`.
 - `treasureroll.js` is the treasure roller, inlined into `ref/treasure-roller.html` with `window.TR_DATA`.
 - `encounterroll.js` is the encounter roller, inlined into `ref/encounter-roller.html` with `window.ER_DATA`.
 - `calendar.js` is the Known World calendar, inlined into `ref/calendar.html` with `window.CAL_DATA`.

@@ -2454,6 +2454,145 @@ def enccalc_sections():
              + note(f'כל העומסים – <a href="equipment.html">בדף הציוד</a>. לבהמות ולעגלות יש עומס משלהן, שם.'))]
 
 
+# ---------------------------------------------------------------- additions: character creation wizard (wizard.js)
+
+WZ_PAGE, WZ_TITLE = "ref/character-wizard.html", "אשף יצירת דמות"
+WZ_LEAD = ("יוצרים דמות לפי צעדי הספר: מגלגלים תכונות, רואים אילו מקצועות פתוחים, מתאימים תכונות, מגלגלים נקודות "
+           "פגיעה וכסף וקונים ציוד. בסוף האשף ממלא את דף הדמות, שומר את הציוד במחשבון העומס ומדפיס כרטיס עם כל "
+           "מה שכותבים בעיפרון.")
+WZ_JS = (HERE / "wizard.js").read_text(encoding="utf-8")
+WZ_SAVES = {"cleric": T.CLERIC_SAVES, "fighter": T.FIGHTER_SAVES, "mu": T.MU_SAVES, "thief": T.THIEF_SAVES,
+            "dwarf": T.DWARF_SAVES, "elf": T.ELF_SAVES, "halfling": T.HALFLING_SAVES, "mystic": T.MYSTIC_SAVES}
+WZ_XP = {"cleric": T.CLERIC_XP, "fighter": T.FIGHTER_XP, "mu": T.MU_XP, "thief": T.THIEF_XP, "dwarf": T.DWARF_XP,
+         "elf": T.ELF_XP, "halfling": T.HALFLING_XP, "mystic": T.MYSTIC_XP}
+WZ_BLUNT = {"Blackjack", "Club or Torch", "Hammer, War", "Hammer, Throwing", "Mace", "Staff", "Sling"}  # note c, p. 63
+WZ_MU_LEAVE = {"Staff", "Blowgun, up to 2'", "Blowgun, over 2'", "Net", "Sling", "Whip"}               # note w, p. 63
+WZ_SHORT_BOWS = {"קשת קצרה", "Bow, Short"}
+WZ_CROSSBOWS = {"רובה-קשת קל", "רובה-קשת כבד", "Crossbow, Light", "Crossbow, Heavy"}
+WZ_LIGHT_XBOW = {"רובה-קשת קל", "Crossbow, Light"}
+WZ_DAGGERS = {"פגיון רגיל", "פגיון כסף", "Dagger"}
+
+
+def wz_allowed(rule, name, sizes, missile, two_hands, blunt, mu_leave):
+    """1 = the class may use the weapon, 2 = only with the referee's leave (magic-user, note w), 0 = not allowed.
+    Class weapon lines: cleric p. 14, magic-user p. 18, thief p. 19, dwarf p. 22, halfling p. 26."""
+    if rule == "any":
+        return 1
+    if rule == "blunt":
+        return 1 if blunt else 0
+    if rule == "mu":
+        return 1 if name in WZ_DAGGERS else 2 if mu_leave else 0
+    if rule == "thief":                                    # any missile weapon, any one-handed melee weapon
+        return 1 if missile or not two_hands else 0
+    if rule == "dwarf":                                    # small or medium melee; short bows and crossbows
+        return 1 if (not missile and sizes & {"S", "M"}) or name in WZ_SHORT_BOWS | WZ_CROSSBOWS else 0
+    if rule == "halfling":                                 # small melee; short bow; light crossbow
+        return 1 if (not missile and "S" in sizes) or name in WZ_SHORT_BOWS | WZ_LIGHT_XBOW else 0
+    raise ValueError(rule)
+
+
+def wz_cp(cost):
+    """'5 פ״כ', '50 פ״ז ומעלה', '7' (gp) -> copper pieces (p. 62)."""
+    m = re.match(r"([\d.]+)\s*(פ״\S)?", cost)
+    value = {abbr: cp for abbr, _, cp in E.COINS}.get(m.group(2) or "פ״ז")
+    return round(float(m.group(1)) * value)
+
+
+def wz_data():
+    classes = []
+    for c in CR.WIZARD_CLASSES:
+        c = dict(c, need={str(k): v for k, v in c["need"].items()})
+        c["saves"] = T.by_range(WZ_SAVES[c["key"]], 1)
+        c["note"] = fix(CR.WIZARD_CLASS_NOTES.get(c["key"], ""))
+        c["aac"] = c["file"].replace(".html", "-aac.html")
+        c["next"] = WZ_XP[c["key"]][1]                    # XP for level 2
+        classes.append(c)
+    rules_ = {c["key"]: c["weapons"] for c in CR.WIZARD_CLASSES}
+    # The shop: weapons (p. 62), ammunition (p. 63), armor (p. 67), gear (p. 69). [name, cp, cn, note, {class: 1|2}]
+    weapons = []
+    for group, rows in E.WEAPONS:
+        for name, dmg, rng, cost, enc, notes, size in rows:
+            if name in ENC_SKIP or name.startswith("חרב ממזרית, בשתי") or name.startswith("אבן") \
+                    or not enc.isdigit():
+                continue
+            show = ("חרב " + name if group == "חרבות" and not name.startswith("חרב") else name)
+            show = show.replace("חרב ממזרית, ביד אחת", "חרב ממזרית")
+            tags = notes.split()
+            ok = {k: wz_allowed(r, name, {size}, "m" in tags, "2H" in tags, "c" in tags, "w" in tags)
+                  for k, r in rules_.items()}
+            weapons.append([show, wz_cp(cost), int(enc), f"נזק {dmg}" if dmg != "אין" else "", ok])
+    net_ok = {k: wz_allowed(r, "רשת", {"M"}, False, False, False, True) for k, r in rules_.items()}
+    whip_ok = {k: wz_allowed(r, "שוט", {"M"}, False, False, False, True) for k, r in rules_.items()}
+    weapons += [["רשת בינונית (2×2 מ׳)", 360, 36, "", net_ok], ["שוט (3 מ׳)", 100, 10, "נזק 1ק2", whip_ok]]
+    ammo, weapon = [], ""
+    for w, name, load, cost, per_cn in E.AMMO:
+        weapon = w or weapon
+        ammo.append([f"{load} {ENC_AMMO_PLURAL[name]}" if load > 1 else name, cost * 100, load / per_cn,
+                     "ל" + weapon, {}])
+    armor_rule = {c["key"]: c["armor"] for c in CR.WIZARD_CLASSES}
+    armor = []
+    for ac, name, cost, enc, _ in E.ARMOR:
+        ok = {k: 1 if r == "any" or (r == "leather" and name == "שריון עור") else 0 for k, r in armor_rule.items()}
+        armor.append([name, cost * 100, enc, "דרג״ש " + ac, ok, int(ac.replace("−", "-"))])
+    gear = [[name, wz_cp(cost), int(enc.rstrip("*")), desc if len(desc) <= 30 else "", {}]
+            for name, desc, cost, enc in E.GEAR]
+    # Weapon choices (p. 75): the Weapons Mastery Table's weapons, allowed by class.
+    mastery = []
+    for _k, _t, ws in MA.GROUPS:
+        for en, he, _p, tags, *_ in ws:
+            t = tags.split()
+            sizes = {s for s in t if s in ("S", "M", "L")}
+            ok = {k: wz_allowed(r, en, sizes, "m" in t, "2" in t and "1" not in t, en in WZ_BLUNT, en in WZ_MU_LEAVE)
+                  for k, r in rules_.items()}
+            mastery.append([he, ok])
+    return {
+        "abilities": [a for a, _, _ in CR.ABILITIES], "short": [b for _, b, _ in CR.ABILITIES],
+        "classes": classes, "saveNames": T.SAVE_NAMES,
+        "mysticAc": T.MYSTIC_TABLE[1][0],
+        "thiefNames": T.THIEF_SKILL_NAMES, "thief1": T.THIEF_SKILLS[1],
+        "shop": [{"label": "כלי נשק", "items": weapons}, {"label": "תחמושת", "items": ammo},
+                 {"label": "שריון ומגן", "items": armor}, {"label": "ציוד הרפתקנות", "items": gear}],
+        "mastery": mastery,
+        "spells": [s["he"] for s in SP.MU[1]],
+        "skills": [[he, ab] for _en, he, ab, _t in MA.SKILLS],
+        "languages": CA.COMMON_LANGUAGES,
+        "literacy": [[ltr(a), b] for a, b in CR.LANGUAGES],
+        "heights": {race: rows for race, rows in CR.HEIGHTS},
+        "names": NG.NAMES,
+        "race": {"גמדים": "dwarf", "אלפים": "elf", "זוטונים": "halfling", "דמויות אנושיות": "human"},
+        "bands": enc_data()["bands"],
+        "alignments": ["סדר", "נייטרלי", "תוהו"],
+    }
+
+
+def wz_sections():
+    data = json.dumps(wz_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    script = f"<script>window.WZ_DATA={data};</script><script>{WZ_JS}</script>"
+    roll = ('<div class="er-where" role="group" aria-label="דרך הגלגול">'
+            f'<button type="button" data-method="order">{dice("3ק6")} לפי הסדר</button>'
+            f'<button type="button" data-method="arrange">{dice("3ק6")} ולסדר</button>'
+            f'<button type="button" data-method="4d6">{dice("4ק6")}, בלי הנמוכה</button></div>'
+            '<p class="note" id="wz-method-note"></p>'
+            '<div class="npc-ctl"><button type="button" class="primary" id="wz-roll">גלגול התכונות</button>'
+            '<button type="button" id="wz-restart">התחלה מחדש</button></div>'
+            '<div id="wz-abilities"></div>')
+    return [
+        ("roll", "1. גלגול התכונות", roll),
+        ("class", "2. בחירת מקצוע", '<div id="wz-classes"></div>'),
+        ("adjust", "3. התאמת התכונות", '<div id="wz-adjust"></div>'),
+        ("hp", "4. נקודות פגיעה וכסף", '<div id="wz-hp"></div>'),
+        ("shop", "5. ציוד", '<div id="wz-shop"></div>'),
+        ("extras", "6. נשק, לחשים, שפות ומיומנויות", '<div id="wz-extras"></div>'),
+        ("details", "7. שם, נטייה ומראה", '<div id="wz-details"></div>'),
+        ("finish", "8. סיום", '<div id="wz-finish"></div>'),
+        ("card", "הכרטיס", '<div id="wz-card"></div>'),
+        ("log", "יומן הגלגולים", '<ol id="wz-log" class="wz-log"></ol>' + script),
+        ("rules", "מאיפה זה בא", rules(CR.WIZARD_RULES)
+         + note(f'כל הטבלאות – <a href="creation.html">בדף יצירת הדמות</a>, <a href="equipment.html">בדף הציוד</a> '
+                f'ו<a href="classes.html">בדפי המקצועות</a>.')),
+    ]
+
+
 # ---------------------------------------------------------------- additions: treasure roller (treasureroll.js)
 
 TROLL_PAGE, TROLL_TITLE = "ref/treasure-roller.html", "מגלגל אוצר"
@@ -3964,6 +4103,38 @@ button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
   table.enc-items th { font-size:.78rem; }
 }
 @media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
+/* Character creation wizard (wizard.js) */
+.wz-dice { letter-spacing:.15em; }
+.wz-dice s { color:var(--muted); }
+td.wz-move { white-space:nowrap; }
+td.wz-move button, table.wz-cls button, table.wz-adj button { font:inherit; font-size:.9rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; padding:.15rem .55rem; cursor:pointer; }
+td.wz-move button:disabled, table.wz-adj button:disabled { color:var(--muted); border-color:var(--line); cursor:default; }
+table.wz-cls button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+table.wz-cls tr.on td { background:var(--hover); box-shadow:inset 0 -1.5px 0 var(--accent); }
+table.wz-cls tr.off td, .muted { color:var(--muted); }
+table.wz-adj tr.prime td:first-child { font-weight:700; }
+.wz-warn, tr.bad td { color:var(--accent); font-weight:700; }
+.wz-big { font-size:1.6rem; font-weight:800; margin:.1rem 0; }
+.wz-big .muted { font-size:1rem; font-weight:400; }
+label.wz-check { display:flex; gap:.4rem; align-items:center; margin:.3rem 0; }
+#wz-shop-msg:empty, #wz-done:empty { display:none; }
+.wz-card { border:1.5px solid var(--rule); padding:.8rem 1rem; }
+.wz-card header h3 { margin:0; font-size:1.4rem; }
+.wz-card header p { margin:.1rem 0 .5rem; color:var(--muted); }
+.wz-cols { display:grid; grid-template-columns:auto 1fr; gap:1.2rem; align-items:start; }
+.wz-cols table { margin-bottom:.5rem; }
+.wz-card h4 { margin:.6rem 0 .2rem; }
+.wz-gear { columns:2; margin:0; padding-inline-start:1.2rem; }
+.wz-card p { margin:.3rem 0; }
+.wz-log { margin:0; padding-inline-start:1.4rem; font-size:.9rem; }
+.wz-log li { padding:.15rem 0; border-bottom:1px solid var(--line); }
+@media (max-width:640px) { .wz-cols { grid-template-columns:1fr; } .wz-gear { columns:1; } }
+@media print {
+  html.wz-printing body > :not(.layout), html.wz-printing .layout > :not(main), html.wz-printing main > :not(#card),
+  html.wz-printing #card > h2 { display:none !important; }
+  html.wz-printing .wz-card { border:0; padding:0; }
+}
 /* Treasure roller (treasureroll.js) */
 .tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
 .tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
@@ -4141,14 +4312,14 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
 # FOLDERS is a folder: closed unless the page shown is in it.
 # The players' tools (also additions), a folder of their own under the referee's.
-PLAYER_TOOLS = [(ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
+PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 FOLDERS = {"tools", "player-tools", "sheets"}
 MENU = [
     ("tools", TOOLS_HEAD, TOOLS),
     ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
     ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
-    ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
+    ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE), (WZ_PAGE, WZ_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
     ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
     ("ch4", "פרק 4 · ציוד", [("ref/equipment.html", "ציוד ומחירים"), (WA_PAGE, WA_TITLE)]),
@@ -4471,6 +4642,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
            "דכ״ב · רמת היחידה · ד״ק · התאמות · טבלת התוצאות · טקטיקות · צעידה מאולצת", "דף אחד")
     movement = (MOVE_PAGE, MOVE_TITLE, "Movement", MOVE_LEAD,
                 "עומס ומהירות · השפעות הסביבה · ק״מ ליום · טביעה · מזג אוויר בים", "דף אחד")
+    wizard = (WZ_PAGE, WZ_TITLE, "Character Creation Wizard", WZ_LEAD,
+              "תכונות · מקצוע · התאמה · נקודות פגיעה וכסף · קניות · דף הדמות · כרטיס להדפסה", "אשף")
     enccalc = (ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", ENCCALC_LEAD,
                "פריטים מטבלאות הציוד · פריט משלכם · מטבעות · מהירות וק״מ ליום · ייצוא וייבוא", "מחשבון")
     npcs = (NPC_PAGE, NPC_TITLE, "Nonplayer Characters", NPC_LEAD,
@@ -4517,7 +4690,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     return [
-        ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])),
+        ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])
+         + note("אשף: יוצרים דמות צעד אחר צעד, והוא ממלא את דף הדמות.") + lst([wizard])),
         ("ch2", "פרק 2 · סוגי דמויות", lst([classes])),
         ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)
          + note("להדפסה: קלף לכל לחש שהדמות זוכרת, תשעה קלפים בדף.") + lst([rulers["sheets/spell-cards.html"]])),
@@ -4559,7 +4733,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("player-tools", PLAYER_TOOLS_HEAD,
          note("מחשבונים ודפים להדפסה לשחקנים ליד השולחן. אינם חלק מאוגדן הכללים, אבל בנויים לפי הספר; כל אחד "
               "מופיע גם בפרק שלו.")
-         + lst([enccalc, rulers["sheets/spell-cards.html"]])),
+         + lst([wizard, enccalc, rulers["sheets/spell-cards.html"]])),
         ("sheets", SHEETS_HEAD,
          note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
@@ -4630,6 +4804,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
+    pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))
     pages.append((EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EXTRAS, EROLL_LEAD, eroll_sections()))
     pages.append((CAL_PAGE, CAL_TITLE, "Known World Calendar", EXTRAS, CAL_LEAD, cal_sections()))

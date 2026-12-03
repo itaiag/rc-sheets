@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אשף יצירת דמות · אוגדן הכללים</title>
+<meta name="description" content="יוצרים דמות לפי צעדי הספר: מגלגלים תכונות, רואים אילו מקצועות פתוחים, מתאימים תכונות, מגלגלים נקודות פגיעה וכסף וקונים ציוד. בסוף האשף ממלא את דף הדמות, שומר את הציוד במחשבון העומס ומדפיס כרטיס עם כל מה שכותבים בעיפרון.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
+<style>
+:root { color-scheme:light; --ink:#1b1b1b; --muted:#5f5f5f; --paper:#fdfdfb; --line:#dcdcd6; --rule:#1b1b1b; --accent:#7b2a1c; --hover:#f3f2ee; --band:#f6f5f1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19;
+} }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Assistant, "Segoe UI", Arial, sans-serif; line-height:1.55; font-size:1.02rem; }
+a { color:var(--accent); }
+.num-ltr { direction:ltr; unicode-bidi:isolate; }
+.dice { direction:rtl; unicode-bidi:isolate; white-space:nowrap; }
+.layout { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:3rem; max-width:76rem; margin:0 auto; padding:2.6rem 1.25rem 4rem; }
+.toc { position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto; font-size:.95rem;
+  padding-inline-end:1.4rem; border-inline-end:1px solid var(--line);
+  scrollbar-width:thin; scrollbar-color:transparent transparent; scrollbar-gutter:stable; }
+.toc:hover, .toc:focus-within { scrollbar-color:var(--line) transparent; }
+.toc::-webkit-scrollbar { width:6px; }
+.toc::-webkit-scrollbar-thumb { background:transparent; border-radius:3px; }
+.toc:hover::-webkit-scrollbar-thumb { background:var(--line); }
+.toc .back { display:inline-block; font-weight:700; text-decoration:none; margin-bottom:1.4rem; }
+.toc .back:hover { text-decoration:underline; }
+.toc h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:1.1rem 0 .35rem; }
+.toc ol { list-style:none; margin:0; padding:0; }
+.toc details.folder { margin:1.1rem 0 0; border-bottom:1px solid var(--line); padding-bottom:.35rem; }
+.toc details.folder summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:.45rem; }
+.toc details.folder summary::-webkit-details-marker { display:none; }
+.toc details.folder summary::before { content:""; width:.42rem; height:.42rem; border:solid var(--muted);
+  border-width:0 0 1.5px 1.5px; transform:rotate(45deg); transition:transform .15s; margin-top:-.1rem; }
+.toc details.folder[open] summary::before { transform:rotate(-45deg); margin-top:-.3rem; }
+.toc details.folder summary h2 { margin:0; color:var(--ink); }
+.toc details.folder summary:hover h2, .toc details.folder summary:hover::before { color:var(--accent); border-color:var(--accent); }
+.toc details.folder ol { margin-top:.3rem; }
+.toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
+.toc li a:hover { color:var(--accent); }
+.toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
+.toc ol.here { margin:.1rem 0 .4rem; padding-inline-start:.8rem; border-inline-start:1.5px solid var(--line); }
+.toc ol.here a { color:var(--muted); font-size:.9rem; padding:.1rem 0; }
+.toc ol.here a:hover { color:var(--accent); }
+main { min-width:0; max-width:56rem; }
+/* "In this page": the page's sections on the left, only where the screen has room for a third column */
+.onpage { display:none; }
+@media (min-width:84rem) {
+  .layout.has-onpage { grid-template-columns:15rem minmax(0, 1fr) 11rem; gap:2.5rem; max-width:92rem; }
+  .onpage { display:block; position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto;
+    font-size:.9rem; padding-inline-start:1.2rem; border-inline-start:1px solid var(--line); scrollbar-width:thin; }
+  .onpage h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 .45rem; }
+  .onpage ol { list-style:none; margin:0; padding:0; }
+  .onpage a { display:block; color:var(--muted); text-decoration:none; padding:.18rem 0; line-height:1.35; }
+  .onpage a:hover { color:var(--accent); }
+  .onpage a.on { color:var(--accent); font-weight:700; }
+  .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
+}
+header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+.eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
+h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
+h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+.lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
+section { margin-top:2.4rem; }
+section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
+h3 { font-size:1.1rem; font-weight:800; margin:1.3rem 0 .2rem; }
+h3 .sub { font-weight:400; color:var(--muted); font-size:.92rem; margin-inline-start:.4rem; }
+.facts { display:grid; grid-template-columns:minmax(8rem, 11rem) 1fr; margin:0; }
+.facts dt, .facts dd { margin:0; padding:.42rem 0; border-bottom:1px solid var(--line); }
+.facts dt { font-weight:700; padding-inline-end:1rem; }
+.facts dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.85rem; }
+.bullets { margin:0; padding-inline-start:1.1rem; display:grid; gap:.4rem; }
+.bullets li::marker { color:var(--accent); }
+.note { color:var(--muted); font-size:.92rem; margin:.6rem 0 0; max-width:48rem; }
+dl.rules dd p.more { margin:.5rem 0 0; }
+.note b { color:var(--ink); }
+.cap { color:var(--muted); font-size:.88rem; margin:0 0 .2rem; }
+.tbl { overflow-x:auto; margin:.3rem 0 0; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem; }
+th { text-align:start; font-weight:700; vertical-align:bottom; padding:.35rem .45rem; border-bottom:1.5px solid var(--rule); line-height:1.2; }
+td { padding:.24rem .45rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th.n, td.n { text-align:center; white-space:nowrap; }
+tbody tr:hover td { background:var(--hover); }
+tr.group th { font-weight:800; font-size:1rem; color:var(--accent); padding-top:1rem; border-bottom:1px solid var(--line); }
+tr.rank td { color:var(--muted); }
+tr.rank td:nth-child(2) { color:var(--ink); font-weight:700; }
+.sp { display:inline-block; min-width:1.2em; }
+table.levels td.n:first-child { font-weight:700; }
+table.narrow { width:auto; min-width:22rem; }
+table.wide { min-width:44rem; }
+table.turn td, table.turn th { padding-inline:.3rem; }
+table.compare td:first-child a { font-weight:800; font-size:1.05rem; text-decoration:none; }
+table.compare td:first-child a:hover { text-decoration:underline; }
+table.weapons td:last-child { white-space:nowrap; }
+.sub { font-weight:400; color:var(--muted); font-size:.85em; }
+.nw { white-space:nowrap; }
+.legend { display:grid; grid-template-columns:2.2rem 1fr; gap:.15rem .4rem; margin:.8rem 0 0; font-size:.92rem; color:var(--muted); max-width:48rem; }
+.legend dt { font-weight:800; color:var(--ink); margin:0; }
+.legend dd { margin:0; }
+.spell-index { display:grid; grid-template-columns:repeat(auto-fill, minmax(11.5rem, 1fr)); gap:.2rem 1.6rem; margin-top:.4rem; }
+.spell-index h3 { font-size:.95rem; margin:.9rem 0 .25rem; padding-bottom:.15rem; border-bottom:1px solid var(--line); }
+.spell-index h3 a { color:var(--accent); text-decoration:none; }
+.spell-index ol { list-style:none; margin:0; padding:0; font-size:.95rem; }
+.spell-index li a { color:var(--ink); text-decoration:none; }
+.spell-index li a:hover { color:var(--accent); text-decoration:underline; }
+.spell { padding:.75rem 0 .8rem; border-bottom:1px solid var(--line); max-width:48rem; }
+.spell h3 { margin:0; font-size:1.12rem; }
+.spell h3 .sub { margin-inline-start:.35rem; }
+.spell .rev { font-size:.8rem; font-weight:700; color:var(--accent); margin-inline-start:.5rem; }
+.spell .meta { display:flex; flex-wrap:wrap; gap:.1rem 1.4rem; color:var(--muted); font-size:.9rem; margin:.1rem 0 .3rem; }
+.spell p { margin:0 0 .35rem; }
+.spell p:last-child { margin-bottom:0; }
+.spell .reverse b { color:var(--accent); margin-inline-end:.3rem; }
+.spell .tbl { margin:.2rem 0 .5rem; }
+.spell-tbl { width:auto; min-width:16rem; }
+.spell:target h3 { color:var(--accent); }
+.monster { padding:.9rem 0 1rem; border-bottom:1px solid var(--line); max-width:52rem; }
+.monster h3 { margin:0 0 .35rem; font-size:1.15rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .4rem; }
+.monster h3 .pg { margin-inline-start:auto; font-weight:400; font-size:.82rem; color:var(--muted); }
+.monster:target h3 { color:var(--accent); }
+.monster p { margin:.45rem 0 0; }
+.stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:0 1.4rem; margin:0; font-size:.93rem; }
+.stats div { display:flex; gap:.6rem; border-bottom:1px solid var(--line); padding:.14rem 0; }
+.stats dt { color:var(--muted); min-width:6.6rem; flex:none; }
+.stats dd { margin:0; }
+table.mstats { font-size:.9rem; }
+table.mstats th:not(:first-child) { color:var(--accent); }
+table.mstats td:first-child { white-space:nowrap; width:7rem; }
+table.mstats td:first-child b { font-weight:400; color:var(--muted); }
+table.mstats + .tbl, .tbl + .tbl { margin-top:.6rem; }
+@media (max-width:38rem) { table.mstats td:not(:first-child) { min-width:7.5rem; } }
+.rules { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:.4rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.rules dt { font-weight:700; margin:0; }
+.rules dd { margin:0; }
+.rolls { list-style:none; margin:.3rem 0 1rem; padding:0; columns:13rem; column-gap:1.6rem; font-size:.93rem; }
+.cols { list-style:none; margin:.3rem 0 1rem; padding:0; columns:10rem; column-gap:1.6rem; font-size:.93rem; }
+.cols li { break-inside:avoid; padding:.08rem 0; }
+.rolls li { break-inside:avoid; display:flex; gap:.6rem; padding:.08rem 0; }
+.rolls .roll { color:var(--muted); min-width:3.2rem; flex:none; font-variant-numeric:tabular-nums; }
+.rolls a { color:var(--ink); text-decoration:none; }
+.rolls a:hover { color:var(--accent); text-decoration:underline; }
+.rolls .code { color:var(--muted); }
+.gen { display:grid; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); gap:0 1.6rem; align-items:start; }
+table.rolltbl, table.desc { font-size:.92rem; }
+table.byhd { font-size:.88rem; }
+table.byhd td:nth-child(2), table.byhd td:nth-child(3), table.byhd td:nth-child(7) { white-space:nowrap; }
+table.byhd td:first-child { min-width:9rem; }
+table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
+.hd-index { line-height:1.9; }
+table.rolltbl td .num-ltr { white-space:nowrap; }
+table.ttypes td { white-space:nowrap; }
+table.ttypes td:last-child { white-space:normal; min-width:9rem; }
+table.ttypes .nil { color:var(--muted); }
+table.desc td.r { white-space:nowrap; color:var(--muted); width:3.6rem; }
+table.desc td.pg { color:var(--muted); width:2.4rem; }
+table.desc .sub { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+table.desc tr:target td { background:var(--band); }
+table.desc tr:target b { color:var(--accent); }
+.formula { margin:.4rem 0 .2rem; padding:.55rem .9rem; border-inline-start:3px solid var(--accent); background:var(--band); font-weight:700; max-width:48rem; }
+.example { margin:.7rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.example b { color:var(--accent); }
+table.tactics td.c { white-space:nowrap; }
+.tac { display:inline-flex; gap:.3em; }
+.tac i { font-style:normal; color:var(--muted, #888); }
+.pair { display:flex; flex-wrap:wrap; gap:0 2rem; align-items:flex-start; }
+.steps { margin:.4rem 0 1rem; padding-inline-start:1.4rem; display:grid; gap:.35rem; max-width:52rem; font-size:.95rem; }
+.steps li::marker { color:var(--accent); font-weight:700; }
+table.wild { font-size:.88rem; }
+table.wild th:not(:first-child), table.wild td:not(:first-child) { min-width:4.6rem; }
+table.wild td:first-child, table.atk td:first-child { color:var(--muted); white-space:nowrap; }
+table.wild a, #dungeon table a { color:var(--ink); text-decoration:none; }
+table.wild a:hover, #dungeon table a:hover { color:var(--accent); text-decoration:underline; }
+table.atk { font-size:.84rem; }
+table.atk th, table.atk td { padding:.2rem .3rem; text-align:center; white-space:nowrap; }
+table.atk th:first-child, table.atk td:first-child { text-align:start; position:sticky; inset-inline-start:0; background:var(--paper); }
+table.atk + .tbl, .tbl + .tbl { margin-top:.6rem; }
+table.mastery { font-size:.9rem; }
+table.mastery tr.group th { text-align:start; font-weight:400; padding-top:.9rem; }
+table.mastery tr.group th b { font-size:1.02rem; }
+table.mastery td:first-child { color:var(--muted); width:2.6rem; }
+table.mastery .ps { display:block; white-space:nowrap; }
+table.mastery .def { white-space:nowrap; }
+.star { color:var(--accent); font-size:.8em; }
+ul.skills { list-style:none; margin:.2rem 0 0; padding:0; columns:2; column-gap:1rem; }
+ul.skills li { padding:.1rem 0; break-inside:avoid; }
+.rules dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.82rem; }
+.rules dt .en-name { direction:ltr; unicode-bidi:isolate; }
+h3[id^="sub"] { scroll-margin-top:1rem; }
+@media (max-width:38rem) { .rules { grid-template-columns:1fr; gap:0 0; } .rules dd { margin-bottom:.4rem; }
+  table.desc td:nth-child(3) { min-width:13rem; } }
+.toc .brand { display:block; color:var(--ink); text-decoration:none; font-weight:800; font-size:1.15rem; line-height:1.15; }
+.toc .brand span { display:block; color:var(--muted); font-weight:400; font-size:.8rem; }
+.toc .brand:hover { color:var(--accent); }
+.search { margin:1rem 0 .4rem; }
+.search input { width:100%; font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:0;
+  border-bottom:1.5px solid var(--rule); padding:.35rem .1rem; border-radius:0; }
+.search input:focus { outline:none; border-bottom-color:var(--accent); }
+.search input::placeholder { color:var(--muted); }
+.results { list-style:none; margin:.4rem 0 0; padding:0; }
+.results li a { display:block; padding:.4rem .3rem; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.results li a:hover, .results li a.on { background:var(--hover); }
+.results .t { font-weight:700; }
+.results .k { display:block; color:var(--muted); font-size:.78rem; }
+.results .x { display:block; color:var(--muted); font-size:.84rem; line-height:1.35; margin-top:.1rem; }
+.results mark { background:none; color:var(--accent); font-weight:700; }
+.results .none { color:var(--muted); font-size:.9rem; padding:.4rem 0; }
+.searching .menu { display:none; }
+section:target > h2, h3:target { color:var(--accent); }
+.list { list-style:none; margin:0; padding:0; }
+.item { display:grid; grid-template-columns:10rem 1fr auto; gap:.25rem 1.4rem; align-items:baseline;
+  padding:.9rem .2rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.item:hover, .item:focus-visible { background:var(--hover); outline:none; }
+.item:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+/* a character sheet row holds two links (book THAC0 and ascending AC), so the row itself is not a link */
+.item.sheet:hover { background:none; }
+.item.sheet a.name { color:inherit; text-decoration:none; }
+.item.sheet .go { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; justify-content:flex-end; }
+.item.sheet .go a { color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }
+.item.sheet a:hover, .item.sheet a:focus-visible { border-bottom-color:var(--accent); outline:none; }
+.item .name { font-weight:800; font-size:1.3rem; line-height:1.15; }
+.item .name .en { display:block; font-weight:400; font-size:.78rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; text-align:right; }
+.item .desc { margin:0; }
+.item .meta { grid-column:2; margin:0; color:var(--muted); font-size:.88rem; }
+.item .meta b { color:var(--ink); font-weight:600; }
+.item .go { grid-row:1 / span 2; grid-column:3; align-self:center; color:var(--accent); font-weight:700; white-space:nowrap; font-size:.92rem; }
+.howto { margin-top:1.2rem; }
+.howto h3 { margin-top:0; }
+.howto ol { margin:0; padding-inline-start:1.2rem; color:var(--muted); display:grid; gap:.2rem; }
+.howto b { color:var(--ink); }
+footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
+footer a { color:var(--accent); }
+footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+footer .offline { margin:.5rem 0 0; }
+.icon-btn { display:none; }
+.bar { display:flex; align-items:flex-start; gap:.2rem; }
+.bar .brand { flex:1; }
+.theme-btn { display:inline-grid; place-items:center; width:2.2rem; height:2.2rem; padding:0; border:0; background:none;
+  color:var(--muted); cursor:pointer; flex:none; }
+.theme-btn:hover, .theme-btn:focus-visible { color:var(--accent); outline:none; }
+.theme-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+.theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display:none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display:block; }
+/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
+@media (max-width:64rem) { .layout { grid-template-columns:12.5rem minmax(0, 1fr); gap:1.75rem; } }
+@media (max-width:46rem) {
+  .layout { grid-template-columns:1fr; gap:1.4rem; padding-top:0; }
+  .toc { position:sticky; top:0; z-index:10; max-height:none; overflow:visible; background:var(--paper);
+    margin:0 -1.25rem; padding:.55rem 1.25rem; border-inline-end:0; border-bottom:1px solid var(--line); }
+  .bar { align-items:center; }
+  .theme-btn { width:2.6rem; height:2.6rem; color:var(--ink); }
+  .bar .brand { flex:1; font-size:1.05rem; }
+  .bar .brand span { font-size:.74rem; }
+  .icon-btn { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; border:0;
+    background:none; color:var(--ink); cursor:pointer; }
+  .icon-btn:hover, .icon-btn:focus-visible { color:var(--accent); outline:none; }
+  .icon-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .menu-btn .i-close, .toc.open .menu-btn .i-menu { display:none; }
+  .toc.open .menu-btn .i-close { display:block; }
+  .toc.open .search-btn { visibility:hidden; }
+  .drawer { display:none; }
+  /* align-self:start (from the grid) would size a fixed grid child to its content, so set the height outright */
+  .toc.open { position:fixed; inset:0; align-self:stretch; height:100vh; height:100dvh; margin:0; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; border:0; overscroll-behavior:contain; }
+  .toc.open .bar { border-bottom:1.5px solid var(--rule); padding-bottom:.55rem; }
+  .toc.open .drawer { display:block; padding-bottom:3rem; }
+  .toc li a { padding:.42rem 0; font-size:1.05rem; }
+  .toc ol.here a { font-size:.95rem; padding:.3rem 0; }
+  .toc h2 { margin-top:1.3rem; }
+  body.locked { overflow:hidden; }
+  header { padding-top:.4rem; }
+}
+@media (max-width:38rem) {
+  .item { grid-template-columns:1fr auto; gap:.2rem 1rem; }
+  .item .name { grid-column:1; }
+  .item .go { grid-row:1; grid-column:2; align-self:baseline; }
+  .item .desc, .item .meta { grid-column:1 / -1; }
+  .item.sheet .go { grid-row:auto; grid-column:1 / -1; justify-content:flex-start; }
+}
+@media (max-width:34rem) {
+  .facts { grid-template-columns:1fr; }
+  .facts dt { border-bottom:0; padding-bottom:0; }
+  table.narrow { min-width:0; width:100%; }
+}
+/* thief skill points (thiefpoints.js) */
+table.tp-alloc { border-collapse:collapse; font-size:.9rem; }
+table.tp-alloc th, table.tp-alloc td { border-bottom:1px solid var(--line); padding:.2rem .25rem; text-align:center; }
+table.tp-alloc thead th { font-size:.78rem; line-height:1.2; vertical-align:bottom; }
+table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:0; padding:.1rem .2rem; text-align:center; }
+table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
+#tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
+#tp .muted { color:var(--muted); }
+/* Encumbrance calculator (encumbrance.js) */
+.enc-wide { flex:1 1 16rem; }
+.enc-wide select, .enc-wide input { width:100%; }
+.npc-ctl input { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .5rem; }
+.npc-ctl input[type=number] { width:5.5em; }
+.npc-ctl input:focus, .npc-ctl select:focus { outline:none; border-color:var(--accent); }
+table.enc-items input, table.enc-coins input { font:inherit; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:0; padding:.1rem .3rem; width:5em; }
+table.enc-items input.enc-n { width:100%; min-width:10rem; }
+table.enc-items input:focus, table.enc-coins input:focus { outline:none; border-color:var(--accent); }
+table.enc-items .enc-note { display:block; color:var(--muted); font-size:.82rem; }
+table.enc-items td.enc-cn, table.enc-coins td:last-child { font-weight:700; }
+table.enc-items tr.worn td.enc-cn { color:var(--muted); font-weight:400; text-decoration:line-through; }
+button.enc-x { font:inherit; color:var(--muted); background:none; border:0; cursor:pointer; padding:.1rem .4rem; }
+button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
+.enc-big { font-size:1.5rem; color:var(--accent); }
+.enc-sum .muted, #enc-t-next .muted { color:var(--muted); }
+#enc-bands tr.on td { background:var(--hover); font-weight:800; box-shadow:inset 0 -1.5px 0 var(--accent); }
+#enc-msg:empty { display:none; }
+@media (max-width:560px) {
+  table.enc-items th, table.enc-items td { padding-inline:.15rem; }
+  table.enc-items input { width:3.4em; padding-inline:.15rem; }
+  table.enc-items input.enc-n { min-width:6.5rem; }
+  table.enc-items th { font-size:.78rem; }
+}
+@media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
+/* Character creation wizard (wizard.js) */
+.wz-dice { letter-spacing:.15em; }
+.wz-dice s { color:var(--muted); }
+td.wz-move { white-space:nowrap; }
+td.wz-move button, table.wz-cls button, table.wz-adj button { font:inherit; font-size:.9rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; padding:.15rem .55rem; cursor:pointer; }
+td.wz-move button:disabled, table.wz-adj button:disabled { color:var(--muted); border-color:var(--line); cursor:default; }
+table.wz-cls button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+table.wz-cls tr.on td { background:var(--hover); box-shadow:inset 0 -1.5px 0 var(--accent); }
+table.wz-cls tr.off td, .muted { color:var(--muted); }
+table.wz-adj tr.prime td:first-child { font-weight:700; }
+.wz-warn, tr.bad td { color:var(--accent); font-weight:700; }
+.wz-big { font-size:1.6rem; font-weight:800; margin:.1rem 0; }
+.wz-big .muted { font-size:1rem; font-weight:400; }
+label.wz-check { display:flex; gap:.4rem; align-items:center; margin:.3rem 0; }
+#wz-shop-msg:empty, #wz-done:empty { display:none; }
+.wz-card { border:1.5px solid var(--rule); padding:.8rem 1rem; }
+.wz-card header h3 { margin:0; font-size:1.4rem; }
+.wz-card header p { margin:.1rem 0 .5rem; color:var(--muted); }
+.wz-cols { display:grid; grid-template-columns:auto 1fr; gap:1.2rem; align-items:start; }
+.wz-cols table { margin-bottom:.5rem; }
+.wz-card h4 { margin:.6rem 0 .2rem; }
+.wz-gear { columns:2; margin:0; padding-inline-start:1.2rem; }
+.wz-card p { margin:.3rem 0; }
+.wz-log { margin:0; padding-inline-start:1.4rem; font-size:.9rem; }
+.wz-log li { padding:.15rem 0; border-bottom:1px solid var(--line); }
+@media (max-width:640px) { .wz-cols { grid-template-columns:1fr; } .wz-gear { columns:1; } }
+@media print {
+  html.wz-printing body > :not(.layout), html.wz-printing .layout > :not(main), html.wz-printing main > :not(#card),
+  html.wz-printing #card > h2 { display:none !important; }
+  html.wz-printing .wz-card { border:0; padding:0; }
+}
+/* Treasure roller (treasureroll.js) */
+.tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
+.tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.tr-letters .tr-lab { font-size:.85rem; color:var(--muted); font-weight:700; width:3.6rem; }
+.tr-letters button { font:inherit; font-weight:700; min-width:2.3rem; padding:.3rem .5rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.tr-letters button:hover { background:var(--hover); }
+.tr-letters button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label.tr-check { display:flex; gap:.4rem; align-items:center; font-weight:400; color:var(--ink); }
+.tr-res { margin-top:1rem; }
+.tr-head { font-size:1.4rem; margin:0; }
+.tr-sub { color:var(--muted); font-weight:400; font-size:.9rem; }
+.tr-total { margin:.2rem 0 .6rem; }
+.tr-res h4 { margin:1.1rem 0 .3rem; font-size:1rem; }
+.tr-nil { color:var(--muted); }
+.tr-magic { margin:0; padding-inline-start:1.4rem; }
+.tr-magic li { padding:.3rem 0; border-bottom:1px solid var(--line); }
+.tr-magic li.cursed { box-shadow:inset 2px 0 0 var(--accent); }
+.tr-kind { color:var(--muted); }
+.tr-notes { display:block; color:var(--muted); font-size:.9rem; }
+@media print { .tr-letters, .tr-letters + .npc-ctl, .tr-letters + .npc-ctl + .note, #history { display:none; } }
+/* Encounter roller (encounterroll.js) */
+.er-where { display:flex; gap:0; margin:.4rem 0 .6rem; }
+.er-where button { font:inherit; font-weight:700; padding:.3rem 1rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.er-where button + button { border-inline-start:0; }
+.er-where button:hover { background:var(--hover); }
+.er-where button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label[hidden] { display:none; }
+.er-res .tr-total { color:var(--muted); font-size:.9rem; }
+.er-res .facts { margin-bottom:.8rem; }
+.er-react { margin:0; padding-inline-start:1.2rem; }
+.er-end { margin:.2rem 0 0; font-weight:700; }
+.er-again { margin-top:.4rem; }
+.er-sum { margin-top:.5rem; }
+.er-sum summary { cursor:pointer; color:var(--accent); }
+.er-sum p { margin:.3rem 0 0; }
+@media print { .er-where, .er-where + .npc-ctl, .er-where + .npc-ctl + .note, .er-again, #history { display:none; } }
+/* Known World calendar (calendar.js) */
+.cal-date { font-size:1.6rem; font-weight:800; margin:.2rem 0 0; }
+.cal-sub { color:var(--muted); margin:.1rem 0 .4rem; }
+.cal-w:empty, .cal-eff:empty, .cal-warn:empty, .cal-notices:empty { display:none; }
+.cal-notices { margin:.4rem 0; padding:.4rem 1.2rem; border-inline-start:2px solid var(--accent); background:var(--band); }
+.cal-notices li { margin:.15rem 0; }
+.cal-mhead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-top:.4rem; }
+.cal-mhead h3 { margin:0; text-align:center; }
+.cal-mhead > div { text-align:center; }
+.cal-mhead button { font:inherit; font-size:.9rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .6rem; cursor:pointer; }
+.cal-mhead button:hover { background:var(--hover); }
+.cal-en { color:var(--muted); font-weight:400; font-size:.85rem; }
+table.cal-grid { width:100%; table-layout:fixed; border-collapse:collapse; }
+table.cal-grid th { font-size:.78rem; color:var(--muted); font-weight:700; padding:.2rem .1rem; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; }
+table.cal-grid td { padding:0; border:1px solid var(--line); }
+table.cal-grid button { display:grid; align-content:start; gap:.05rem; width:100%; min-height:4.2rem; font:inherit;
+  text-align:start; color:var(--ink); background:var(--paper); border:0; padding:.25rem .3rem; cursor:pointer; }
+table.cal-grid button:hover { background:var(--hover); }
+table.cal-grid button.today { box-shadow:inset 0 0 0 2px var(--accent); }
+table.cal-grid button[aria-pressed="true"] { background:var(--hover); box-shadow:inset 0 -3px 0 var(--accent); }
+table.cal-grid button.today[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); }
+.cal-n { font-weight:800; }
+button.hol .cal-n { color:var(--accent); }
+.cal-wx { font-size:.78rem; }
+.cal-mk { font-size:.7rem; color:var(--accent); }
+.cal-day { margin-top:.6rem; padding-top:.4rem; border-top:1.5px solid var(--rule); }
+.cal-day h3 { margin:.2rem 0; }
+.cal-how { display:block; color:var(--muted); font-size:.85rem; }
+.cal-note-l { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; margin-top:.5rem; }
+.cal-note-l textarea { font:inherit; font-size:1rem; font-weight:400; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.35rem .5rem; resize:vertical; }
+label.cal-hol { margin-top:.4rem; }
+.cal-when { border-inline-start:2px solid transparent; padding-inline-start:.7rem; }
+.cal-when.now { border-color:var(--accent); background:var(--band); }
+.cal-events, .cal-log { list-style:none; margin:0; padding:0; }
+.cal-events li, .cal-log li { padding:.35rem 0; border-bottom:1px solid var(--line); }
+.cal-events li.now { box-shadow:inset 2px 0 0 var(--accent); padding-inline-start:.5rem; font-weight:700; }
+.cal-events li.past { color:var(--muted); }
+.cal-events .cal-none { color:var(--muted); }
+.cal-em { display:inline-block; min-width:6.5rem; font-weight:700; }
+.cal-events .cal-how { display:inline; margin-inline-start:.4rem; }
+.cal-moon:empty, .cal-hday:empty { display:none; }
+.cal-hday { margin:.2rem 0 .5rem; padding-inline-start:.6rem; border-inline-start:2px solid var(--accent); }
+.cal-hday p { margin:.15rem 0; }
+button.kh .cal-n { color:var(--accent); }
+.cal-nat { margin:.2rem 0 .6rem; }
+.cal-nat summary { cursor:pointer; color:var(--accent); font-weight:700; font-size:.9rem; }
+#cal-nat-sum { color:var(--muted); font-weight:400; }
+.cal-nats { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin-top:.4rem; }
+.cal-hn { font-size:.7rem; font-weight:700; color:var(--accent); line-height:1.15; }
+.cal-moon { margin:.2rem 0 .5rem; }
+.cal-moon ul { margin:.2rem 0 0; padding-inline-start:1.2rem; }
+svg.cal-ph { width:.85em; height:.85em; vertical-align:-.08em; margin-inline-end:.3em; }
+svg.cal-ph circle { fill:none; stroke:currentColor; stroke-width:1.2; }
+svg.cal-ph path { fill:currentColor; }
+.cal-dis { color:var(--accent); font-weight:700; font-size:.85rem; }
+.cal-kind { color:var(--muted); font-size:.85rem; }
+.cal-warn { color:var(--accent); font-weight:700; }
+.cal-text { display:block; white-space:pre-wrap; }
+.cal-two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+@media (max-width:560px) {
+  .cal-two { grid-template-columns:1fr; }
+  table.cal-grid th { font-size:.62rem; }
+  table.cal-grid button { min-height:3.6rem; padding:.2rem .15rem; }
+  .cal-wx { font-size:.66rem; }
+  .cal-mk { font-size:.6rem; }
+}
+@media print { .cal-steps, .cal-steps ~ .npc-ctl, .cal-mhead button, #month .npc-tools, .cal-day .npc-ctl,
+  #dominion .npc-ctl, #log .npc-ctl, .enc-x { display:none; } }
+/* NPC generator (npcgen.js) */
+.npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
+.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
+.npc-ctl select, .npc-ctl button { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.3rem .7rem; }
+.npc-ctl button { cursor:pointer; }
+.npc-ctl button:hover { background:var(--hover); }
+.npc-ctl button.primary { background:var(--accent); border-color:var(--accent); color:var(--paper); font-weight:700; }
+.npc { margin-top:1.4rem; }
+.npc-name { font-size:1.6rem; margin:0; }
+.npc-line { color:var(--muted); margin:.1rem 0 .6rem; }
+.npc .facts { border-top:1.5px solid var(--rule); }
+.npc-abil { display:inline-flex; flex-wrap:wrap; gap:.1rem 1rem; }
+.rr { font:inherit; font-size:.9rem; line-height:1; color:var(--muted); background:none; border:0; padding:.1rem .35rem;
+  margin-inline-start:.3rem; cursor:pointer; vertical-align:baseline; }
+.rr:hover, .rr:focus-visible { color:var(--accent); }
+.npc-secret summary { cursor:pointer; color:var(--accent); }
+.npc-secret[open] summary { color:var(--muted); font-size:.85rem; }
+.npc-secret p { margin:.2rem 0 0; }
+.npc-list { list-style:none; margin:0; padding:0; }
+.npc-list > li { border-bottom:1px solid var(--line); padding:.5rem 0; }
+.npc-list summary { cursor:pointer; }
+.npc-list summary .npc-line { display:inline; margin-inline-start:.5rem; font-size:.92rem; }
+.npc-list .npc { margin-top:.4rem; }
+.npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
+.npc-tools { margin:.5rem 0 0; font-size:.9rem; }
+button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+@media print {
+  .npc-ctl, .npc-ctl + .note, .rr, .npc-tools { display:none; }
+  .npc-secret summary { display:none; }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ink:#000; --muted:#444; --paper:#fff; --line:#bbb; --rule:#000; --accent:#7b2a1c; --hover:transparent; }
+  @page { size:A4; margin:14mm 12mm; }
+  body { font-size:10pt; }
+  .toc, .onpage, footer { display:none; }
+  .layout { display:block; padding:0; max-width:none; }
+  main { max-width:none; }
+  .tbl { overflow:visible; }
+  table { font-size:8.5pt; }
+  td { padding:.1rem .3rem; }
+  tr, .facts dd, .facts dt { break-inside:avoid; }
+  section > h2, h3 { break-after:avoid; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="אוגדן הכללים">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
+</head>
+<body>
+<div class="layout has-onpage">
+  <nav class="toc" id="toc" aria-label="תוכן">
+    <div class="bar">
+      <a class="brand" href="../index.html">אוגדן הכללים<span>ספר עזר ודפי רישום בעברית</span></a>
+      <button class="theme-btn" type="button" aria-label="מעבר בין רקע בהיר לכהה"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-moon"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></button>
+      <button class="icon-btn search-btn" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-search"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button class="icon-btn menu-btn" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-close"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer" id="drawer">
+      <div class="search" role="search">
+        <input id="q" type="search" data-root="../" placeholder="חיפוש: לחש, מפלצת, נשק…" aria-label="חיפוש באתר" autocomplete="off" spellcheck="false">
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <div class="menu"><details class="folder"><summary><h2>כלים למנחה</h2></summary><ol><li><a href="calendar.html">לוח השנה של העולם המוכר</a></li><li><a href="encounter-roller.html">מגלגל היתקלויות</a></li><li><a href="treasure-roller.html">מגלגל אוצר</a></li><li><a href="npc-generator.html">מחולל דב״שים</a></li><li><a href="../sheets/monster-cards.html">קלפי מפלצות</a></li><li><a href="../sheets/referee-screen.html">מסך שליט המבוך</a></li><li><a href="../sheets/turn-tracker.html">מעקב זמן במבוך</a></li></ol></details><details class="folder" open><summary><h2>כלים לשחקן</h2></summary><ol><li><a href="character-wizard.html" aria-current="page">אשף יצירת דמות</a><ol class="here"><li><a href="#roll">1. גלגול התכונות</a></li><li><a href="#class">2. בחירת מקצוע</a></li><li><a href="#adjust">3. התאמת התכונות</a></li><li><a href="#hp">4. נקודות פגיעה וכסף</a></li><li><a href="#shop">5. ציוד</a></li><li><a href="#extras">6. נשק, לחשים, שפות ומיומנויות</a></li><li><a href="#details">7. שם, נטייה ומראה</a></li><li><a href="#finish">8. סיום</a></li><li><a href="#card">הכרטיס</a></li><li><a href="#log">יומן הגלגולים</a></li><li><a href="#rules">מאיפה זה בא</a></li></ol></li><li><a href="encumbrance.html">מחשבון עומס</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li></ol></details><details class="folder"><summary><h2>דפי דמות</h2></summary><ol><li><a href="../sheets/cleric.html">כוהן</a></li><li><a href="../sheets/fighter.html">לוחם</a></li><li><a href="../sheets/magic-user.html">קוסם</a></li><li><a href="../sheets/thief.html">גנב</a></li><li><a href="../sheets/dwarf.html">גמד</a></li><li><a href="../sheets/elf.html">אלף</a></li><li><a href="../sheets/halfling.html">זוטון</a></li><li><a href="../sheets/druid.html">דרואיד</a></li><li><a href="../sheets/mystic.html">מיסטיקן</a></li></ol></details><h2>פרק 1 · צעדים ביצירת דמות</h2><ol><li><a href="creation.html">יצירת דמות</a></li><li><a href="character-wizard.html" aria-current="page">אשף יצירת דמות</a><ol class="here"><li><a href="#roll">1. גלגול התכונות</a></li><li><a href="#class">2. בחירת מקצוע</a></li><li><a href="#adjust">3. התאמת התכונות</a></li><li><a href="#hp">4. נקודות פגיעה וכסף</a></li><li><a href="#shop">5. ציוד</a></li><li><a href="#extras">6. נשק, לחשים, שפות ומיומנויות</a></li><li><a href="#details">7. שם, נטייה ומראה</a></li><li><a href="#finish">8. סיום</a></li><li><a href="#card">הכרטיס</a></li><li><a href="#log">יומן הגלגולים</a></li><li><a href="#rules">מאיפה זה בא</a></li></ol></li></ol><h2>פרק 2 · סוגי דמויות</h2><ol><li><a href="classes.html">במבט אחד</a></li><li><a href="cleric.html">כוהן</a></li><li><a href="fighter.html">לוחם</a></li><li><a href="magic-user.html">קוסם</a></li><li><a href="thief.html">גנב</a></li><li><a href="dwarf.html">גמד</a></li><li><a href="elf.html">אלף</a></li><li><a href="halfling.html">זוטון</a></li><li><a href="cleric.html#druid">דרואיד</a></li><li><a href="mystic.html">מיסטיקן</a></li></ol><h2>פרק 3 · לחשים</h2><ol><li><a href="spells-cleric.html">לחשי כוהנים</a></li><li><a href="spells-druid.html">לחשי דרואידים</a></li><li><a href="spells-magic-user.html">לחשי קוסמים</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li></ol><h2>פרק 4 · ציוד</h2><ol><li><a href="equipment.html">ציוד ומחירים</a></li><li><a href="weapons-armor.html">תיאורי נשק ושריון</a></li></ol><h2>פרק 5 · יכולות נוספות לדמויות</h2><ol><li><a href="mastery.html">מומחיות בנשק</a></li><li><a href="skills.html">מיומנויות כלליות</a></li></ol><h2>פרק 6 · תנועה</h2><ol><li><a href="movement.html">תנועה</a></li><li><a href="encumbrance.html">מחשבון עומס</a></li></ol><h2>פרק 7 · היתקלות והתחמקות</h2><ol><li><a href="encounters.html">היתקלויות והתחמקות</a></li><li><a href="encounter-roller.html">מגלגל היתקלויות</a></li></ol><h2>פרק 8 · קרב</h2><ol><li><a href="combat.html">קרב</a></li></ol><h2>פרק 9 · קרב המוני</h2><ol><li><a href="war-machine.html">חוקי מכונת המלחמה</a></li><li><a href="../sheets/army.html">דף הצבא</a></li><li><a href="siege.html">מצור ומכונת המצור</a></li></ol><h2>פרק 10 · ניסיון</h2><ol><li><a href="experience.html">ניסיון</a></li></ol><h2>פרק 11 · דמויות בלא שחקן</h2><ol><li><a href="npcs.html">מלווים, שכירי חרב ומומחים</a></li></ol><h2>פרק 12 · מבצרים ושליטה</h2><ol><li><a href="strongholds.html">בניית מבצרים</a></li><li><a href="../sheets/dominion.html">דומיניון</a></li><li><a href="calendar.html">לוח השנה</a></li></ol><h2>פרק 13 · הוראות לשליט המבוך</h2><ol><li><a href="procedures.html">בדיקות, מצבים מיוחדים ונהלים</a></li></ol><h2>פרק 14 · מפלצות</h2><ol><li><a href="monster-rules.html">קריאת תיאורי המפלצות</a></li><li><a href="monsters.html">מפלצות</a></li><li><a href="monsters-by-hd.html">מפלצות לפי קוביות פגיעה</a></li><li><a href="monster-variants.html">שינוי מפלצות, שאמאנים ואל־מתים</a></li><li><a href="../sheets/monster-cards.html">קלפי מפלצות</a></li></ol><h2>פרק 16 · אוצר</h2><ol><li><a href="treasure.html">סוגי אוצר וערכים</a></li><li><a href="treasure-roller.html">מגלגל אוצר</a></li><li><a href="magic-items.html">חפצי קסם</a></li><li><a href="magic-weapons.html">נשק ושריון קסומים</a></li><li><a href="magic-making.html">עתקים ויצירת קסם</a></li></ol><h2>פרק 17 · ניהול מערכה</h2><ol><li><a href="campaign.html">ניהול מערכה</a></li></ol><h2>פרק 18 · מישורי הקיום</h2><ol><li><a href="planes.html">מישורי הקיום</a></li></ol><h2>פרק 19 · חוקים משתנים</h2><ol><li><a href="variant-rules.html">חוקים משתנים</a></li></ol><h2>נספח 1 · עולם המשחק של מו״ד</h2><ol><li><a href="world.html">עולם המשחק של מו״ד</a></li><li><a href="calendar.html">לוח השנה</a></li></ol><h2>נספח 2 · המרה למשחק מו״ד מורחב</h2><ol><li><a href="race-class.html">גזע ומקצוע בנפרד</a></li></ol><h2>תוספות · לא מתוך הספר</h2><ol><li><a href="ascending-ac.html">דרג״ש עולה</a></li><li><a href="thief-options.html">חיזוק הגנב</a></li><li><a href="adventures.html">הרפתקאות קלסיות</a></li></ol></div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">תוספות · לא מתוך הספר</p>
+      <h1>אשף יצירת דמות <span class="en" lang="en">Character Creation Wizard</span></h1>
+      <p class="lead">יוצרים דמות לפי צעדי הספר: מגלגלים תכונות, רואים אילו מקצועות פתוחים, מתאימים תכונות, מגלגלים נקודות פגיעה וכסף וקונים ציוד. בסוף האשף ממלא את דף הדמות, שומר את הציוד במחשבון העומס ומדפיס כרטיס עם כל מה שכותבים בעיפרון.</p>
+    </header>
+    <section id="roll"><h2>1. גלגול התכונות</h2><div class="er-where" role="group" aria-label="דרך הגלגול"><button type="button" data-method="order"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span> לפי הסדר</button><button type="button" data-method="arrange"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span> ולסדר</button><button type="button" data-method="4d6"><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span>, בלי הנמוכה</button></div><p class="note" id="wz-method-note"></p><div class="npc-ctl"><button type="button" class="primary" id="wz-roll">גלגול התכונות</button><button type="button" id="wz-restart">התחלה מחדש</button></div><div id="wz-abilities"></div></section><section id="class"><h2>2. בחירת מקצוע</h2><div id="wz-classes"></div></section><section id="adjust"><h2>3. התאמת התכונות</h2><div id="wz-adjust"></div></section><section id="hp"><h2>4. נקודות פגיעה וכסף</h2><div id="wz-hp"></div></section><section id="shop"><h2>5. ציוד</h2><div id="wz-shop"></div></section><section id="extras"><h2>6. נשק, לחשים, שפות ומיומנויות</h2><div id="wz-extras"></div></section><section id="details"><h2>7. שם, נטייה ומראה</h2><div id="wz-details"></div></section><section id="finish"><h2>8. סיום</h2><div id="wz-finish"></div></section><section id="card"><h2>הכרטיס</h2><div id="wz-card"></div></section><section id="log"><h2>יומן הגלגולים</h2><ol id="wz-log" class="wz-log"></ol><script>window.WZ_DATA={"abilities":["כוח","תבונה","חוכמה","זריזות","כושר","כריזמה"],"short":["כח","תב","חכ","זר","כש","כר"],"classes":[{"key":"cleric","file":"cleric.html","name":"כוהן","prime":[2],"need":{},"hd":6,"xp":"one","armor":"any","weapons":"blunt","choices":2,"spells":0,"langs":[],"race":"דמויות אנושיות","page":14,"saves":[11,12,14,16,15],"note":"נשק קהה בלבד: בלי להב ובלי חוד.","aac":"cleric-aac.html","next":1500},{"key":"fighter","file":"fighter.html","name":"לוחם","prime":[0],"need":{},"hd":8,"xp":"one","armor":"any","weapons":"any","choices":4,"spells":0,"langs":[],"race":"דמויות אנושיות","page":16,"saves":[12,13,14,15,16],"note":"","aac":"fighter-aac.html","next":2000},{"key":"mu","file":"magic-user.html","name":"קוסם","prime":[1],"need":{},"hd":4,"xp":"one","armor":"none","weapons":"mu","choices":2,"spells":2,"langs":[],"race":"דמויות אנושיות","page":18,"saves":[13,14,13,16,15],"note":"פגיון בלבד. באישור שה״מ גם הכלים המסומנים ל (מטה, קלע, שוט ועוד).","aac":"magic-user-aac.html","next":2500},{"key":"thief","file":"thief.html","name":"גנב","prime":[3],"need":{},"hd":4,"xp":"one","armor":"leather","weapons":"thief","choices":2,"spells":0,"langs":[],"race":"דמויות אנושיות","page":19,"saves":[13,14,13,16,15],"note":"שריון עור בלבד, בלי מגן. כל נשק ביד אחת וכל כלי ירייה.","aac":"thief-aac.html","next":1200},{"key":"dwarf","file":"dwarf.html","name":"גמד","prime":[0],"need":{"4":9},"hd":8,"xp":"one","armor":"any","weapons":"dwarf","choices":0,"spells":0,"langs":["גמדית","נומית","גובלינית","קובולדית"],"race":"גמדים","page":22,"saves":[8,9,10,13,12],"note":"רואה חום בחושך (זיוונות); מגלה מלכודות ובנייה חדשה.","aac":"dwarf-aac.html","next":2200},{"key":"elf","file":"elf.html","name":"אלף","prime":[0,1],"need":{"1":9},"hd":6,"xp":"elf","armor":"any","weapons":"any","choices":0,"spells":2,"langs":["אלפית","נולית","הובגובלינית","אורקית"],"race":"אלפים","page":24,"saves":[12,13,13,15,15],"note":"רואה חום בחושך (זיוונות); מוצא דלתות סודיות; חסין לשיתוק של גועל.","aac":"elf-aac.html","next":4000},{"key":"halfling","file":"halfling.html","name":"זוטון","prime":[0,3],"need":{"3":9,"4":9},"hd":6,"xp":"halfling","armor":"any","weapons":"halfling","choices":0,"spells":0,"langs":[],"race":"זוטונים","page":26,"saves":[8,9,10,13,12],"note":"שריון ומגן בגודל של זוטון. <span class=\"num-ltr\">−2<\/span> לדרג״ש מול גדולים מאדם, <span class=\"num-ltr\">+1<\/span> להתקפה בכלי קליעים, <span class=\"num-ltr\">+1<\/span> ליוזמה.","aac":"halfling-aac.html","next":2000},{"key":"mystic","file":"mystic.html","name":"מיסטיקן","prime":[0,3],"need":{"2":13,"3":13},"hd":6,"xp":"mystic","armor":"none","weapons":"any","choices":2,"spells":0,"langs":[],"race":"דמויות אנושיות","page":29,"optional":true,"saves":[12,13,14,15,16],"note":"שה״מ מחליט אם יש מיסטיקנים במערכה. בלי שריון ובלי מגן; דירוג השריון מטבלת המיסטיקן.","aac":"mystic-aac.html","next":2000}],"saveNames":["קרן מוות / רעל","בדידי קסם","שיתוק / התאבנות","נשיפת דרקון","קנה / מטה / לחש"],"mysticAc":9,"thiefNames":["פתיחת מנעולים","מציאת מלכודות","פירוק מלכודות","טיפוס על קירות","תנועה חרישית","התחבאות בצללים","כיוס","שמיעת רחשים"],"thief1":[15,10,10,87,20,10,20,30],"shop":[{"label":"כלי נשק","items":[["גרזן מלחמה",700,60,"נזק 1ק8",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["גרזן יד",400,30,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["קשת קצרה",2500,20,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["קשת ארוכה",4000,30,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["רובה-קשת קל",3000,50,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["רובה-קשת כבד",5000,80,"נזק 2ק4",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["בלקג׳ק",500,5,"נזק 1ק2",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["אלת-עץ (נבוט)",300,50,"נזק 1ק4",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["פטיש הטלה",400,25,"נזק 1ק4",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["פטיש קרב",500,50,"נזק 1ק6",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["אלת-ברזל",500,30,"נזק 1ק6",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["מטה",500,40,"נזק 1ק6",{"cleric":1,"fighter":1,"mu":2,"thief":0,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["פגיון רגיל",300,10,"נזק 1ק4",{"cleric":0,"fighter":1,"mu":1,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["פגיון כסף",3000,10,"נזק 1ק4",{"cleric":0,"fighter":1,"mu":1,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["הלמן",700,150,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["כידון",100,20,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["רומח",1000,180,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["דקר",300,80,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["נשק-מוט",700,150,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["גרזן מוט",500,120,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["חנית",300,30,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קלשון",500,25,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["מגן מקורנן",1500,20,"נזק 1ק2",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["מגן סכינים",6500,70,"נזק 1ק4+1",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["מגן חרבות",20000,185,"נזק 1ק4+2",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["מגן קרני שנהב",20000,275,"נזק 1ק4+1",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["חרב קצרה",700,30,"נזק 1ק6",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["חרב רגילה",1000,60,"נזק 1ק8",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["חרב ממזרית",1500,80,"נזק 1ק6+1",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["חרב דו-ידנית",1500,100,"נזק 1ק10",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קנה נשיפה, עד 60 ס״מ",300,6,"",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קנה נשיפה, 60 ס״מ ויותר",600,15,"",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["בולה",500,5,"נזק 1ק2",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["אגרופן",500,10,"נזק 1ק3",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["קלע",200,20,"נזק 1ק4",{"cleric":1,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["רשת בינונית (2×2 מ׳)",360,36,"",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["שוט (3 מ׳)",100,10,"נזק 1ק2",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}]]},{"label":"תחמושת","items":[["20 חיצים",500,10.0,"לקשת",{}],["חץ מוכסף",500,0.5,"לקשת",{}],["30 קליעים",1000,10.0,"לרובה-קשת",{}],["קליע כסף",500,0.3333333333333333,"לרובה-קשת",{}],["30 אבני קלע",100,6.0,"לקלע",{}],["כדור מוכסף",500,0.2,"לקלע",{}],["5 חיצי מעוף",100,1.0,"לקנה נשיפה",{}]]},{"label":"שריון ומגן","items":[["שריון עור",2000,200,"דרג״ש 7",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":0},7],["שריון קשקשים",3000,300,"דרג״ש 6",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},6],["שריון שרשראות",4000,400,"דרג״ש 5",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},5],["שריון רצועות",5000,450,"דרג״ש 4",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},4],["שריון לוחות",6000,500,"דרג״ש 3",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},3],["חליפת שריון",25000,750,"דרג״ש 0",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},0],["מגן",1000,100,"דרג״ש −1",{"cleric":1,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":1,"mystic":0},-1]]},{"label":"ציוד הרפתקנות","items":[["אקוניטין",1000,1,"חבילה",{}],["אשפת חיצים",100,5,"לחיצים או לקליעים",{}],["בגדים, רגילים",50,20,"",{}],["בגדים, מעמד בינוני",500,20,"",{}],["בגדים, איכותיים",2000,20,"",{}],["בגדים, מהודרים",5000,30,"",{}],["גלימה קצרה",50,10,"",{}],["גלימה ארוכה",100,15,"",{}],["חבל",100,50,"17 מ׳ אורך",{}],["חגורה",20,5,"",{}],["יין",100,30,"ליטר, בלי הכד",{}],["יתד ברזל",10,5,"יתד אחד",{}],["יתדות ברזל",100,60,"12 יתדות",{}],["יתדות ופטיש עץ",300,10,"3 יתדות",{}],["כלי פריצה לגנב",2500,10,"מפתחות גנבים, חוט תיל וכדומה",{}],["לפיד",20,20,"לפיד אחד",{}],["לפידים",100,120,"6 לפידים",{}],["מגבעת או כובע",20,3,"",{}],["מגפיים רגילים",100,10,"",{}],["מגפי רכיבה או זמש",500,15,"",{}],["מוט עץ",100,100,"3 מ׳ אורך",{}],["מים קדושים",2500,1,"בקבוק שביר",{}],["מנורה",1000,30,"שורפת שמן",{}],["מנות ברזל",1500,70,"מזון משומר לאדם לשבוע",{}],["מנות רגילות",500,200,"מזון לא משומר לאדם לשבוע",{}],["מראה",500,5,"בגודל כף יד, מפלדה",{}],["נאד מים",100,5,"כליטר; 30 מט׳ כשהוא מלא",{}],["נעליים",50,8,"",{}],["סמל קודש",2500,1,"",{}],["פאוץ׳ חגורה",50,2,"תכולה 50 מט׳",{}],["פטיש",200,10,"קטן",{}],["קופסת הצתה",300,5,"צור, פלדה, נסורת",{}],["קרס לטיפוס",2500,80,"",{}],["שום",500,1,"",{}],["שמן",200,10,"פך אחד",{}],["שק קטן",100,1,"תכולה 200 מט׳",{}],["שק גדול",200,5,"תכולה 600 מט׳",{}],["תיק גב",500,20,"תכולה 400 מט׳",{}]]}],"mastery":[["בלקג׳ק",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["אגרופן",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["הלמן",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["רומח",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["דקר",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["גרזן מוט",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["מגן מקורנן",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["מגן סכינים",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["מגן חרבות",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["מגן קרני שנהב",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["מטה",{"cleric":1,"fighter":1,"mu":2,"thief":0,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["חרב דו־ידנית",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["שוט",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["גרזן מלחמה",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["אלת־עץ או לפיד",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["פטיש קרב",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["אלת־ברזל",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["חרב ממזרית, ביד אחת",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["חרב ממזרית, בשתי ידיים",{"cleric":0,"fighter":1,"mu":0,"thief":0,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["חרב רגילה",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["חרב קצרה",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["קנה נשיפה, עד 60 ס״מ",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קנה נשיפה, מעל 60 ס״מ",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["בולה",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["קשת ארוכה",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קשת קצרה",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["רובה־קשת כבד",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["רובה־קשת קל",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["קלע",{"cleric":1,"fighter":1,"mu":2,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["גרזן יד",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["פגיון",{"cleric":0,"fighter":1,"mu":1,"thief":1,"dwarf":1,"elf":1,"halfling":1,"mystic":1}],["פטיש הטלה",{"cleric":1,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["כידון",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["רשת",{"cleric":0,"fighter":1,"mu":2,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}],["חנית",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":0,"elf":1,"halfling":0,"mystic":1}],["קלשון",{"cleric":0,"fighter":1,"mu":0,"thief":1,"dwarf":1,"elf":1,"halfling":0,"mystic":1}]],"spells":["ניתוח חפץ","הקסמת איש","גילוי קסם","דיסקית מעופפת","עצירת פתח","אור","קליע קסם","הגנה מרוע","קריאת שפות","קריאת קסם","מגן","הרדמה","פיתומות"],"skills":[["אקרובטיקה","Dex"],["משחק","Cha"],["אלכימיה","Int"],["עירנות","Dex"],["קסמים חלופיים","Int"],["אילוף חיות (בחר סוג)","Wis"],["אמנות (בחר סוג)","Int, Wis"],["ארטילריה","Int"],["עמידה על המקח","Cha"],["ירייה עיוורת","Dex"],["אומץ","Wis"],["חקר מערות","Wis"],["טקס (בחר בן אלמוות)","Wis"],["רמאות","Dex"],["אומנות (בחר סוג)","Int"],["חוש סכנה","Wis"],["הונאה","Cha"],["גילוי הונאה","Wis"],["התחזות","Int"],["סיבולת","Con"],["הנדסה","Int"],["בריחה","Dex"],["בניית אש","Int"],["טעימת מזון","Con"],["הימורים","Wis"],["ריפוי","Int"],["צייד","Int"],["הפחדה","Str"],["ידע (בחר סוג)","Int"],["עבודה","Int"],["שפה (בחר סוג)","Int"],["חוק וצדק (בחר תרבות)","Wis"],["מנהיגות","Cha"],["קריאת שפתיים","Int"],["הנדסה קסומה","Int"],["מיפוי (קרטוגרפיה)","Int"],["טקטיקה צבאית","Int"],["חקיינות","Int"],["טיפוס הרים","Dex"],["שרירים","Str"],["מוזיקה (בחר סוג)","Cha"],["מיסטיקה","Wis"],["ידיעת הטבע","Int"],["ניווט","Int"],["שכנוע","Cha"],["ניווט כלי תחבורה (בחר סוג)","Dex"],["גאוגרפיה מישורית","Int"],["מקצוע (בחר סוג)","Int"],["שליפה מהירה","Dex"],["רכיבה (בחר סוג)","Dex"],["מדע (בחר סוג)","Int"],["בניית אוניות","Int"],["איתות (בחר סוג)","Int"],["שירה","Cha"],["בניית מלכודות","Int"],["התגנבות (בחר סביבה)","Dex"],["סיפור סיפורים","Cha"],["הישרדות (בחר סביבה)","Int"],["גישוש","Int"],["ריפוי וטרינרי","Int"],["היאבקות","Str"]],"languages":["שפות אנושיות אחרות","אורקית","אלפית","גובלינית","גמדית","גרגוילית","דובלינית","דופלגנגרית","דרקונית","הובגובלינית","הרפית","זוטונית","לטאישית","מדוזית","מינוטאורית","ננסית","נולית","ענקית / עוגית","פיקסית","קובולדית"],"literacy":[["<span class=\"num-ltr\">3<\/span>","יש לו בעיות בדיבור, אינו יכול לקרוא או לכתוב"],["<span class=\"num-ltr\">4–5<\/span>","אינו יכול לקרוא או לכתוב בשפה המדוברת"],["<span class=\"num-ltr\">6–8<\/span>","יכול לכתוב מילים פשוטות בשפה המדוברת"],["<span class=\"num-ltr\">9–12<\/span>","קורא וכותב את השפות המקומיות "],["<span class=\"num-ltr\">13–15<\/span>","קורא וכותב את השפות המקומיות, ועוד שפה אחת"],["<span class=\"num-ltr\">16–17<\/span>","קורא וכותב את השפות המקומיות, ועוד שתי שפות"],["<span class=\"num-ltr\">18<\/span>","קורא וכותב את השפות המקומיות, ועוד שלוש שפות"]],"heights":{"דמויות אנושיות":[["1.45 מ׳","1,100","1,050"],["1.50 מ׳","1,200","1,100"],["1.55 מ׳","1,300","1,200"],["1.60 מ׳","1,400","1,250"],["1.65 מ׳","1,500","1,300"],["1.70 מ׳","1,550","1,400"],["1.75 מ׳","1,650","1,500"],["1.80 מ׳","1,750","1,550"],["1.85 מ׳","1,850","1,650"],["1.90 מ׳","2,000","1,750"]],"גמדים":[["1.10 מ׳","1,300","1,250"],["1.15 מ׳","1,400","1,350"],["1.20 מ׳","1,500","1,450"],["1.25 מ׳","1,550","1,500"],["1.30 מ׳","1,650","1,600"]],"אלפים":[["1.40 מ׳","900","750"],["1.50 מ׳","1,000","800"],["1.55 מ׳","1,100","900"],["1.60 מ׳","1,200","1,000"],["1.65 מ׳","1,300","1,100"],["1.70 מ׳","1,400","1,200"]],"זוטונים":[["85 ס״מ","580","580"],["90 ס״מ","600","600"],["95 ס״מ","620","620"]]},"names":{"human":{"m":["אלדריק","בוגדן","קורווין","דמטריוס","אמריק","פליקס","גארת","הלוורד","איוון","יוריק","קסיאן","לוקאן","מרטן","נוריק","אוסוולד","פאבל","רודריק","סטפן","תדאוס","ולרין","אנטון","מרקוס","אדראגן","בראם","קונרד","דוראן","גרגור","הקטור","לאופולד","מתיאס","טוביאס","וידור"],"f":["אליסה","בריאנה","קטרינה","דריה","אלנה","פרייה","גרטה","הלנה","אירינה","יוליה","קירה","לידיה","מרינה","נדיה","אוליביה","פטרה","רוזלינד","סבינה","תאודורה","ורה","ילנה","זויה","מגדה","אניקה","קלאודיה","לוצ׳יה","מירנה","אודטה","סילביה","טטיאנה","ויולטה","אגנס"],"family":["וורוביק","קרלוב","ראדו","סטגר","בלקוול","מרש","האולי","טורן","אנטונסקו","דראגוש","פטרוביץ׳","מרקיאן","קוסטה","ולדק","הארלו","גרימסבי","אשפורד","לנקוב","טורסקי","{בן|בת} הנפח","מן הנהר","מהכפר הישן","{בן|בת} הטוחן","מעבר להרים"]},"dwarf":{"m":["בלין","דורין","גרים","תורגר","ברוק","קילדור","הרגן","אולף","ראגנר","סקארן","דאגנר","פולגרים","בורק","ת׳ראין","גונדר","האלגר","קורגן","מורדין"],"f":["דיסה","ברינה","הלגה","אינגריד","סיגרון","גונה","ריגה","תורה","האלדיס","בריגה","קטלה","אסדיס","ברונהילד","דאגני"],"family":["{בן|בת} שבט הפטיש האפור","{בן|בת} שבט זקן־הברזל","{בן|בת} שבט האבן העמוקה","{בן|בת} שבט כף־הסלע","{בן|בת} שבט אש־הכבשן","{בן|בת} שבט המכרה הישן","{בן|בת} שבט מגן־הנחושת","{בן|בת} שבט ההר השחור","{בן|בת} שבט הסדן השבור","{בן|בת} שבט עורק־הזהב"]},"elf":{"m":["אילתן","קלינדור","מירתאל","סילבאר","תליון","ארואן","לורין","פנדריל","אלארן","גאליון","ת׳ראנדור","אריאל","ולנדיל","סאריון","אנאוור","קירלאן"],"f":["אלארה","סיליאנה","ניסיה","מיראל","תאלה","ליאנדרה","אנוויה","אילסה","פאלאנה","ארווין","שיאלה","לוראליי","אסרה","ויאנה","קאלית","אינאל"],"family":["צל היער","עלה הכסף","שיר הנחל","ענף הערבה","אור הירח","רוח הסתיו","טל השחר","קול הצפצפה","חץ הערפל","עין הנץ","שורש האלון","כוכב הערב"]},"halfling":{"m":["מילו","טובי","רולו","אוטו","ברטו","קוב","וילם","נד","הוגו","פימבל","דודו","ליטו","פיליבר","גוסטו"],"f":["לילי","רוזי","דייזי","מאב","פופי","טילדה","נלה","ברי","מירה","הולי","פטוניה","ג׳וסי","מרגולי","לינדה"],"family":["חבית־הדבש","גבעת־התלתן","רגל־קלה","סיר־חם","כרם־התפוחים","ערמון","מגפיים־טובים","תחתית־הבאר","עוגת־השזיפים","קש־זהוב","חור־נעים","שמחת־הקציר"]}},"race":{"גמדים":"dwarf","אלפים":"elf","זוטונים":"halfling","דמויות אנושיות":"human"},"bands":[[400,40,13,40,40],[800,30,10,30,30],[1200,20,7,20,20],[1600,10,3,10,10],[2400,5,2,5,5],[null,0,0,0,0]],"alignments":["סדר","נייטרלי","תוהו"]};</script><script>// Character creation wizard (ref/character-wizard.html). Data in window.WZ_DATA (reference.wz_data()).
+// The steps of p. 6; the work in progress is saved under rc-sheets:character-wizard. At the end it writes the
+// fill-in fields of the class sheet (rc-sheets:<class>.html, read by sheet.js) and a list in the encumbrance
+// calculator (rc-sheets:encumbrance), and shows a card with everything that is written in pencil.
+(() => {
+  const D = window.WZ_DATA, KEY = "rc-sheets:character-wizard";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ltr = (s) => `<span class="num-ltr">${s}</span>`;
+  const sign = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
+  // Hebrew dice in RTL text, as bidi.dice(): '1ק8' would show as 'ק18' (or '8ק1') without the atoms.
+  const dice = (v) => {
+    const m = /^(\d*)ק(\d+)(?:([+−-])(\d+))?$/.exec(v);
+    if (!m) return ltr(v);
+    const at = (x) => `<span dir="ltr">${x}</span>`;
+    return `<span class="dice">${m[1] ? at(m[1]) : ""}ק${at(m[2])}${m[3] ? `<span class="mod" dir="ltr">${m[3]}</span>${at(m[4])}` : ""}</span>`;
+  };
+  // Dice and signed numbers inside an (escaped) Hebrew text, as bidi.fix().
+  const fix = (t) => t.replace(/\d*ק\d+(?:[+−-]\d+)?/g, dice)
+    .replace(/(^|[^\w֐-׿>])([+−]\d+(?:[,.]\d+)*%?)/g, (_, a, b) => a + ltr(b));
+  const STR = 0, INT = 1, WIS = 2, DEX = 3, CON = 4, CHA = 5;
+
+  // Fair dice: crypto when the browser has it.
+  const die = (s) => {
+    if (window.crypto && crypto.getRandomValues) {
+      const a = new Uint32Array(1), lim = Math.floor(4294967296 / s) * s;
+      do crypto.getRandomValues(a); while (a[0] >= lim);
+      return (a[0] % s) + 1;
+    }
+    return 1 + Math.floor(Math.random() * s);
+  };
+  const roll = (n, s) => Array.from({ length: n }, () => die(s));
+  const pick = (a) => a[die(a.length) - 1];
+
+  // Bonuses and Penalties Due to Abilities, p. 9.
+  const bonus = (v) => (v <= 3 ? -3 : v <= 5 ? -2 : v <= 8 ? -1 : v <= 12 ? 0 : v <= 15 ? 1 : v <= 17 ? 2 : 3);
+  // Extra languages (p. 10) and skill slots (p. 81) by Intelligence: 13-15 one, 16-17 two, 18 three.
+  const intExtra = (v) => (v >= 18 ? 3 : v >= 16 ? 2 : v >= 13 ? 1 : 0);
+  const money = (cp) => {
+    const gp = Math.floor(cp / 100), sp = Math.floor((cp % 100) / 10), c = cp % 10;
+    const out = [];
+    if (gp || (!sp && !c)) out.push(`${gp.toLocaleString("en-US")} פ״ז`);
+    if (sp) out.push(`${sp} פ״כ`);
+    if (c) out.push(`${c} פ״נ`);
+    return out.join(" ו־");
+  };
+  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US");
+
+  // ---------------------------------------------------------------- state
+  const blank = () => ({
+    method: "order", dice: null, order: [0, 1, 2, 3, 4, 5], rolls: 0, cls: "", adj: [0, 0, 0, 0, 0, 0],
+    hp: null, gold: null, cart: [], useMastery: false, choices: [], spells: [], langs: [], useSkills: false,
+    skills: [], f: {}, log: [],
+  });
+  let st;
+  try { st = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { st = blank(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } };
+  const log = (s) => {
+    st.log.push({ t: Date.now(), s });
+    if (st.log.length > 300) st.log.splice(0, st.log.length - 300);
+  };
+
+  const cls = () => D.classes.find((c) => c.key === st.cls);
+  const set = (i) => st.dice && st.dice[st.order[i]];
+  // 4d6: the lowest die is dropped.
+  const kept = (dice) => (dice.length === 4 ? dice.slice().sort((a, b) => a - b).slice(1) : dice);
+  const base = (i) => (st.dice ? kept(set(i)).reduce((a, b) => a + b, 0) : 0);
+  const score = (i) => base(i) + st.adj[i];
+  const credit = () => st.adj.reduce((a, v) => a + (v < 0 ? -v / 2 : -v), 0);
+
+  // Character Classes and Ability Requirements, p. 7 (on the rolled scores, before adjusting).
+  const missing = (c) => Object.entries(c.need).filter(([i, v]) => base(+i) < v)
+    .map(([i, v]) => `${D.abilities[i]} ${v}`);
+
+  // Experience Bonuses and Penalties, p. 12.
+  const xpAdj = (c, sc) => {
+    const s = sc || score;
+    if (c.xp === "elf") return s(STR) >= 13 ? (s(INT) >= 16 ? 10 : s(INT) >= 13 ? 5 : 0) : 0;
+    if (c.xp === "halfling") return [s(STR) >= 13, s(DEX) >= 13].filter(Boolean).length * 5;
+    const v = s(c.prime[0]);
+    if (c.xp === "mystic") return v <= 5 ? -10 : v <= 8 ? -5 : v <= 12 ? 0 : v <= 15 ? 5 : 10;
+    return v <= 5 ? -20 : v <= 8 ? -10 : v <= 12 ? 0 : v <= 15 ? 5 : 10;
+  };
+  const pct = (n) => (n ? ltr(sign(n) + "%") : "אין");
+
+  // Adjusting ability scores, pp. 6-7. Our reading: a prime requisite is never lowered, a score never goes below
+  // the class minimum, and the mystic may raise Dexterity, as one of his prime requisites.
+  const canRaise = (c, i) => c.prime.includes(i) && (i !== DEX || ["thief", "halfling", "mystic"].includes(c.key))
+    && st.adj[i] >= 0 && score(i) < 18 && credit() >= 1;
+  const lowerWhy = (c, i) => {
+    if (c.prime.includes(i)) return "דרישה ראשית";
+    if (i === DEX || i === CON || i === CHA) return "לא יורדת";
+    if (st.adj[i] > 0) return "";
+    if (score(i) - 2 < Math.max(9, c.need[i] || 0)) return score(i) <= 10 ? "10 או פחות" : "לא מתחת ל־" + Math.max(9, c.need[i] || 0);
+    return "";
+  };
+
+  // ---------------------------------------------------------------- shop
+  const items = () => D.shop.flatMap((g, gi) => g.items.map((it, ii) => ({ g: gi, i: ii, it })));
+  const item = (row) => D.shop[row.g] && D.shop[row.g].items[row.i];
+  const allowed = (it, c) => (!c ? 1 : Object.keys(it[4]).length ? it[4][c.key] || 0 : 1);
+  const spent = () => st.cart.reduce((a, r) => a + (item(r) ? item(r)[1] * r.q : 0), 0);
+  const left = () => (st.gold ? st.gold.gp * 100 - spent() : 0);
+  const coins = (cp) => Math.floor(cp / 100) + Math.floor((cp % 100) / 10) + (cp % 10);   // every coin 1 cn (p. 62)
+  const load = () => st.cart.reduce((a, r) => a + (item(r) ? item(r)[2] * r.q : 0), 0) + coins(left());
+  const band = (cn) => D.bands.find((b) => b[0] == null || cn <= b[0]);
+  const ARMOR = 2;
+  // Armor Types and Armor Class, p. 8: the armor, −1 for a shield, then the Dexterity bonus.
+  const ac = (c) => {
+    const worn = st.cart.filter((r) => r.g === ARMOR && item(r)).map((r) => item(r));
+    const suits = worn.filter((it) => it[5] >= 0), shield = worn.some((it) => it[5] < 0);
+    let base_ = c && c.key === "mystic" ? D.mysticAc : 9, what = c && c.key === "mystic" ? "טבלת המיסטיקן" : "ללא שריון";
+    if (suits.length) {
+      const best = suits.reduce((a, b) => (b[5] < a[5] ? b : a));
+      base_ = best[5];
+      what = best[0];
+    }
+    const b = bonus(score(DEX));
+    return { ac: base_ - (shield ? 1 : 0) - b, what, shield, dex: b, many: suits.length > 1 };
+  };
+
+  // ---------------------------------------------------------------- 1. rolling
+  const METHOD = {
+    order: ["3ק6 לפי הסדר", "הדרך של הספר (עמ׳ 6): 3ק6 לכל תכונה, לפי הסדר."],
+    arrange: ["3ק6 ולסדר", "חוק בית, לא מהספר – רק אם שה״מ מסכים: שש תוצאות של 3ק6, ומסדרים אותן בין התכונות בחצים."],
+    "4d6": ["4ק6, בלי הנמוכה", "חוק בית, לא מהספר – רק אם שה״מ מסכים: 4ק6 לכל תוצאה, הקוביה הנמוכה לא נספרת, ומסדרים בחצים."],
+  };
+  const doRoll = () => {
+    if (st.dice && !confirm("לגלגל את כל התכונות מחדש? הגלגול החוזר נרשם ביומן.")) return;
+    const n = st.method === "4d6" ? 4 : 3;
+    st.dice = Array.from({ length: 6 }, () => roll(n, 6));
+    st.order = [0, 1, 2, 3, 4, 5];
+    st.rolls++;
+    st.adj = [0, 0, 0, 0, 0, 0];
+    if (st.cls && missing(cls()).length) { st.cls = ""; st.hp = null; }
+    log(`גלגול תכונות ${st.rolls > 1 ? "חוזר (" + st.rolls + ") " : ""}– ${METHOD[st.method][0]}: `
+      + D.abilities.map((a, i) => `${a} ${set(i).join("+")}${n === 4 ? " (בלי " + Math.min(...set(i)) + ")" : ""} = ${base(i)}`).join(", "));
+    save(); render();
+  };
+  const renderRoll = () => {
+    document.querySelectorAll("[data-method]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.method === st.method));
+    $("wz-method-note").innerHTML = fix(esc(METHOD[st.method][1]));
+    $("wz-roll").textContent = st.dice ? "גלגול מחדש" : "גלגול התכונות";
+    if (!st.dice) { $("wz-abilities").innerHTML = '<p class="note">עוד לא גולגל.</p>'; return; }
+    const move = st.method !== "order";
+    const rows = D.abilities.map((a, i) => {
+      const d = set(i), low = d.length === 4 ? d.indexOf(Math.min(...d)) : -1;
+      const shown = d.map((x, k) => (k === low ? `<s>${x}</s>` : x)).join(" ");
+      const arrows = move ? `<td class="wz-move"><button type="button" data-up="${i}" aria-label="להעלות את ${a}" ${i ? "" : "disabled"}>▲</button>`
+        + `<button type="button" data-down="${i}" aria-label="להוריד את ${a}" ${i < 5 ? "" : "disabled"}>▼</button></td>` : "";
+      return `<tr><td>${a}</td><td class="wz-dice">${ltr(shown)}</td><td><b>${base(i)}</b></td><td>${ltr(sign(bonus(base(i))))}</td>${arrows}</tr>`;
+    }).join("");
+    $("wz-abilities").innerHTML = `<div class="tbl"><table class="rolltbl narrow"><thead><tr><th>תכונה</th><th>קוביות</th>`
+      + `<th>ערך</th><th>בונוס</th>${move ? "<th>סידור</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>`
+      + (st.rolls > 1 ? `<p class="note">גולגל ${st.rolls} פעמים; כל הגלגולים ביומן שבתחתית הדף.</p>` : "");
+  };
+  const swap = (i, j) => {
+    [st.order[i], st.order[j]] = [st.order[j], st.order[i]];
+    st.adj = [0, 0, 0, 0, 0, 0];
+    if (st.cls && missing(cls()).length) { st.cls = ""; st.hp = null; }
+    save(); render();
+  };
+
+  // ---------------------------------------------------------------- 2. class
+  const renderClasses = () => {
+    if (!st.dice) { $("wz-classes").innerHTML = '<p class="note">קודם מגלגלים תכונות.</p>'; return; }
+    const rows = D.classes.map((c) => {
+      const miss = missing(c), on = c.key === st.cls;
+      const need = Object.entries(c.need).map(([i, v]) => `${D.abilities[i]} ${v}`).join(" · ") || "אין";
+      const btn = miss.length ? `<span class="muted">חסר: ${miss.join(" · ")}</span>`
+        : `<button type="button" data-cls="${c.key}" aria-pressed="${on}">${on ? "נבחר" : "בחירה"}</button>`;
+      return `<tr class="${on ? "on" : ""}${miss.length ? " off" : ""}"><td><a href="${c.file}">${c.name}</a>`
+        + `${c.optional ? ' <span class="muted">(אם שה״מ מאפשר)</span>' : ""}</td>`
+        + `<td>${c.prime.map((i) => D.abilities[i]).join(" ו")}</td><td>${need}</td>`
+        + `<td>${dice("ק" + c.hd)}</td><td>${pct(xpAdj(c, base))}</td><td>${btn}</td></tr>`;
+    }).join("");
+    $("wz-classes").innerHTML = `<div class="tbl"><table class="rolltbl wz-cls"><thead><tr><th>מקצוע</th><th>דרישה ראשית</th>`
+      + `<th>תנאי</th><th>קוביית פגיעה</th><th>בונוס נק״נ</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + '<p class="note">בונוס הנק״נ לפי התכונות שגולגלו; התאמת התכונות (צעד 3) יכולה לשנות אותו. '
+      + "הדרואיד מתחיל ככוהן נייטרלי ונעשה דרואיד רק מדרגה 9.</p>"
+      + (cls() && cls().note ? `<p class="note"><b>${cls().name}:</b> ${cls().note}</p>` : "");
+  };
+  const choose = (key) => {
+    if (key === st.cls) return;
+    const had = st.cls;
+    st.cls = key;
+    st.adj = [0, 0, 0, 0, 0, 0];
+    st.choices = []; st.spells = [];
+    if (st.hp) { log(`החלפת מקצוע מ${D.classes.find((c) => c.key === had).name}: נקודות הפגיעה נמחקו, מגלגלים שוב`); st.hp = null; }
+    log("מקצוע: " + cls().name);
+    save(); render();
+  };
+
+  // ---------------------------------------------------------------- 3. adjusting
+  const renderAdjust = () => {
+    const c = cls();
+    if (!c) { $("wz-adjust").innerHTML = '<p class="note">קודם בוחרים מקצוע.</p>'; return; }
+    const rows = D.abilities.map((a, i) => {
+      let act;
+      if (c.prime.includes(i)) {
+        const why = i === DEX && !canRaise(c, i) && !["thief", "halfling", "mystic"].includes(c.key) ? "זריזות לא עולה" : "";
+        act = why ? `<span class="muted">${why}</span>`
+          : `<button type="button" data-raise="${i}" ${canRaise(c, i) ? "" : "disabled"}>העלאה ב־1</button>`
+            + (st.adj[i] > 0 ? ` <button type="button" data-unraise="${i}">ביטול</button>` : "");
+      } else {
+        const why = lowerWhy(c, i);
+        act = (why ? `<span class="muted">${why}</span>` : `<button type="button" data-lower="${i}">הורדה ב־2</button>`)
+          + (st.adj[i] < 0 ? ` <button type="button" data-unlower="${i}" ${credit() >= 1 ? "" : "disabled"}>ביטול</button>` : "");
+      }
+      const d = st.adj[i] ? ` <span class="muted">(${ltr(sign(st.adj[i]))})</span>` : "";
+      return `<tr${c.prime.includes(i) ? ' class="prime"' : ""}><td>${a}${c.prime.includes(i) ? " <span class=\"muted\">· ראשית</span>" : ""}</td>`
+        + `<td>${base(i)}</td><td><b>${score(i)}</b>${d}</td><td>${ltr(sign(bonus(score(i))))}</td><td>${act}</td></tr>`;
+    }).join("");
+    const cr = credit();
+    $("wz-adjust").innerHTML = '<p class="note">אפשרות, לא חובה: מורידים 2 מתכונה אחרת ומעלים דרישה ראשית ב־1. '
+      + "אחרי שממשיכים – לא מתאימים יותר.</p>"
+      + `<div class="tbl"><table class="rolltbl narrow wz-adj"><thead><tr><th>תכונה</th><th>גולגל</th><th>עכשיו</th>`
+      + `<th>בונוס</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + `<dl class="facts"><dt>נקודות להעלאה</dt><dd><b>${cr}</b>${cr ? ' <span class="wz-warn">הורדתם בלי להעלות</span>' : ""}</dd>`
+      + `<dt>בונוס נק״נ</dt><dd>${pct(xpAdj(c))}</dd></dl>`
+      + (st.adj.some(Boolean) ? '<div class="npc-ctl"><button type="button" id="wz-adj-reset">ביטול כל ההתאמות</button></div>' : "");
+  };
+
+  // ---------------------------------------------------------------- 4. hit points and money
+  const renderHp = () => {
+    const c = cls();
+    if (!c) { $("wz-hp").innerHTML = '<p class="note">קודם בוחרים מקצוע.</p>'; return; }
+    const b = bonus(score(CON));
+    const hp = st.hp
+      ? `<p class="wz-big">${st.hp.total} <span class="muted">נקודות פגיעה</span></p><p class="note">${dice("ק" + st.hp.die)}: ${st.hp.roll}`
+        + `${st.hp.bonus ? `, התאמת הכושר ${ltr(sign(st.hp.bonus))}` : ""}${st.hp.roll + st.hp.bonus < 1 ? ", ולפחות 1" : ""}.</p>`
+      : `<div class="npc-ctl"><button type="button" class="primary" id="wz-hp-roll">גלגול נקודות פגיעה</button></div>`
+        + `<p class="note">${dice("ק" + c.hd)} ${b ? "ועוד " + ltr(sign(b)) + " מהכושר" : ""}, לפחות 1. מגלגלים פעם אחת.</p>`;
+    const gold = st.gold
+      ? `<p class="wz-big">${st.gold.gp} <span class="muted">פ״ז</span></p><p class="note">${dice("3ק6")}: ${ltr(st.gold.dice.join("+"))} `
+        + `= ${st.gold.dice.reduce((a, x) => a + x, 0)}, כפול 10. מלבדם יש לדמות בגדים רגילים.</p>`
+      : `<div class="npc-ctl"><button type="button" class="primary" id="wz-gold-roll">גלגול כסף</button></div>`
+        + `<p class="note">${dice("3ק6")} כפול 10 פיסות זהב.</p>`;
+    $("wz-hp").innerHTML = `<div class="cal-two"><div><h3>נקודות פגיעה</h3>${hp}</div><div><h3>כסף</h3>${gold}</div></div>`;
+  };
+  const rollHp = () => {
+    const c = cls(), r = die(c.hd), b = bonus(score(CON));
+    st.hp = { die: c.hd, roll: r, bonus: b, total: Math.max(1, r + b) };
+    log(`נקודות פגיעה: ק${c.hd} = ${r}${b ? ", כושר " + sign(b) : ""} → ${st.hp.total}`);
+    save(); render();
+  };
+  const rollGold = () => {
+    const d = roll(3, 6), s = d.reduce((a, x) => a + x, 0);
+    st.gold = { dice: d, gp: s * 10 };
+    log(`כסף: 3ק6 = ${d.join("+")} = ${s} → ${s * 10} פ״ז`);
+    save(); render();
+  };
+
+  // ---------------------------------------------------------------- 5. equipment
+  let shopGroup = 0;
+  const renderShop = () => {
+    const c = cls();
+    if (!c || !st.gold) { $("wz-shop").innerHTML = '<p class="note">קודם בוחרים מקצוע ומגלגלים כסף.</p>'; return; }
+    const g = D.shop[shopGroup];
+    const opts = g.items.map((it, i) => [it, i]).filter(([it]) => allowed(it, c))
+      .map(([it, i]) => `<option value="${i}">${esc(it[0])} – ${money(it[1])}${allowed(it, c) === 2 ? " (באישור שה״מ)" : ""}</option>`).join("");
+    const cart = st.cart.map((r, k) => {
+      const it = item(r);
+      if (!it) return "";
+      const ok = allowed(it, c);
+      return `<tr${ok ? "" : ' class="bad"'}><td>${esc(it[0])}${it[3] ? `<span class="enc-note">${fix(esc(it[3]))}</span>` : ""}`
+        + `${ok ? "" : `<span class="enc-note wz-warn">לא מותר ל${c.name}</span>`}${ok === 2 ? '<span class="enc-note">באישור שה״מ</span>' : ""}</td>`
+        + `<td><input type="number" min="1" step="1" inputmode="numeric" value="${r.q}" data-q="${k}" aria-label="כמות"></td>`
+        + `<td>${money(it[1] * r.q)}</td><td>${fmt(it[2] * r.q)}</td>`
+        + `<td><button type="button" class="enc-x" data-x="${k}" aria-label="הסרה">✕</button></td></tr>`;
+    }).join("");
+    const a = ac(c), cn = load(), bd = band(cn);
+    $("wz-shop").innerHTML = '<div class="er-where" role="group" aria-label="טבלה">'
+      + D.shop.map((s, i) => `<button type="button" data-group="${i}" aria-pressed="${i === shopGroup}">${s.label}</button>`).join("") + "</div>"
+      + (opts ? `<div class="npc-ctl"><label class="enc-wide">פריט <select id="wz-item">${opts}</select></label>`
+        : `<p class="note">אין כאן דבר שה${c.name} יכול להשתמש בו.</p><div class="npc-ctl" style="display:none"><select id="wz-item"></select>`)
+      + '<label>כמות <input id="wz-qty" type="number" min="1" step="1" value="1" inputmode="numeric"></label>'
+      + '<button type="button" class="primary" id="wz-buy">קנייה</button></div>'
+      + `<p class="note" id="wz-shop-msg" aria-live="polite"></p>`
+      + (g.label === "כלי נשק" || g.label === "שריון ומגן" ? '<p class="note">מוצג רק מה שה' + c.name + " יכול להשתמש בו.</p>" : "")
+      + (st.cart.length ? `<div class="tbl"><table class="rolltbl enc-items"><thead><tr><th>פריט</th><th>כמות</th><th>מחיר</th><th>מט׳</th><th></th></tr></thead><tbody>${cart}</tbody></table></div>`
+        : '<p class="note">עוד לא נקנה דבר.</p>')
+      + `<dl class="facts"><dt>כסף בהתחלה</dt><dd>${money(st.gold.gp * 100)}</dd><dt>הוצאה</dt><dd>${money(spent())}</dd>`
+      + `<dt>נשאר</dt><dd><b>${money(left())}</b></dd>`
+      + `<dt>דירוג שריון</dt><dd><b>${ltr(sign(a.ac).replace("+", ""))}</b> <span class="muted">${esc(a.what)}${a.shield ? " ומגן" : ""}`
+      + `${a.dex ? ", זריזות " + ltr(sign(a.dex)) : ""}</span>${a.many ? ' <span class="wz-warn">נקנה יותר משריון אחד; נספר הטוב</span>' : ""}</dd>`
+      + `<dt>עומס</dt><dd><b>${fmt(cn)}</b> מט׳ <span class="muted">כולל ${coins(left())} מטבעות</span></dd>`
+      + `<dt>מהירות</dt><dd>${bd ? `${bd[1]} מ׳ לתור, ${bd[2]} מ׳ לסיבוב בהיתקלות` : '<span class="wz-warn">כבד מדי לזוז</span>'}</dd></dl>`;
+  };
+  const buy = () => {
+    const sel = $("wz-item"), q = Math.max(1, Math.floor(+$("wz-qty").value || 1));
+    if (!sel || sel.value === "") return;
+    const it = D.shop[shopGroup].items[+sel.value];
+    if (it[1] * q > left()) { $("wz-shop-msg").textContent = `אין מספיק כסף: ${it[0]} עולה ${money(it[1] * q)}, ונשארו ${money(left())}.`; return; }
+    const row = st.cart.find((r) => r.g === shopGroup && r.i === +sel.value);
+    if (row) row.q += q; else st.cart.push({ g: shopGroup, i: +sel.value, q });
+    save(); render();
+  };
+
+  // ---------------------------------------------------------------- 6. weapons, spells, languages, skills
+  const pickList = (key, n, options, label, distinct) => {
+    const cur = st[key];
+    return Array.from({ length: n }, (_, k) => {
+      const v = cur[k] || "";
+      const opts = options.map(([val, text]) => {
+        const taken = distinct && val !== v && cur.includes(val);
+        return `<option value="${esc(val)}"${val === v ? " selected" : ""}${taken ? " disabled" : ""}>${esc(text)}</option>`;
+      }).join("");
+      return `<label>${label} ${k + 1} <select data-list="${key}" data-k="${k}"><option value=""></option>${opts}</select></label>`;
+    }).join("");
+  };
+  const renderExtras = () => {
+    const c = cls();
+    if (!c) { $("wz-extras").innerHTML = '<p class="note">קודם בוחרים מקצוע.</p>'; return; }
+    let h = "<h3>אפשרויות נשק</h3>";
+    if (c.choices) {
+      h += `<label class="wz-check"><input type="checkbox" id="wz-use-mastery"${st.useMastery ? " checked" : ""}> משחקים עם חוקי המומחיות בנשק</label>`;
+      if (st.useMastery) {
+        const opts = D.mastery.filter((m) => m[1][c.key]).map((m) => [m[0], m[0] + (m[1][c.key] === 2 ? " (באישור שה״מ)" : "")]);
+        h += `<p class="note">ל${c.name} ${c.choices} אפשרויות, כל אחת בכלי נשק אחר, ברמה בסיסית (עמ׳ 75).</p>`
+          + `<div class="npc-ctl">${pickList("choices", c.choices, opts, "כלי", true)}</div>`;
+      } else h += '<p class="note">בלי החוקים האלה הדמות משתמשת בכל נשק שהמקצוע מתיר.</p>';
+    } else h += `<p class="note">ה${c.name} לא מקבל אפשרויות נשק: הוא יודע ברמה בסיסית כל נשק שמותר לו (עמ׳ 75).</p>`;
+    if (c.spells) {
+      h += "<h3>ספר הלחשים</h3>"
+        + `<p class="note">${c.spells} לחשים מעוצמה 1, מהמורה. שה״מ אומר אילו, או מאשר את הבחירה (עמ׳ 42). `
+        + 'בדרגה 1 זוכרים לחש אחד ביום. <a href="spells-magic-user.html">התיאורים</a>.</p>'
+        + `<div class="npc-ctl">${pickList("spells", c.spells, D.spells.map((s) => [s, s]), "לחש", true)}</div>`;
+    }
+    const n = intExtra(score(INT)), lit = D.literacy[Math.min(6, [3, 5, 8, 12, 15, 17, 18].findIndex((x) => score(INT) <= x))];
+    h += "<h3>שפות</h3><p>השפה המדוברת ושפת הנטייה" + (c.langs.length ? ", ועוד " + c.langs.join(", ") : "") + ".</p>"
+      + `<p class="note">תבונה ${score(INT)}: ${esc(lit[1])}.</p>`;
+    if (n) {
+      h += `<div class="npc-ctl">${Array.from({ length: n }, (_, k) => `<label>שפה נוספת ${k + 1} <input list="wz-langs" data-lang="${k}" value="${esc(st.langs[k] || "")}" autocomplete="off"></label>`).join("")}</div>`
+        + `<datalist id="wz-langs">${D.languages.map((l) => `<option value="${esc(l)}">`).join("")}</datalist>`;
+    }
+    const slots = 4 + intExtra(score(INT));
+    h += "<h3>מיומנויות כלליות</h3>"
+      + `<label class="wz-check"><input type="checkbox" id="wz-use-skills"${st.useSkills ? " checked" : ""}> משחקים עם מיומנויות כלליות</label>`;
+    if (st.useSkills) {
+      h += `<p class="note">${slots} חריצים (4, ועוד ${intExtra(score(INT))} מהתבונה). מיומנות שנבחרה פעמיים – ${ltr("+1")} לגלגול. `
+        + 'אפשר גם לקנות שפה בחריץ (עמ׳ 81, 84). <a href="skills.html">רשימת המיומנויות</a>.</p>'
+        + `<div class="npc-ctl">${pickList("skills", slots, D.skills.map(([s, ab]) => [s, `${s} (${ab})`]), "חריץ", false)}</div>`;
+    }
+    $("wz-extras").innerHTML = h;
+  };
+
+  // ---------------------------------------------------------------- 7. details (built once; typing doesn't redraw it)
+  const FIELDS = [["name", "שם הדמות"], ["player", "שם השחקן"], ["age", "גיל"], ["hair", "שיער"], ["eyes", "עיניים"],
+    ["height", "גובה"], ["weight", "משקל"]];
+  const buildDetails = () => {
+    const f = (k, l) => `<label${k === "name" ? ' class="enc-wide"' : ""}>${l} <input data-f="${k}" value="${esc(st.f[k] || "")}" autocomplete="off"></label>`;
+    $("wz-details").innerHTML = `<div class="npc-ctl">${f("name", "שם הדמות")}`
+      + `<label>מין <select data-f="sex"><option value="m">זכר</option><option value="f">נקבה</option></select></label>`
+      + '<button type="button" id="wz-name">שם אקראי</button></div>'
+      + `<div class="npc-ctl">${f("player", "שם השחקן")}<label>נטייה <select data-f="alignment"><option value=""></option>`
+      + D.alignments.map((a) => `<option>${a}</option>`).join("") + `</select></label></div>`
+      + `<div class="npc-ctl">${FIELDS.slice(2).map(([k, l]) => f(k, l)).join("")}</div>`
+      + '<p class="note" id="wz-body"></p>'
+      + '<p class="note">הנטייה נאמרת לשה״מ; לשחקנים האחרים לא חייבים לגלות (עמ׳ 11). <a href="creation.html#alignment">על הנטיות</a>.</p>';
+    document.querySelectorAll("#wz-details select[data-f]").forEach((s) => { s.value = st.f[s.dataset.f] || (s.dataset.f === "sex" ? "m" : ""); });
+  };
+  const race = () => (cls() ? cls().race : "דמויות אנושיות");
+  const renderBody = () => {
+    const rows = D.heights[race()], sx = st.f.sex === "f" ? 2 : 1;
+    const w = rows.map((r) => +String(r[sx]).replace(/,/g, ""));
+    $("wz-body").innerHTML = `גובה ומשקל של ${race()} (עמ׳ 12): ${esc(rows[0][0])} עד ${esc(rows[rows.length - 1][0])}, `
+      + `${Math.min(...w).toLocaleString("en-US")} עד ${Math.max(...w).toLocaleString("en-US")} מט׳ (מטבע = 50 גרם). כל ערך ששה״מ מסכים לו.`;
+  };
+  const randomName = () => {
+    const N = D.names[D.race[race()]], sx = st.f.sex === "f" ? "f" : "m";
+    const g = (s) => s.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => (sx === "f" ? f : m));
+    st.f.name = `${pick(N[sx])} ${g(pick(N.family))}`;
+    document.querySelector('[data-f="name"]').value = st.f.name;
+    save(); renderFinish(); renderCard();
+  };
+
+  // ---------------------------------------------------------------- 8. finish
+  const todo = () => {
+    const c = cls(), out = [];
+    if (!st.dice) out.push("לגלגל תכונות");
+    if (!c) out.push("לבחור מקצוע");
+    if (c && credit()) out.push("להשתמש בנקודות שהורדו, או לבטל את ההורדה");
+    if (c && !st.hp) out.push("לגלגל נקודות פגיעה");
+    if (!st.gold) out.push("לגלגל כסף");
+    if (c && c.spells && st.spells.filter(Boolean).length < c.spells) out.push("לבחור לחשים לספר");
+    if (c && c.choices && st.useMastery && st.choices.filter(Boolean).length < c.choices) out.push("לבחור אפשרויות נשק");
+    if (!(st.f.name || "").trim()) out.push("לתת שם");
+    if (!st.f.alignment) out.push("לבחור נטייה");
+    return out;
+  };
+  const renderFinish = () => {
+    const c = cls(), t = todo();
+    const ready = c && st.dice;
+    $("wz-finish").innerHTML = (t.length ? `<p>עוד נשאר: ${t.join(" · ")}.</p>` : "<p>הדמות מוכנה.</p>")
+      + `<div class="npc-ctl"><button type="button" class="primary" id="wz-fill" ${ready ? "" : "disabled"}>מילוי דף הדמות</button>`
+      + `<button type="button" id="wz-enc" ${st.cart.length || st.gold ? "" : "disabled"}>שמירת הציוד במחשבון העומס</button>`
+      + `<button type="button" id="wz-print" ${ready ? "" : "disabled"}>הדפסת הכרטיס</button></div>`
+      + '<p class="note" id="wz-done" aria-live="polite"></p>'
+      + '<p class="note">דף הדמות שומר בדפדפן דמות אחת לכל מקצוע: השם, השחקן, הנטייה, המראה, התאמת הנק״נ והתכונות. '
+      + "כל השאר – נקודות פגיעה, כסף, ציוד, שפות – נכתב בעיפרון, והכרטיס שלמטה מרכז אותו.</p>";
+  };
+  const sheetData = () => {
+    const c = cls(), out = {};
+    ["name", "player", "alignment", "age", "hair", "eyes", "height", "weight"].forEach((k) => { if ((st.f[k] || "").trim()) out[k] = st.f[k].trim(); });
+    D.abilities.forEach((_, i) => { out["ab" + i] = String(score(i)); });
+    const x = xpAdj(c);
+    out.xpadj = x ? sign(x) + "%" : "אין";
+    return out;
+  };
+  const fill = () => {
+    const c = cls(), key = "rc-sheets:" + c.file;
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(key)); } catch (e) { old = null; }
+    if (old && (old.name || [0, 1, 2, 3, 4, 5].some((i) => old["ab" + i]))
+      && !confirm(`בדף ה${c.name} כבר שמורה דמות${old.name ? " – " + old.name : ""}. להחליף אותה? (גם התמונה תימחק.)`)) return;
+    try { localStorage.setItem(key, JSON.stringify(sheetData())); } catch (e) { $("wz-done").textContent = "הדפדפן לא מאפשר לשמור."; return; }
+    log(`דף הדמות של ה${c.name} מולא`);
+    save(); renderLog();
+    $("wz-done").innerHTML = `דף הדמות מולא. <a href="../sheets/${c.file}">פתיחת דף ה${c.name}</a> · `
+      + `<a href="../sheets/${c.aac}">בנוסח דרג״ש עולה</a>`;
+  };
+  const toEnc = () => {
+    const c = cls(), K = "rc-sheets:encumbrance";
+    let e = null;
+    try { e = JSON.parse(localStorage.getItem(K)); } catch (err) { e = null; }
+    if (!e || !Array.isArray(e.lists)) e = { cur: 0, lists: [] };
+    e.lists = e.lists.filter((l) => l && ((l.items && l.items.length) || l.name || Object.keys(l.coins || {}).length));
+    const cp = left();
+    const list = {
+      name: (st.f.name || "").trim() || (c ? c.name : "דמות חדשה"),
+      items: st.cart.filter(item).map((r) => { const it = item(r); const o = { n: it[0], w: it[2], q: r.q }; if (it[3] && !/ק\d/.test(it[3])) o.note = it[3]; return o; }),
+      coins: Object.fromEntries([["gp", Math.floor(cp / 100)], ["sp", Math.floor((cp % 100) / 10)], ["cp", cp % 10]].filter(([, v]) => v)),
+    };
+    const at = e.lists.findIndex((l) => l.name === list.name);
+    if (at >= 0 && !confirm(`במחשבון העומס כבר יש רשימה בשם "${list.name}". להחליף אותה?`)) return;
+    if (at >= 0) e.lists[at] = list; else e.lists.push(list);
+    e.cur = at >= 0 ? at : e.lists.length - 1;
+    try { localStorage.setItem(K, JSON.stringify(e)); } catch (err) { $("wz-done").textContent = "הדפדפן לא מאפשר לשמור."; return; }
+    $("wz-done").innerHTML = `הציוד נשמר ברשימה "${esc(list.name)}". <a href="encumbrance.html">פתיחת מחשבון העומס</a>`;
+  };
+
+  // ---------------------------------------------------------------- the card: everything written in pencil
+  const renderCard = () => {
+    const c = cls();
+    if (!c || !st.dice) { $("wz-card").innerHTML = '<p class="note">הכרטיס מופיע אחרי שבוחרים מקצוע.</p>'; return; }
+    const f = st.f, a = ac(c), cn = load(), bd = band(cn), x = xpAdj(c);
+    const abil = D.abilities.map((n, i) => `<tr><td>${n}</td><td><b>${score(i)}</b></td><td>${ltr(sign(bonus(score(i))))}</td></tr>`).join("");
+    const saves = D.saveNames.map((n, i) => `<tr><td>${n}</td><td><b>${c.saves[i]}</b></td></tr>`).join("");
+    const gear = st.cart.filter(item).map((r) => { const it = item(r); return `<li>${r.q > 1 ? r.q + " × " : ""}${esc(it[0])} <span class="muted">${fmt(it[2] * r.q)} מט׳</span></li>`; }).join("");
+    const list = (h, arr) => (arr.length ? `<p><b>${h}:</b> ${arr.map(esc).join(", ")}</p>` : "");
+    const langs = ["השפה המדוברת", "שפת הנטייה" + (f.alignment ? ` (${f.alignment})` : "")].concat(c.langs, st.langs.filter((l) => (l || "").trim()));
+    const skills = st.useSkills ? Object.entries(st.skills.filter(Boolean).reduce((o, s) => (o[s] = (o[s] || 0) + 1, o), {}))
+      .map(([s, n]) => s + (n > 1 ? ` +${n - 1}` : "")) : [];
+    let thief = "";
+    if (c.key === "thief" || c.key === "mystic") {
+      const idx = c.key === "thief" ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5];   // mystic: as a thief of his level (p. 30)
+      thief = `<p><b>יכולות גנב:</b> ${idx.map((i) => `${D.thiefNames[i]} ${ltr(D.thief1[i] + "%")}`).join(" · ")}</p>`;
+    }
+    const hb = bonus(score(STR)), mb = bonus(score(DEX));
+    $("wz-card").innerHTML = `<div class="wz-card">`
+      + `<header><h3>${esc(f.name || "דמות בלי שם")}</h3><p>${c.name}, דרגה 1${f.alignment ? " · " + f.alignment : ""}${f.player ? " · שחקן: " + esc(f.player) : ""}</p></header>`
+      + `<div class="wz-cols"><div><table class="rolltbl narrow"><thead><tr><th>תכונה</th><th>ערך</th><th>בונוס</th></tr></thead><tbody>${abil}</tbody></table>`
+      + `<table class="rolltbl narrow"><thead><tr><th>גלגול הצלה</th><th>דרגה 1</th></tr></thead><tbody>${saves}</tbody></table>`
+      + `<p class="muted">התאמת החוכמה (${ltr(sign(bonus(score(WIS))))}) חלה על ההצלה כנגד לחשים.</p></div>`
+      + `<div><dl class="facts">`
+      + `<dt>נקודות פגיעה</dt><dd><b>${st.hp ? st.hp.total : "—"}</b>${st.hp ? ` <span class="muted">(${dice("ק" + c.hd)})</span>` : ""}</dd>`
+      + `<dt>דירוג שריון</dt><dd><b>${ltr(sign(a.ac).replace("+", ""))}</b> <span class="muted">${esc(a.what)}${a.shield ? " ומגן" : ""}</span>`
+      + `${c.key === "halfling" ? ` <span class="muted">(${ltr("−2")} נוסף מול גדולים מאדם)</span>` : ""}</dd>`
+      + `<dt>THAC0</dt><dd><b>19</b> <span class="muted">· בדרג״ש עולה: תוסף התקפה ${ltr("+0")}</span></dd>`
+      + `<dt>להתקפה</dt><dd>קרב מגע ${ltr(sign(hb))} (וגם לנזק), ירי והטלה ${ltr(sign(mb))}${c.key === "halfling" ? `, ועוד ${ltr("+1")} לכלי קליעים` : ""}</dd>`
+      + `<dt>נק״נ</dt><dd>0 · לדרגה 2: ${c.next.toLocaleString("en-US")} · התאמה ${pct(x)}</dd>`
+      + `<dt>כסף</dt><dd>${st.gold ? money(left()) : "—"}</dd>`
+      + `<dt>עומס</dt><dd>${fmt(cn)} מט׳${bd ? ` · ${bd[1]} מ׳ לתור, ${bd[2]} מ׳ לסיבוב, ריצה ${bd[3]} מ׳ לסיבוב` : ""}</dd>`
+      + `</dl>${thief}${c.note ? `<p class="muted">${c.note}</p>` : ""}</div></div>`
+      + (gear ? `<h4>ציוד</h4><ul class="wz-gear">${gear}<li class="muted">בגדים רגילים (לבושים)</li></ul>` : "")
+      + list("אפשרויות נשק", st.useMastery ? st.choices.filter(Boolean) : [])
+      + list("ספר הלחשים", st.spells.filter(Boolean))
+      + list("שפות", langs)
+      + list("מיומנויות כלליות", skills)
+      + list("מראה", [["גיל", f.age], ["שיער", f.hair], ["עיניים", f.eyes], ["גובה", f.height], ["משקל", f.weight]]
+        .filter(([, v]) => (v || "").trim()).map(([k, v]) => `${k} ${v.trim()}`))
+      + "</div>";
+  };
+
+  // ---------------------------------------------------------------- log
+  const renderLog = () => {
+    const t = (ms) => { const d = new Date(ms); return d.toLocaleDateString("he-IL") + " " + d.toTimeString().slice(0, 5); };
+    $("wz-log").innerHTML = st.log.length ? st.log.slice().reverse().map((e) => `<li><span class="muted">${ltr(t(e.t))}</span> ${fix(esc(e.s))}</li>`).join("")
+      : '<li class="muted">עוד לא גולגל דבר.</li>';
+  };
+
+  const render = () => {
+    renderRoll(); renderClasses(); renderAdjust(); renderHp(); renderShop(); renderExtras(); renderBody();
+    renderFinish(); renderCard(); renderLog();
+  };
+
+  // ---------------------------------------------------------------- events
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !b.closest("main")) return;
+    const d = b.dataset, c = cls();
+    if (d.method) {
+      if (d.method === st.method) return;
+      if (st.dice && !confirm("שינוי הדרך מוחק את הגלגול. להמשיך?")) return;
+      st.method = d.method;
+      if (st.dice) { st.dice = null; st.cls = ""; st.hp = null; st.adj = [0, 0, 0, 0, 0, 0]; }
+      log("דרך הגלגול: " + METHOD[st.method][0]);
+      save(); render();
+    } else if (b.id === "wz-roll") doRoll();
+    else if (b.id === "wz-restart") {
+      if (!confirm("להתחיל דמות חדשה? כל מה שבאשף יימחק; היומן נשאר.")) return;
+      const keep = st.log;
+      st = blank(); st.log = keep; log("התחלה מחדש");
+      save(); buildDetails(); render();
+    } else if (d.up) swap(+d.up, +d.up - 1);
+    else if (d.down) swap(+d.down, +d.down + 1);
+    else if (d.cls) choose(d.cls);
+    else if (d.raise) { if (canRaise(c, +d.raise)) { st.adj[+d.raise]++; save(); render(); } }
+    else if (d.unraise) { if (st.adj[+d.unraise] > 0) { st.adj[+d.unraise]--; save(); render(); } }
+    else if (d.lower) { if (!lowerWhy(c, +d.lower)) { st.adj[+d.lower] -= 2; save(); render(); } }
+    else if (d.unlower) { if (st.adj[+d.unlower] < 0 && credit() >= 1) { st.adj[+d.unlower] += 2; save(); render(); } }
+    else if (b.id === "wz-adj-reset") { st.adj = [0, 0, 0, 0, 0, 0]; save(); render(); }
+    else if (b.id === "wz-hp-roll") rollHp();
+    else if (b.id === "wz-gold-roll") rollGold();
+    else if (d.group) { shopGroup = +d.group; renderShop(); }
+    else if (b.id === "wz-buy") buy();
+    else if (d.x) { st.cart.splice(+d.x, 1); save(); render(); }
+    else if (b.id === "wz-name") randomName();
+    else if (b.id === "wz-fill") fill();
+    else if (b.id === "wz-enc") toEnc();
+    else if (b.id === "wz-print") {
+      document.documentElement.classList.add("wz-printing");
+      window.print();
+      document.documentElement.classList.remove("wz-printing");
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.list) {
+      st[t.dataset.list][+t.dataset.k] = t.value;
+      save(); renderExtras(); renderFinish(); renderCard();
+    } else if (t.id === "wz-use-mastery") { st.useMastery = t.checked; save(); renderExtras(); renderFinish(); renderCard(); }
+    else if (t.id === "wz-use-skills") { st.useSkills = t.checked; save(); renderExtras(); renderCard(); }
+    else if (t.dataset.q != null) {
+      const r = st.cart[+t.dataset.q], q = Math.max(1, Math.floor(+t.value || 1)), it = item(r);
+      const others = spent() - it[1] * r.q;
+      if (others + it[1] * q > st.gold.gp * 100) { renderShop(); $("wz-shop-msg").textContent = "אין מספיק כסף לכמות הזאת."; return; }
+      r.q = q; save(); render();
+    } else if (t.dataset.f === "sex" || t.dataset.f === "alignment") {
+      st.f[t.dataset.f] = t.value; save(); renderBody(); renderFinish(); renderCard();
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.f && t.tagName === "INPUT") { st.f[t.dataset.f] = t.value; save(); renderFinish(); renderCard(); }
+    else if (t.dataset.lang != null) { st.langs[+t.dataset.lang] = t.value; save(); renderCard(); }
+  });
+  window.addEventListener("afterprint", () => document.documentElement.classList.remove("wz-printing"));
+
+  buildDetails();
+  render();
+})();
+</script></section><section id="rules"><h2>מאיפה זה בא</h2><dl class="rules"><dt>גלגול התכונות</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span></span> לכל תכונה, לפי הסדר: כוח, תבונה, חוכמה, זריזות, כושר, כריזמה (עמ׳ 6). שתי הדרכים האחרות – סידור התוצאות לפי הבחירה, ו־<span class="num-ltr"><span class="dice"><span dir="ltr">4</span>ק<span dir="ltr">6</span></span></span> בלי הקוביה הנמוכה – אינן מהספר: חוקי בית, רק אם שה״מ מסכים.</dd><dt>שה״מ צופה</dt><dd>שליט המבוך צופה ביצירת כל דמות ובכל גלגולי הקוביות (עמ׳ 6). כל גלגול נרשם ביומן שבתחתית הדף, גם גלגול חוזר.</dd><dt>התאמת התכונות</dt><dd>מורידים 2 נקודות מתכונה אחרת ומעלים את הדרישה הראשית ב־1. לא מורידים כושר, כריזמה וזריזות; לא מתחת ל־9; תכונה של 10 או פחות לא יורדת. זריזות עולה רק לגנב ולזוטון (עמ׳ <span class="num-ltr">6–7</span>).</dd><dt>נקודות פגיעה</dt><dd>קוביית הפגיעה של המקצוע ועוד התאמת הכושר; לפחות נקודה אחת (עמ׳ 7, 9).</dd><dt>כסף</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span> × 10</span> פ״ז, ומלבדם רק בגדים רגילים (עמ׳ 7).</dd><dt>ציוד</dt><dd>קונים מטבלאות פרק 4, לפי מה שהמקצוע מתיר (עמ׳ <span class="num-ltr">62–69</span>). דירוג השריון לפי השריון, המגן והזריזות (עמ׳ 8).</dd><dt>אפשרויות נשק</dt><dd>רק אם משחקים עם חוקי המומחיות בנשק: לוחם 4, דמות אנושית אחרת 2, כל אחת בכלי נשק אחר. גמד, אלף וזוטון יודעים כל נשק שמותר להם (עמ׳ 75).</dd><dt>לחשים</dt><dd>קוסם ואלף מתחילים עם ספר לחשים ובו שני לחשים מעוצמה 1; שה״מ אומר אילו, או מאשר את בחירת השחקן (עמ׳ 8, 42).</dd><dt>שפות ומיומנויות</dt><dd>שפות נוספות לפי התבונה (עמ׳ 10). מיומנויות כלליות, אם משחקים איתן: 4 חריצים, ועוד <span class="num-ltr">1–3</span> לפי התבונה (עמ׳ 81).</dd></dl><p class="note">כל הטבלאות – <a href="creation.html">בדף יצירת הדמות</a>, <a href="equipment.html">בדף הציוד</a> ו<a href="classes.html">בדפי המקצועות</a>.</p></section>
+    <footer>תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·
+      <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+  </main>
+  <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#roll">1. גלגול התכונות</a></li><li><a href="#class">2. בחירת מקצוע</a></li><li><a href="#adjust">3. התאמת התכונות</a></li><li><a href="#hp">4. נקודות פגיעה וכסף</a></li><li><a href="#shop">5. ציוד</a></li><li><a href="#extras">6. נשק, לחשים, שפות ומיומנויות</a></li><li><a href="#details">7. שם, נטייה ומראה</a></li><li><a href="#finish">8. סיום</a></li><li><a href="#card">הכרטיס</a></li><li><a href="#log">יומן הגלגולים</a></li><li><a href="#rules">מאיפה זה בא</a></li></ol></aside>
+</div>
+<script src="../search-index.js"></script>
+<script>// Site search for the reference pages. The index (window.RC_INDEX) comes from search-index.js, built by
+// reference.py: one row per page, section, spell and equipment item: [title, English, kind, path, text].
+// Matching is plain substring search over normalised Hebrew (no niqqud, final letters folded, no geresh).
+(function () {
+  var input = document.getElementById("q");
+  var list = document.getElementById("results");
+  var toc = document.querySelector(".toc");
+  var menu = document.querySelector(".menu");
+  if (!input || !list) return;
+  var root = input.getAttribute("data-root") || "";
+  var FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[֑-ׇ]/g, "")
+      .replace(/[׳״"'`’]/g, "")
+      .replace(/[ךםןףץ]/g, function (c) { return FINAL[c]; })
+      .replace(/[\-־–—/]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  var rows = null;
+  function load() {
+    if (rows) return rows;
+    rows = (window.RC_INDEX || []).map(function (r) {
+      return { t: r[0], e: r[1], k: r[2], p: r[3], x: r[4] || "", nt: norm(r[0]), ne: norm(r[1]), nk: norm(r[2]), nx: norm(r[4] || "") };
+    });
+    return rows;
+  }
+
+  // A short piece of the original text around the first match. Normalising only removes or swaps characters
+  // one for one, except for removed ones, so the position is found on a normalised copy built char by char.
+  function snippet(text, token) {
+    var map = [], n = "";
+    for (var i = 0; i < text.length; i++) {
+      var c = norm(text[i]);
+      if (text[i] === " " || /[\-־–—/]/.test(text[i])) c = " ";
+      for (var j = 0; j < c.length; j++) { n += c[j]; map.push(i); }
+    }
+    var at = n.indexOf(token);
+    if (at < 0) return esc(text.slice(0, 90)) + (text.length > 90 ? "…" : "");
+    var s = map[at], e = map[Math.min(at + token.length - 1, map.length - 1)] + 1;
+    var from = Math.max(0, s - 40), to = Math.min(text.length, e + 60);
+    return (from > 0 ? "…" : "") + esc(text.slice(from, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>" +
+      esc(text.slice(e, to)) + (to < text.length ? "…" : "");
+  }
+
+  function search(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var tokens = nq.split(" ");
+    var out = [];
+    load().forEach(function (r) {
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i], s = 0;
+        if (r.nt.indexOf(t) === 0) s = 30;
+        else if (r.nt.indexOf(" " + t) >= 0) s = 24;
+        else if (r.nt.indexOf(t) >= 0) s = 18;
+        else if (r.ne.indexOf(t) >= 0) s = 15;
+        else if (r.nk.indexOf(t) >= 0) s = 4;
+        else if (r.nx.indexOf(t) >= 0) s = 1;
+        else return;
+        score += s;
+      }
+      if (r.nt === nq || r.ne === nq) score += 60;
+      else if (r.nt.indexOf(nq) === 0) score += 20;
+      out.push({ r: r, s: score - r.nt.length / 100 });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 20).map(function (o) {
+      var r = o.r, inTitle = tokens.every(function (t) { return r.nt.indexOf(t) >= 0 || r.ne.indexOf(t) >= 0; });
+      return { r: r, x: inTitle ? "" : snippet(r.x, tokens.filter(function (t) { return r.nx.indexOf(t) >= 0; })[0] || tokens[0]) };
+    });
+  }
+
+  var active = -1;
+  function render() {
+    var q = input.value;
+    var found = search(q);
+    active = -1;
+    if (!norm(q)) { list.hidden = true; list.innerHTML = ""; toc.classList.remove("searching"); return; }
+    toc.classList.add("searching");
+    list.hidden = false;
+    if (!found.length) { list.innerHTML = '<li class="none">לא נמצא דבר.</li>'; return; }
+    list.innerHTML = found.map(function (f) {
+      var en = f.r.e ? ' <span lang="en" dir="ltr" class="k" style="display:inline">' + esc(f.r.e) + "</span>" : "";
+      return '<li><a href="' + esc(root + f.r.p) + '"><span class="t">' + esc(f.r.t) + "</span>" + en +
+        '<span class="k">' + esc(f.r.k) + "</span>" + (f.x ? '<span class="x">' + f.x + "</span>" : "") + "</a></li>";
+    }).join("");
+  }
+  function move(d) {
+    var links = list.querySelectorAll("a");
+    if (!links.length) return;
+    if (active >= 0) links[active].classList.remove("on");
+    active = (active + d + links.length) % links.length;
+    links[active].classList.add("on");
+    links[active].scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") {
+      var links = list.querySelectorAll("a");
+      if (links.length) { e.preventDefault(); location.href = links[Math.max(active, 0)].href; }
+    } else if (e.key === "Escape") {
+      if (input.value) { input.value = ""; render(); } else setOpen(false);
+    }
+  });
+
+  // Phones: the menu and the search live in a full-screen drawer opened from the top bar.
+  var menuBtn = document.querySelector(".menu-btn");
+  var searchBtn = document.querySelector(".search-btn");
+  function setOpen(open) {
+    toc.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "סגירת התפריט" : "תפריט");
+    }
+  }
+  if (menuBtn) menuBtn.addEventListener("click", function () { setOpen(!toc.classList.contains("open")); });
+  if (searchBtn) searchBtn.addEventListener("click", function () { setOpen(true); input.focus(); });
+  // Any link in the menu or the results (also same-page anchors): close the drawer and clear the search.
+  toc.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".drawer a")) return;
+    setOpen(false);
+    setTimeout(function () { input.value = ""; render(); }, 0);
+  });
+  window.matchMedia("(min-width: 46.01rem)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement || {}).tagName;
+    if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      e.preventDefault();
+      if (!window.matchMedia("(min-width: 46.01rem)").matches) setOpen(true);
+      input.focus();
+    }
+    else if (e.key === "Escape" && toc.classList.contains("open")) setOpen(false);
+  });
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; render(); }
+})();
+</script>
+<script>(function () {
+  var toc = document.getElementById("toc"), KEY = "rc-sheets:toc-offset";
+  if (!toc) return;
+  function scrolls() { return toc.scrollHeight > toc.clientHeight + 1 && getComputedStyle(toc).overflowY !== "visible"; }
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".menu a");
+    if (!a || a.getAttribute("href").charAt(0) === "#") return;
+    try { sessionStorage.setItem(KEY, String(a.getBoundingClientRect().top - toc.getBoundingClientRect().top)); } catch (err) {}
+  });
+  var cur = toc.querySelector('.menu a[aria-current="page"]');
+  if (!cur || !scrolls()) return;
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+  var top = cur.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+  if (saved !== null && !isNaN(+saved)) toc.scrollTop += top - +saved;
+  else if (top < 0 || top > toc.clientHeight - 40) toc.scrollTop += top - toc.clientHeight / 3;
+})();</script>
+<script>(function () {
+  var btn = document.querySelector(".theme-btn"), root = document.documentElement;
+  if (!btn) return;
+  function label() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    btn.setAttribute("aria-label", dark ? "מעבר לרקע בהיר" : "מעבר לרקע כהה");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  btn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("rc-sheets:theme", t); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>
+<script>(function () {
+  var links = [].slice.call(document.querySelectorAll(".onpage a"));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var tick = false;
+  function mark() {
+    tick = false;
+    var cur = 0, line = innerHeight / 3;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+})();</script>
+<script>(function () {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+  var line = document.querySelector("[data-offline]");
+  if (line) navigator.serviceWorker.ready.then(function () { line.hidden = false; });
+})();</script>
+</body>
+</html>
