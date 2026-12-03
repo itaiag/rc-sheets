@@ -3590,6 +3590,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
 <style>{CSS}</style>
 {THEME_HEAD}
+{offline.head(root)}
 </head>
 <body>
 <div class="layout{" has-onpage" if onpage else ""}">

@@ -978,6 +978,7 @@ def document(title, body, note, script=None):
 {CSS}
 </style>
 {REF.THEME_HEAD}
+{offline.head("../")}
 </head>
 <body>
 <div class="desk" dir="rtl" lang="he">

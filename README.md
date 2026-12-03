@@ -39,6 +39,12 @@ carries a hash of all the files, so every rebuild that changes a page makes the 
 visit after a change still shows the old pages; the next one shows the new). What players type into sheets stays in
 local storage, as before.
 
+It can also be added to a phone's home screen as an app: `manifest.webmanifest` (also written by `offline.py`)
+names it אוגדן הכללים and opens it full-screen at the home page. On Android, Chrome's menu → "Add to home screen" (or
+"Install app"); on iPhone, Safari's share button → "Add to Home Screen". The icon (the letter א in the accent colour
+over a thin rule, on paper) is in `icons/`, drawn by `tools/make_icons.py`; run that only to change the design, the
+PNGs are committed. The same icon is the browser tab's favicon.
+
 ## Pages
 
 - `ref/ascending-ac.html` (addition, text in `data/ascending_ac.py`): ascending AC = 19 − AC, attack bonus = 19 − THAC0
@@ -503,8 +509,9 @@ and "ניקוי הדף" clears it.
 - `make_sheets.py` builds `sheets/*.html`, then calls `reference.py`, which builds `index.html`, `ref/*.html` and
   `search-index.js`. Run `python make_sheets.py` after any change.
 - `search.js` is the search box script, inlined into every reference page.
-- `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it) and the script that
-  registers it.
+- `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
+  the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
+  `icons/*.png`.
 - `data/tables.py` holds XP, hit dice, THAC0, saving throws, spells per day, turn undead and thief abilities,
   transcribed from the book (page numbers in the comments).
 - `data/war_machine.py` holds the War Machine (pp. 117-122); the tables the army sheet uses stay in `rulers.py`.

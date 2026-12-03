@@ -5,6 +5,7 @@ after that every page opens from the device, with or without a connection. The w
 all the files, so any rebuild changes sw.js, the browser installs the new copy and drops the old one.
 """
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -26,9 +27,43 @@ def register(root):
 }})();</script>"""
 
 
+# The web app manifest: "Add to home screen" gives an icon that opens the site full-screen, starting at the home
+# page. Icons are drawn by tools/make_icons.py.
+MANIFEST = "manifest.webmanifest"
+ICONS = ["icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+         "icons/apple-touch-icon.png", "icons/favicon-32.png"]
+MANIFEST_DATA = {
+    "name": "אוגדן הכללים",
+    "short_name": "אוגדן הכללים",
+    "description": "חוקי המבוכים והדרקונים בעברית: ספר עזר ודפי רישום",
+    "lang": "he",
+    "dir": "rtl",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#fdfdfb",
+    "theme_color": "#fdfdfb",
+    "icons": [
+        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+}
+
+
+def head(root):
+    """The <head> tags for the manifest, the icons and the browser bar colour (paper, light or dark)."""
+    return (f'<link rel="manifest" href="{root}{MANIFEST}">\n'
+            f'<link rel="icon" type="image/png" sizes="32x32" href="{root}icons/favicon-32.png">\n'
+            f'<link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">\n'
+            '<meta name="apple-mobile-web-app-title" content="אוגדן הכללים">\n'
+            '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfb">\n'
+            '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">')
+
+
 def files():
     """Every file the site serves, as paths from the root."""
-    out = ["index.html", "search-index.js"]
+    out = ["index.html", "search-index.js", MANIFEST] + ICONS
     for folder in ("ref", "sheets"):
         out += sorted(f"{folder}/{p.name}" for p in (HERE / folder).glob("*.html"))
     return out
@@ -109,6 +144,9 @@ def js_list(items):
 
 
 def write_worker():
+    """Write the manifest, then sw.js (the manifest is one of the files it hashes)."""
+    (HERE / MANIFEST).write_text(json.dumps(MANIFEST_DATA, ensure_ascii=False, indent=2) + "\n",
+                                 encoding="utf-8", newline="\n")
     names = files()
     css = sorted({u for n in names if n.endswith(".html")
                   for u in re.findall(r'https://fonts\.googleapis\.com/css2[^"]*', (HERE / n).read_text("utf-8"))})
