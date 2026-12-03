@@ -470,7 +470,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   }
 
   // ---------------------------------------------------------------- bidi-safe pieces of HTML
-  function n(v) { return '<span class="num-ltr">' + Math.round(v).toLocaleString("en-US") + "</span>"; }
+  function n(v) { return '<span class="num-ltr">' + Math.round(v).toLocaleString("en-US").replace("-", "−") + "</span>"; }
   function pct(v) { return '<span class="num-ltr">' + v + "%</span>"; }
   function sign(b) { return '<span class="num-ltr">' + (b < 0 ? "−" : "+") + Math.abs(b) + "</span>"; }
   function diceHtml(s) {   // like bidi.dice_in(), the whole expression kept left to right
