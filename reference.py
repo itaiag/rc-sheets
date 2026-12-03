@@ -4135,13 +4135,13 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # also listed under their chapter, and shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
-         ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"),
+         ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")]
 
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
 # FOLDERS is a folder: closed unless the page shown is in it.
 # The players' tools (also additions), a folder of their own under the referee's.
-PLAYER_TOOLS = [(ENCCALC_PAGE, ENCCALC_TITLE)]
+PLAYER_TOOLS = [(ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 FOLDERS = {"tools", "player-tools", "sheets"}
 MENU = [
@@ -4554,12 +4554,12 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר; כל אחד מופיע גם בפרק שלו.")
-         + lst([cal, eroll, troll, npcgen, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])),
         ("player-tools", PLAYER_TOOLS_HEAD,
-         note("מחשבונים לשחקנים ליד השולחן. אינם חלק מאוגדן הכללים, אבל מחשבים לפי טבלאות הספר; כל אחד מופיע "
-              "גם בפרק שלו.")
-         + lst([enccalc])),
+         note("מחשבונים ודפים להדפסה לשחקנים ליד השולחן. אינם חלק מאוגדן הכללים, אבל בנויים לפי הספר; כל אחד "
+              "מופיע גם בפרק שלו.")
+         + lst([enccalc, rulers["sheets/spell-cards.html"]])),
         ("sheets", SHEETS_HEAD,
          note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "

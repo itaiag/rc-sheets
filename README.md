@@ -14,9 +14,9 @@ is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
 is in `reference.FOLDERS` are drawn as folders; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
-spell and monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
+monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the encumbrance
-calculator), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
+calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
 `reference.CHARACTER_SHEETS`, also a menu folder), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
