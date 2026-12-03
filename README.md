@@ -29,6 +29,16 @@ dropped (נקפ finds נק״פ), hyphens as spaces (אל מתים finds אל-מ�
 rank above text matches; text matches show a snippet. Keys: `/` jumps to the box, arrows move, Enter opens, Esc
 clears. `?q=…` in the URL fills it.
 
+## Offline
+
+The whole site works without a connection, so a phone at the table needs no signal. `offline.py` writes `sw.js`, a
+service worker at the site root, and every page registers it (pages opened from disk, `file:`, don't). On the first
+visit it downloads every page and sheet, the search index and the Assistant font in the background, about 2 MB
+compressed; from then on pages open from the browser's cache. The home page footer says so once it is done. `sw.js`
+carries a hash of all the files, so every rebuild that changes a page makes the browser fetch the new set (the first
+visit after a change still shows the old pages; the next one shows the new). What players type into sheets stays in
+local storage, as before.
+
 ## Pages
 
 - `ref/ascending-ac.html` (addition, text in `data/ascending_ac.py`): ascending AC = 19 − AC, attack bonus = 19 − THAC0
@@ -493,6 +503,8 @@ and "ניקוי הדף" clears it.
 - `make_sheets.py` builds `sheets/*.html`, then calls `reference.py`, which builds `index.html`, `ref/*.html` and
   `search-index.js`. Run `python make_sheets.py` after any change.
 - `search.js` is the search box script, inlined into every reference page.
+- `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it) and the script that
+  registers it.
 - `data/tables.py` holds XP, hit dice, THAC0, saving throws, spells per day, turn undead and thief abilities,
   transcribed from the book (page numbers in the comments).
 - `data/war_machine.py` holds the War Machine (pp. 117-122); the tables the army sheet uses stay in `rulers.py`.

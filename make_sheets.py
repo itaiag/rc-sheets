@@ -27,6 +27,7 @@ import spellcards as SC  # noqa: E402
 import monstercards as MC  # noqa: E402
 import screen as SCR  # noqa: E402
 import turntracker as TT  # noqa: E402
+import offline  # noqa: E402
 from bidi import dice, dice_in, fix, ltr  # noqa: E402,F401
 
 OUT = HERE / "sheets"
@@ -984,6 +985,7 @@ def document(title, body, note, script=None):
 {body}
 </div>
 <script>{script}</script>
+{offline.register("../")}
 </body>
 </html>
 """
@@ -1063,6 +1065,7 @@ def main():
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in SCR.write_pages(OUT, document)]
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in TT.write_page(OUT, document)]
     REF.write_pages(links, rulers, aac_links)
+    offline.write_worker()  # last: it hashes every page written above
 
 
 if __name__ == "__main__":

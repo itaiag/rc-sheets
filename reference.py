@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 
+import offline
 import adventures as ADV
 import ascending_ac as AAC
 import thief_options as TO
@@ -3287,6 +3288,7 @@ section:target > h2, h3:target { color:var(--accent); }
 footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
 footer a { color:var(--accent); }
 footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+footer .offline { margin:.5rem 0 0; }
 .icon-btn { display:none; }
 .bar { display:flex; align-items:flex-start; gap:.2rem; }
 .bar .brand { flex:1; }
@@ -3563,6 +3565,11 @@ NAV_JS = """<script>(function () {
 })();</script>"""
 
 
+# Shown by offline.register() once the service worker has kept the whole site on this device.
+OFFLINE_LINE = ('<p class="offline" data-offline hidden>האתר שמור בדפדפן הזה: כל הדפים נפתחים גם בלי חיבור לרשת, '
+                'גם מהטלפון ליד השולחן.</p>')
+
+
 def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     body = "".join(f'<section id="{i}"><h2>{t}</h2>{h}</section>' for i, t, h in sections)
     onpage = ""
@@ -3598,6 +3605,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
              if eyebrow == EXTRAS else
              "מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·"}
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      {OFFLINE_LINE if here == "index.html" else ""}
       <p class="disclaimer">{RU.DISCLAIMER}</p></footer>
   </main>
   {onpage}
@@ -3607,6 +3615,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
 {NAV_JS}
 {THEME_JS}
 {ONPAGE_JS if onpage else ""}
+{offline.register(root)}
 </body>
 </html>
 """

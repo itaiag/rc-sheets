@@ -226,6 +226,7 @@ section:target > h2, h3:target { color:var(--accent); }
 footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
 footer a { color:var(--accent); }
 footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+footer .offline { margin:.5rem 0 0; }
 .icon-btn { display:none; }
 .bar { display:flex; align-items:flex-start; gap:.2rem; }
 .bar .brand { flex:1; }
@@ -600,6 +601,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
 </script></section><section id="rules"><h2>החוקים</h2><dl class="rules"><dt>מט׳</dt><dd>העומס נמדד במט׳ – משקל ומגושמות של מטבע אחד, כ־1/20 ק״ג. 600 מט׳ הם כ־30 ק״ג (עמ׳ 88).</dd><dt>מטבעות</dt><dd>כל מטבע, מכל סוג – 1 מט׳ (עמ׳ 62, 226).</dd><dt>אבנים ותכשיטים</dt><dd>אבן חן – 1 מט׳, גם אבן גדולה. תכשיט – 10, 25 או 50 מט׳, לפי הערך (עמ׳ <span class="num-ltr">226–227</span>).</dd><dt>בגדים</dt><dd>העומס של בגדים, גלימה, חגורה, מגפיים ונעליים הוא כשהם ארוזים. מה שלובשים – לא נספר (עמ׳ 69).</dd><dt>כלים</dt><dd>פאוץ׳, שק ותיק גב – העומס כשהם ריקים; מה שבתוכם נספר בנפרד (עמ׳ 69).</dd><dt>תחמושת</dt><dd>העומס של קשת, רובה-קשת, קלע וקנה נשיפה כבר כולל את התחמושת הרגילה. אשפה עם 20 חיצים או 30 קליעים – 10 מט׳ (עמ׳ 63, 69).</dd><dt>חבורה</dt><dd>חבורה שנעה יחד נעה במהירות של האיטי שבה (עמ׳ 88).</dd></dl><p class="note">כל העומסים – <a href="equipment.html">בדף הציוד</a>. לבהמות ולעגלות יש עומס משלהן, שם.</p></section>
     <footer>תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      
       <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
   </main>
   <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#lists">הרשימה</a></li><li><a href="#add">הוספת פריט</a></li><li><a href="#items">מה הדמות נושאת</a></li><li><a href="#coins">מטבעות</a></li><li><a href="#total">העומס והמהירות</a></li><li><a href="#rules">החוקים</a></li></ol></aside>
@@ -800,6 +802,14 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
   addEventListener("resize", mark);
   mark();
+})();</script>
+<script>(function () {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+  var line = document.querySelector("[data-offline]");
+  if (line) navigator.serviceWorker.ready.then(function () { line.hidden = false; });
 })();</script>
 </body>
 </html>

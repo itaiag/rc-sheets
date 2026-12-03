@@ -990,5 +990,13 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
   });
 })();
 </script>
+<script>(function () {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+  var line = document.querySelector("[data-offline]");
+  if (line) navigator.serviceWorker.ready.then(function () { line.hidden = false; });
+})();</script>
 </body>
 </html>
