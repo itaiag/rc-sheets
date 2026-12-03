@@ -2449,6 +2449,206 @@ def enccalc_sections():
              + note(f'כל העומסים – <a href="equipment.html">בדף הציוד</a>. לבהמות ולעגלות יש עומס משלהן, שם.'))]
 
 
+# ---------------------------------------------------------------- additions: treasure roller (treasureroll.js)
+
+TROLL_PAGE, TROLL_TITLE = "ref/treasure-roller.html", "מגלגל אוצר"
+TROLL_LEAD = ("בוחרים סוג אוצר, A עד V, והמגלגל עובר על טבלאות הספר: מטבעות, אבני חן, תכשיטים, אוצר מיוחד וחפצי "
+              "קסם. כל חפץ קסם מקושר לתיאור שלו, וכל גלגול מוצג – כדי שאפשר לבדוק.")
+TROLL_JS = (HERE / "treasureroll.js").read_text(encoding="utf-8")
+
+# "כל" items in the magic column of the treasure types (data/treasure.py), as [count, kind]. Kinds: any (main table),
+# potions / scrolls (that subtable), weapon (main table 63-00: armor, missiles, sword or misc weapon, our reading of
+# "1 sword, armor, or weapon"), noweapon (main table, rerolled on missiles, swords and misc weapons; p. 225).
+TROLL_MAGIC = {
+    "כל 1": [["1", "any"]], "כל 2": [["2", "any"]], "כל 3": [["3", "any"]],
+    "1 חרב, כלי נשק שונה או שריון": [["1", "weapon"]],
+    "כל 2 + 1 שיקוי": [["2", "any"], ["1", "potions"]],
+    "כל 3 + 1 מגילה": [["3", "any"], ["1", "scrolls"]],
+    "1 שיקוי, 1 מגילה + 3 כלשהם, לא נשק": [["1", "potions"], ["1", "scrolls"], ["3", "noweapon"]],
+    "כל 4 + 1 מגילה": [["4", "any"], ["1", "scrolls"]],
+    "1 שיקוי + 1 מגילה + כל 4": [["1", "potions"], ["1", "scrolls"], ["4", "any"]],
+    "2ק4 שיקויים": [["2ק4", "potions"]], "1ק4 מגילות": [["1ק4", "scrolls"]],
+}
+# p. 229, Spell Scrolls: 01-70 magical, 71-95 clerical, 96-00 druidic (also in MI.SCROLL_RULES).
+TROLL_SCROLL_TYPES = [[1, 70, "m", "קסומה"], [71, 95, "c", "כוהנית"], [96, 100, "d", "דרואידית"]]
+
+
+def rr(r):
+    """A roll range as [low, high]: "01–03" -> [1, 3], "00" -> [100, 100], "98–00" -> [98, 100]."""
+    a, _, b = str(r).partition("–")
+    return [int(a) or 100, int(b or a) or 100]
+
+
+def troll_data():
+    def h(text):
+        return fix(html.escape(text, quote=False))
+
+    def cell(v, lair):
+        if v is None:
+            return None
+        return [v[0], v[1]] if isinstance(v, tuple) else [100, v]
+
+    types = {}
+    for table_, lair in ((TR.LAIR, True), (TR.CARRIED, False)):
+        for t, (coins, extras) in table_.items():
+            gems, jewels, special, magic = (cell(v, lair) for v in extras)
+            if special:
+                special[1] = special[1].replace("כל ", "")       # U, V: "כל 1" special item = one
+            if magic:
+                magic = [magic[0], TROLL_MAGIC[magic[1]]]
+            types[t] = {"lair": lair, "coins": [cell(v, lair) for v in coins], "gems": gems, "jewels": jewels,
+                        "special": special, "magic": magic}
+    cols = {"עור": 0, "קשקשים": 0, "רצועות": 0, "שרשראות": 1, "לוחות": 2, "חליפת": 2}
+    bases = dict(MI.ARMOR_BASE)
+
+    def piece(word):
+        if word == "מגן":
+            return ["מגן", 3, None]
+        name = next(n for n in bases if word in n)
+        return [name, cols[name.split()[-1] if "חליפת" not in name else "חליפת"], bases[name]]
+
+    armor_types = []
+    for r, he in MI.ARMOR_TYPE:
+        words = he.replace("שריון ", "").split(" ומגן")
+        pieces = [piece(words[0])] + ([piece("מגן")] if he.endswith("ומגן") else [])
+        armor_types.append(rr(r) + [he, pieces])
+    wcol = {"א׳": "A", "ב׳": 0, "ג׳": 1, "ד׳": 2}
+
+    def described_rows(prefix, rows):
+        return [rr(row[0]) + [h(row[2]), f"magic-weapons.html#{mi_id(prefix, row[1])}"] for row in rows]
+
+    def powers(rows, prefix):
+        out = []
+        for r, en, he, _desc in rows:
+            kind = ("extra1" if en.startswith("Roll for 1") else "more2" if en == "Roll 2 times more"
+                    else "more3" if en == "Roll 3 times more" else "stack" if en in ("Extra damage", "Healing") else "")
+            out.append(rr(r) + [h(he), "" if kind.startswith(("extra", "more")) else
+                                f"magic-weapons.html#{mi_id(prefix, en)}", kind])
+        return out
+
+    def sword_int(p):
+        m = re.match(r"ר (\d)( \+ קק)?( \+ ח (\d))?", p)
+        return {"p": int(m.group(1)), "rm": bool(m.group(2)), "e": int(m.group(4) or 0)} if m else None
+
+    spells = {}
+    for key, book, file in (("m", SP.MU, "spells-magic-user.html"), ("c", SP.CLERIC, "spells-cleric.html"),
+                            ("d", SP.DRUID, "spells-druid.html")):
+        spells[key] = {lv: [[s["he"], f"{file}#{slug(s['en'])}"] for s in ss] for lv, ss in book.items()}
+    groups = {}
+    for g in MI.GROUPS:
+        items = []
+        for roll, en, he, code, _page, _summary in g["items"]:
+            extra = {}
+            if g["id"] == "wands":
+                extra["charges"] = "2ק10" if en.startswith("Wand") else "3ק10" if en.startswith("Staff") else None
+            if en == "Spell Scroll":
+                extra["spells"] = True
+            items.append(rr(roll) + [h(he), who(code), f"magic-items.html#{mi_id(g['id'], en)}", extra])
+        groups[g["id"]] = items
+    return {
+        "types": types, "coins": TR.COINS, "coinGp": [0.01, 0.1, 0.5, 1, 5],      # p. 226, exchange rates
+        "gems": [rr(r) + [None if v == "מיוחד" else int(v.replace(",", "")),
+                          [n.strip("*") for n in names.split(", ")]] for r, v, names in TR.GEMS],
+        "jewelValue": [rr(r) + [int(v.replace(",", "")), enc] for r, v, enc in TR.JEWELRY_VALUE],
+        "jewelTypes": [[int(x.replace(",", "")) for x in rng.split("–")] + [name, [n for n, _ in items]]
+                       for name, rng, items in TR.JEWELRY_TYPES],
+        "special": [rr(r[0]) + [h(group + ": " + r[1] if group else r[1]), r[2], r[3]]
+                    for group, r in _special_rows()],
+        "main": [rr(r) + [he, gid] for r, he, gid in MI.MAIN],
+        "groups": groups,
+        "scrollTypes": TROLL_SCROLL_TYPES,
+        "scrollLevels": {"c": [rr(c) + [lv] for lv, c, _m in MI.SPELL_SCROLL_LEVELS if c],
+                         "m": [rr(m) + [lv] for lv, _c, m in MI.SPELL_SCROLL_LEVELS if m]},
+        "spells": spells,
+        "armor": {"size": [rr(r) + [he] for r, he in MI.ARMOR_SIZE], "type": armor_types,
+                  "bonus": [[int(b[0][1]), [rr(x) for x in b[1:5]], int(b[5].rstrip("%"))] for b in MI.ARMOR_BONUS],
+                  "powers": [rr(r) + [h(he), f"magic-weapons.html#{mi_id('ap', en)}"]
+                             for r, en, he, _p, _d in MI.ARMOR_POWERS]},
+        "missiles": {"items": [rr(r) + [he, wcol[c]] for r, he, c in MI.MISSILE_ITEMS],
+                     "weaponBonus": [[int(b[1]), rr(r), int(p.rstrip("%"))] for b, r, p in MI.MISSILE_WEAPON_BONUS],
+                     "range": [[int(x) for x in r.split("–")] + [h(v)] for r, v in MI.MISSILE_RANGE],
+                     "ammoBonus": [[int(b[1]), rr(r), n, int(p.rstrip("%"))] for b, r, n, p in MI.MISSILE_BONUS],
+                     "talents": [rr(r) + [h(he), f"magic-weapons.html#{mi_id('mt', en)}"]
+                                 for r, en, he, _p, _d in MI.MISSILE_TALENTS]},
+        "swords": {"types": [rr(r) + ["חרב " + he, wcol[c] - 1] for r, he, c in MI.SWORD_TYPES],
+                   "bonus": [[int(b[1]), [rr(c), rr(d)], int(p.rstrip("%"))] for b, c, d, p in MI.SWORD_BONUS],
+                   "int": [rr(r) + [None if i == "אין" else int(i), c, None if l == "אין" else l, sword_int(p)]
+                           for r, i, c, l, p in MI.SWORD_INT],
+                   "primary": powers(MI.PRIMARY_POWERS, "pp"), "extra": powers(MI.EXTRA_POWERS, "ep")},
+        "weapons": {"items": [rr(r) + [he, wcol[c]] for r, he, c in MI.MISC_WEAPONS],
+                    "bonus": [[int(b[1]), [rr(x) for x in (bb, cc, dd)], int(p.strip("%*")), p.endswith("**")]
+                              for b, bb, cc, dd, p in MI.WEAPON_BONUS]},
+        "mods": [[rr(s), rr(m), int(t.split("+")[1].split()[0]) if "+" in t else 0] for s, m, t in MI.EXTRA_MODIFIERS],
+        "opponents": described_rows("op", [(r, en, he) for r, en, he, _d in MI.OPPONENTS]),
+        "talents": described_rows("wt", [(r, en, he) for r, en, he, _p, _d in MI.TALENTS]),
+        "gen": {"missiles": [rr(r) + [he] for r, he in MI.GEN_MISSILES],
+                "swords": [rr(r) + [he] for r, he in MI.GEN_SWORDS],
+                "weapons": [rr(r) + [he] for r, he in MI.GEN_MISC]},
+    }
+
+
+def _special_rows():
+    """Special Treasure Value Table rows with the fur group ("פרווה, נפוצה") each row belongs to."""
+    group, out = "", []
+    for r in TR.SPECIAL:
+        if r[0] == "group":
+            group = r[1].rstrip("*")
+            continue
+        if not r[1].startswith(("פרוות", "שכמיה", "מעיל")):
+            group = ""
+        out.append((group, r))
+    return out
+
+
+def troll_sections():
+    letters = (
+        '<div class="tr-letters" role="group" aria-label="סוג האוצר">'
+        + "".join(f'<div class="tr-row"><span class="tr-lab">{lab}</span>'
+                  + "".join(f'<button type="button" data-t="{t}" aria-pressed="false">{t}</button>' for t in ts)
+                  + "</div>" for lab, ts in (("במאורה", TR.LAIR), ("נישא", TR.CARRIED)))
+        + "</div>")
+    controls = (letters + '<div class="npc-ctl">'
+                '<label>נושאים (P–V) <input id="tr-people" type="number" min="1" max="500" step="1" value="1" '
+                'inputmode="numeric"></label>'
+                '<label>נשק קסום <select id="tr-method"><option value="full">טבלאות המשנה המלאות</option>'
+                '<option value="simple">השיטה הפשוטה (דרגות 1–10)</option></select></label>'
+                '<label class="tr-check"><input id="tr-low" type="checkbox"> דרגה ממוצעת של החבורה נמוכה מ־9</label>'
+                '<button type="button" id="tr-roll" class="primary">גלגול</button>'
+                '<button type="button" id="tr-copy">העתקה כטקסט</button></div>'
+                + note("לחיצה על אות מגלגלת אוצר מהסוג הזה; „גלגול” מגלגל שוב. באוצר נישא (P עד V) מגלגלים לכל נושא "
+                       "בנפרד. דרגה נמוכה מ־9: מורידים 10 מגלגולי הערך של אבני החן והתכשיטים (עמ׳ 226–227). "
+                       "הגלגולים האחרונים נשמרים בדפדפן הזה."))
+    data = json.dumps(troll_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    roll = controls + '<div id="tr-out" aria-live="polite"></div>' + f"<script>window.TR_DATA={data};</script>"
+    history = ('<ol id="tr-hist" class="npc-list"></ol><p class="npc-tools"><button type="button" class="link" '
+               'id="tr-clear">ניקוי הרשימה</button></p>' + f"<script>{TROLL_JS}</script>")
+    how = rules([
+        ("סוג האוצר", "האות בתיאור המפלצת (פרק 14); אות בסוגריים היא אוצר נישא. אות כפולה (H×2) – לוחצים פעמיים."),
+        ("מטבעות", "בכל עמודה ⟦1ק100⟧ מול האחוז; באוצר במאורה הכמות באלפים (עמ׳ 225)."),
+        ("אבני חן", "⟦1ק100⟧ לכל אבן בטבלת הערכים, ושם האבן אקראי מהדוגמאות בשורה. בתוצאה „מיוחד” (98–00): "
+                    "⟦1ק2⟧ – 1 אבן כוכבית: אבן מהשורות של 1,000 פ״ז ומעלה, לא יהלום, בערך כפול; 2 טריסטאל: "
+                    "⟦1ק100 × 1,000⟧ פ״ז (עמ׳ 226). את טבלת הגודל והאיכות לא מגלגלים – היא לשיקול השופט."),
+        ("תכשיטים", "⟦1ק100⟧ לערך, סטייה של עד 15% (⟦1ק6⟧ לכיוון, ⟦1ק6⟧ לגודל), ו־⟦1ק10⟧ לסוג בעמודה של "
+                    "הערך לפני הסטייה (עמ׳ 227). כל תכשיט בנפרד, לא בקבוצות."),
+        ("אוצר מיוחד", "⟦1ק100⟧ בטבלה; העומס והערך מגולגלים. ערך „למקל”, „לבקבוקון” ו„למ״ר” הוא ליחידה אחת, "
+                       "ולא נכנס לסכום; תבלין – הערך לכל מט׳ כפול העומס."),
+        ("חפצי קסם", "„כל” – הטבלה הראשית לחפצי קסם ואז טבלת המשנה. „חרב, כלי נשק שונה או שריון” – ⟦1ק100⟧ "
+                     "בטווח 63–00 של הטבלה הראשית (שריון, קליעים, חרב, נשק). „לא נשק” – גלגול חוזר על כלי קליעים, "
+                     "חרב וכלי נשק שונה."),
+        ("נשק ושריון", "שריון: גודל, סוג, בונוס, סיכוי לכוח מיוחד, מקולל ב־1 על ⟦1ק8⟧; „קשקשים ומגן” – שני חפצים, "
+                       "לכל אחד גלגולים משלו. חרב: מקוללת ב־1–2 על ⟦1ק20⟧, התאמה נוספת ותבונה עם כוחות; כפילויות "
+                       "בכוחות מגולגלות מחדש, חוץ מנזק נוסף וריפוי. כלי נשק שונה: מקולל ב־1 על ⟦1ק20⟧. קליעים "
+                       "וכלי ירי אינם מקוללים. השיטה הפשוטה – טבלת יצירת כלי־נשק קסומים, עמ׳ 230."),
+        ("מגילת לחשים", "סוג ⟦1ק100⟧, ⟦1ק3⟧ לחשים, ועוצמת כל לחש בטבלה (עמ׳ 229). איזה לחש – בחירה אקראית "
+                        "שלנו מרשימת הלחשים של העוצמה; השופט רשאי לבחור אחר."),
+        ("מטענים", "בדיד ⟦2ק10⟧, מטה ⟦3ק10⟧, לקנה אין (עמ׳ 229). השופט שומר את המספר לעצמו."),
+        ("השופט מחליט", "אפשר תמיד לגלגל מחדש, לבחור, או להחליף חפץ חזק מדי למערכה (עמ׳ 224, 228)."),
+    ])
+    how += note('הטבלאות עצמן – <a href="treasure.html#lair">בדף סוגי האוצר</a>; חפצי הקסם – '
+                '<a href="magic-items.html">בדף חפצי הקסם</a> <a href="magic-weapons.html">ובדף הנשק הקסום</a>.')
+    return [("roll", "הגלגול", roll), ("history", "גלגולים קודמים", history), ("how", "איך זה מגלגל", how)]
+
+
 def combat_sections():
     round_ = note(REF_NOTE) + rules(CB.ROUND) + "<h3>נוהל סדר הקרב</h3>" + rules(CB.SEQUENCE)
     morale = (rules(CB.MORALE) + "<h3>טבלת ערכי המוראל</h3>"
@@ -2788,7 +2988,8 @@ def type_tables(types, coins_head):
 def treasure_sections():
     choosing = (rules(TR.CHOOSING) + "<h3>טבלת חלוקה אקראית של אוצר</h3>" + steps(TR.CHECKLIST)
                 + f'<p class="note"><b>דוגמה:</b> {rich(TR.EXAMPLE)}</p>')
-    lair = type_tables(TR.LAIR, "מטבעות (באלפים)") + notes([TR.TYPES_NOTE])
+    lair = (note(f'לגלגול אוצר מסוג מסוים – <a href="{TROLL_PAGE[4:]}">{TROLL_TITLE}</a>.')
+            + type_tables(TR.LAIR, "מטבעות (באלפים)") + notes([TR.TYPES_NOTE]))
     carried = (type_tables(TR.CARRIED, "מטבעות (פיסות ליחיד)")
                + note("סכום בלי אחוז – תמיד נמצא. סוגים P עד V נמצאים על כל יחיד, לא במאורה."))
     half = (len(TR.AVERAGE) + 1) // 2
@@ -3094,6 +3295,15 @@ a { color:var(--accent); }
 .toc .back:hover { text-decoration:underline; }
 .toc h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:1.1rem 0 .35rem; }
 .toc ol { list-style:none; margin:0; padding:0; }
+.toc details.folder { margin:1.1rem 0 0; border-bottom:1px solid var(--line); padding-bottom:.35rem; }
+.toc details.folder summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:.45rem; }
+.toc details.folder summary::-webkit-details-marker { display:none; }
+.toc details.folder summary::before { content:""; width:.42rem; height:.42rem; border:solid var(--muted);
+  border-width:0 0 1.5px 1.5px; transform:rotate(45deg); transition:transform .15s; margin-top:-.1rem; }
+.toc details.folder[open] summary::before { transform:rotate(-45deg); margin-top:-.3rem; }
+.toc details.folder summary h2 { margin:0; color:var(--ink); }
+.toc details.folder summary:hover h2, .toc details.folder summary:hover::before { color:var(--accent); border-color:var(--accent); }
+.toc details.folder ol { margin-top:.3rem; }
 .toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
 .toc li a:hover { color:var(--accent); }
 .toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
@@ -3375,6 +3585,27 @@ button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
   table.enc-items th { font-size:.78rem; }
 }
 @media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
+/* Treasure roller (treasureroll.js) */
+.tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
+.tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.tr-letters .tr-lab { font-size:.85rem; color:var(--muted); font-weight:700; width:3.6rem; }
+.tr-letters button { font:inherit; font-weight:700; min-width:2.3rem; padding:.3rem .5rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.tr-letters button:hover { background:var(--hover); }
+.tr-letters button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label.tr-check { display:flex; gap:.4rem; align-items:center; font-weight:400; color:var(--ink); }
+.tr-res { margin-top:1rem; }
+.tr-head { font-size:1.4rem; margin:0; }
+.tr-sub { color:var(--muted); font-weight:400; font-size:.9rem; }
+.tr-total { margin:.2rem 0 .6rem; }
+.tr-res h4 { margin:1.1rem 0 .3rem; font-size:1rem; }
+.tr-nil { color:var(--muted); }
+.tr-magic { margin:0; padding-inline-start:1.4rem; }
+.tr-magic li { padding:.3rem 0; border-bottom:1px solid var(--line); }
+.tr-magic li.cursed { box-shadow:inset 2px 0 0 var(--accent); }
+.tr-kind { color:var(--muted); }
+.tr-notes { display:block; color:var(--muted); font-size:.9rem; }
+@media print { .tr-letters, .tr-letters + .npc-ctl, .tr-letters + .npc-ctl + .note, #history { display:none; } }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
 .npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
@@ -3434,8 +3665,17 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
                     ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד"), ("sheets/elf.html", "אלף"),
                     ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן")]
 
-# (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3.
+# The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
+# also listed under their chapter, and shown as a folder at the top of the menu.
+TOOLS = [(TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE),
+         ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"),
+         ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")]
+
+# (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
+# FOLDERS is a folder: closed unless the page shown is in it.
+FOLDERS = {"tools"}
 MENU = [
+    ("tools", "כלים", TOOLS),
     ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
     ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
@@ -3452,13 +3692,15 @@ MENU = [
     ("ch14", "פרק 14 · מפלצות", [(MRULES_PAGE, MRULES_TITLE), ("ref/monsters.html", "מפלצות"),
                                  (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE),
                                  ("sheets/monster-cards.html", "קלפי מפלצות")]),
-    ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (ITEMS_PAGE, MI_TITLE), (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
+    ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (TROLL_PAGE, TROLL_TITLE), (ITEMS_PAGE, MI_TITLE),
+                              (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch18", CH18, [(PLANES_PAGE, PLANES_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), (ADV_PAGE, ADV_TITLE), ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"), ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")] +[(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]
+     + [(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
 ]
 
 
@@ -3475,7 +3717,13 @@ def nav(here, sections):
         if path == here and sections:
             sub = '<ol class="here">' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in sections) + "</ol>"
         return f'<li><a href="{rel(path, here)}"{cur}>{label}</a>{sub}</li>'
-    groups = "".join(f'<h2>{head}</h2><ol>{"".join(item(p, l) for p, l in links)}</ol>' for _, head, links in MENU)
+    def group(gid, head, links):
+        ol = f'<ol>{"".join(item(p, l) for p, l in links)}</ol>'
+        if gid not in FOLDERS:
+            return f"<h2>{head}</h2>{ol}"
+        is_open = " open" if any(p == here for p, _ in links) else ""
+        return f'<details class="folder"{is_open}><summary><h2>{head}</h2></summary>{ol}</details>'
+    groups = "".join(group(*g) for g in MENU)
     root = "../" if here.startswith("ref/") else ""
     return f"""<nav class="toc" id="toc" aria-label="תוכן">
     <div class="bar">
@@ -3787,6 +4035,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               f"{len(MA.SKILLS)} מיומנויות · חריצים · התאמות", "דף אחד")
     treasure = (TREASURE_PAGE, TREASURE_TITLE, "Treasure", TREASURE_LEAD,
                 "סוגים A–V · אבני חן · תכשיטים · אוצר מיוחד · פדייה", "דף אחד")
+    troll = (TROLL_PAGE, TROLL_TITLE, "Treasure Roller", TROLL_LEAD,
+             "סוגים A–V · מטבעות · אבני חן · תכשיטים · אוצר מיוחד · חפצי קסם עם קישורים", "מחולל")
+    npcgen = (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
+              "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     return [
@@ -3809,7 +4061,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])
          + note("להדפסה: קלף לכל מפלצת שעשויה להופיע בהרפתקה, תשעה קלפים בדף.")
          + lst([rulers["sheets/monster-cards.html"]])),
-        ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])),
+        ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])
+         + note("מגלגלים אוצר לפי האות של המפלצת, וכל חפץ קסם מקושר לתיאור שלו.") + lst([troll])),
         ("ch17", CH17, lst([(CAMP_PAGE, CAMP_TITLE, "Campaigning", CAMP_LEAD,
                              "מטרות · מפה ועיר המוצא · שלטון · עלילות · מילוי מבוך · מלכודות · היה הוגן", "דף אחד")])),
         ("ch18", CH18, lst([(PLANES_PAGE, PLANES_TITLE, "The Planes of Existence", PLANES_LEAD,
@@ -3820,19 +4073,19 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                              "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
+        ("tools", "כלים",
+         note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
+              "הספר; כל אחד מופיע גם בפרק שלו.")
+         + lst([troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
+                rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])),
         ("extras", EXTRAS,
-         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק וכלים שהוספנו לשולחן שלנו.")
+         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ודפי הדמות.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
-                (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
-                 "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל"),
-                enccalc,
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
-                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
-                rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
-                rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
+                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד")])
          + "<h3>דפי דמות</h3>"
          + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
                 "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
@@ -3895,6 +4148,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
+    pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")

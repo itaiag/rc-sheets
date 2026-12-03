@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מגלגל אוצר · אוגדן הכללים</title>
+<meta name="description" content="בוחרים סוג אוצר, A עד V, והמגלגל עובר על טבלאות הספר: מטבעות, אבני חן, תכשיטים, אוצר מיוחד וחפצי קסם. כל חפץ קסם מקושר לתיאור שלו, וכל גלגול מוצג – כדי שאפשר לבדוק.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
+<style>
+:root { color-scheme:light; --ink:#1b1b1b; --muted:#5f5f5f; --paper:#fdfdfb; --line:#dcdcd6; --rule:#1b1b1b; --accent:#7b2a1c; --hover:#f3f2ee; --band:#f6f5f1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19;
+} }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Assistant, "Segoe UI", Arial, sans-serif; line-height:1.55; font-size:1.02rem; }
+a { color:var(--accent); }
+.num-ltr { direction:ltr; unicode-bidi:isolate; }
+.dice { direction:rtl; unicode-bidi:isolate; white-space:nowrap; }
+.layout { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:3rem; max-width:76rem; margin:0 auto; padding:2.6rem 1.25rem 4rem; }
+.toc { position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto; font-size:.95rem;
+  padding-inline-end:1.4rem; border-inline-end:1px solid var(--line);
+  scrollbar-width:thin; scrollbar-color:transparent transparent; scrollbar-gutter:stable; }
+.toc:hover, .toc:focus-within { scrollbar-color:var(--line) transparent; }
+.toc::-webkit-scrollbar { width:6px; }
+.toc::-webkit-scrollbar-thumb { background:transparent; border-radius:3px; }
+.toc:hover::-webkit-scrollbar-thumb { background:var(--line); }
+.toc .back { display:inline-block; font-weight:700; text-decoration:none; margin-bottom:1.4rem; }
+.toc .back:hover { text-decoration:underline; }
+.toc h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:1.1rem 0 .35rem; }
+.toc ol { list-style:none; margin:0; padding:0; }
+.toc details.folder { margin:1.1rem 0 0; border-bottom:1px solid var(--line); padding-bottom:.35rem; }
+.toc details.folder summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:.45rem; }
+.toc details.folder summary::-webkit-details-marker { display:none; }
+.toc details.folder summary::before { content:""; width:.42rem; height:.42rem; border:solid var(--muted);
+  border-width:0 0 1.5px 1.5px; transform:rotate(45deg); transition:transform .15s; margin-top:-.1rem; }
+.toc details.folder[open] summary::before { transform:rotate(-45deg); margin-top:-.3rem; }
+.toc details.folder summary h2 { margin:0; color:var(--ink); }
+.toc details.folder summary:hover h2, .toc details.folder summary:hover::before { color:var(--accent); border-color:var(--accent); }
+.toc details.folder ol { margin-top:.3rem; }
+.toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
+.toc li a:hover { color:var(--accent); }
+.toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
+.toc ol.here { margin:.1rem 0 .4rem; padding-inline-start:.8rem; border-inline-start:1.5px solid var(--line); }
+.toc ol.here a { color:var(--muted); font-size:.9rem; padding:.1rem 0; }
+.toc ol.here a:hover { color:var(--accent); }
+main { min-width:0; max-width:56rem; }
+/* "In this page": the page's sections on the left, only where the screen has room for a third column */
+.onpage { display:none; }
+@media (min-width:84rem) {
+  .layout.has-onpage { grid-template-columns:15rem minmax(0, 1fr) 11rem; gap:2.5rem; max-width:92rem; }
+  .onpage { display:block; position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto;
+    font-size:.9rem; padding-inline-start:1.2rem; border-inline-start:1px solid var(--line); scrollbar-width:thin; }
+  .onpage h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 .45rem; }
+  .onpage ol { list-style:none; margin:0; padding:0; }
+  .onpage a { display:block; color:var(--muted); text-decoration:none; padding:.18rem 0; line-height:1.35; }
+  .onpage a:hover { color:var(--accent); }
+  .onpage a.on { color:var(--accent); font-weight:700; }
+  .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
+}
+header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+.eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
+h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
+h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+.lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
+section { margin-top:2.4rem; }
+section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
+h3 { font-size:1.1rem; font-weight:800; margin:1.3rem 0 .2rem; }
+h3 .sub { font-weight:400; color:var(--muted); font-size:.92rem; margin-inline-start:.4rem; }
+.facts { display:grid; grid-template-columns:minmax(8rem, 11rem) 1fr; margin:0; }
+.facts dt, .facts dd { margin:0; padding:.42rem 0; border-bottom:1px solid var(--line); }
+.facts dt { font-weight:700; padding-inline-end:1rem; }
+.facts dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.85rem; }
+.bullets { margin:0; padding-inline-start:1.1rem; display:grid; gap:.4rem; }
+.bullets li::marker { color:var(--accent); }
+.note { color:var(--muted); font-size:.92rem; margin:.6rem 0 0; max-width:48rem; }
+dl.rules dd p.more { margin:.5rem 0 0; }
+.note b { color:var(--ink); }
+.cap { color:var(--muted); font-size:.88rem; margin:0 0 .2rem; }
+.tbl { overflow-x:auto; margin:.3rem 0 0; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem; }
+th { text-align:start; font-weight:700; vertical-align:bottom; padding:.35rem .45rem; border-bottom:1.5px solid var(--rule); line-height:1.2; }
+td { padding:.24rem .45rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th.n, td.n { text-align:center; white-space:nowrap; }
+tbody tr:hover td { background:var(--hover); }
+tr.group th { font-weight:800; font-size:1rem; color:var(--accent); padding-top:1rem; border-bottom:1px solid var(--line); }
+tr.rank td { color:var(--muted); }
+tr.rank td:nth-child(2) { color:var(--ink); font-weight:700; }
+.sp { display:inline-block; min-width:1.2em; }
+table.levels td.n:first-child { font-weight:700; }
+table.narrow { width:auto; min-width:22rem; }
+table.wide { min-width:44rem; }
+table.turn td, table.turn th { padding-inline:.3rem; }
+table.compare td:first-child a { font-weight:800; font-size:1.05rem; text-decoration:none; }
+table.compare td:first-child a:hover { text-decoration:underline; }
+table.weapons td:last-child { white-space:nowrap; }
+.sub { font-weight:400; color:var(--muted); font-size:.85em; }
+.nw { white-space:nowrap; }
+.legend { display:grid; grid-template-columns:2.2rem 1fr; gap:.15rem .4rem; margin:.8rem 0 0; font-size:.92rem; color:var(--muted); max-width:48rem; }
+.legend dt { font-weight:800; color:var(--ink); margin:0; }
+.legend dd { margin:0; }
+.spell-index { display:grid; grid-template-columns:repeat(auto-fill, minmax(11.5rem, 1fr)); gap:.2rem 1.6rem; margin-top:.4rem; }
+.spell-index h3 { font-size:.95rem; margin:.9rem 0 .25rem; padding-bottom:.15rem; border-bottom:1px solid var(--line); }
+.spell-index h3 a { color:var(--accent); text-decoration:none; }
+.spell-index ol { list-style:none; margin:0; padding:0; font-size:.95rem; }
+.spell-index li a { color:var(--ink); text-decoration:none; }
+.spell-index li a:hover { color:var(--accent); text-decoration:underline; }
+.spell { padding:.75rem 0 .8rem; border-bottom:1px solid var(--line); max-width:48rem; }
+.spell h3 { margin:0; font-size:1.12rem; }
+.spell h3 .sub { margin-inline-start:.35rem; }
+.spell .rev { font-size:.8rem; font-weight:700; color:var(--accent); margin-inline-start:.5rem; }
+.spell .meta { display:flex; flex-wrap:wrap; gap:.1rem 1.4rem; color:var(--muted); font-size:.9rem; margin:.1rem 0 .3rem; }
+.spell p { margin:0 0 .35rem; }
+.spell p:last-child { margin-bottom:0; }
+.spell .reverse b { color:var(--accent); margin-inline-end:.3rem; }
+.spell .tbl { margin:.2rem 0 .5rem; }
+.spell-tbl { width:auto; min-width:16rem; }
+.spell:target h3 { color:var(--accent); }
+.monster { padding:.9rem 0 1rem; border-bottom:1px solid var(--line); max-width:52rem; }
+.monster h3 { margin:0 0 .35rem; font-size:1.15rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .4rem; }
+.monster h3 .pg { margin-inline-start:auto; font-weight:400; font-size:.82rem; color:var(--muted); }
+.monster:target h3 { color:var(--accent); }
+.monster p { margin:.45rem 0 0; }
+.stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:0 1.4rem; margin:0; font-size:.93rem; }
+.stats div { display:flex; gap:.6rem; border-bottom:1px solid var(--line); padding:.14rem 0; }
+.stats dt { color:var(--muted); min-width:6.6rem; flex:none; }
+.stats dd { margin:0; }
+table.mstats { font-size:.9rem; }
+table.mstats th:not(:first-child) { color:var(--accent); }
+table.mstats td:first-child { white-space:nowrap; width:7rem; }
+table.mstats td:first-child b { font-weight:400; color:var(--muted); }
+table.mstats + .tbl, .tbl + .tbl { margin-top:.6rem; }
+@media (max-width:38rem) { table.mstats td:not(:first-child) { min-width:7.5rem; } }
+.rules { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:.4rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.rules dt { font-weight:700; margin:0; }
+.rules dd { margin:0; }
+.rolls { list-style:none; margin:.3rem 0 1rem; padding:0; columns:13rem; column-gap:1.6rem; font-size:.93rem; }
+.cols { list-style:none; margin:.3rem 0 1rem; padding:0; columns:10rem; column-gap:1.6rem; font-size:.93rem; }
+.cols li { break-inside:avoid; padding:.08rem 0; }
+.rolls li { break-inside:avoid; display:flex; gap:.6rem; padding:.08rem 0; }
+.rolls .roll { color:var(--muted); min-width:3.2rem; flex:none; font-variant-numeric:tabular-nums; }
+.rolls a { color:var(--ink); text-decoration:none; }
+.rolls a:hover { color:var(--accent); text-decoration:underline; }
+.rolls .code { color:var(--muted); }
+.gen { display:grid; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); gap:0 1.6rem; align-items:start; }
+table.rolltbl, table.desc { font-size:.92rem; }
+table.byhd { font-size:.88rem; }
+table.byhd td:nth-child(2), table.byhd td:nth-child(3), table.byhd td:nth-child(7) { white-space:nowrap; }
+table.byhd td:first-child { min-width:9rem; }
+table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
+.hd-index { line-height:1.9; }
+table.rolltbl td .num-ltr { white-space:nowrap; }
+table.ttypes td { white-space:nowrap; }
+table.ttypes td:last-child { white-space:normal; min-width:9rem; }
+table.ttypes .nil { color:var(--muted); }
+table.desc td.r { white-space:nowrap; color:var(--muted); width:3.6rem; }
+table.desc td.pg { color:var(--muted); width:2.4rem; }
+table.desc .sub { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+table.desc tr:target td { background:var(--band); }
+table.desc tr:target b { color:var(--accent); }
+.formula { margin:.4rem 0 .2rem; padding:.55rem .9rem; border-inline-start:3px solid var(--accent); background:var(--band); font-weight:700; max-width:48rem; }
+.example { margin:.7rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.example b { color:var(--accent); }
+table.tactics td.c { white-space:nowrap; }
+.tac { display:inline-flex; gap:.3em; }
+.tac i { font-style:normal; color:var(--muted, #888); }
+.pair { display:flex; flex-wrap:wrap; gap:0 2rem; align-items:flex-start; }
+.steps { margin:.4rem 0 1rem; padding-inline-start:1.4rem; display:grid; gap:.35rem; max-width:52rem; font-size:.95rem; }
+.steps li::marker { color:var(--accent); font-weight:700; }
+table.wild { font-size:.88rem; }
+table.wild th:not(:first-child), table.wild td:not(:first-child) { min-width:4.6rem; }
+table.wild td:first-child, table.atk td:first-child { color:var(--muted); white-space:nowrap; }
+table.wild a, #dungeon table a { color:var(--ink); text-decoration:none; }
+table.wild a:hover, #dungeon table a:hover { color:var(--accent); text-decoration:underline; }
+table.atk { font-size:.84rem; }
+table.atk th, table.atk td { padding:.2rem .3rem; text-align:center; white-space:nowrap; }
+table.atk th:first-child, table.atk td:first-child { text-align:start; position:sticky; inset-inline-start:0; background:var(--paper); }
+table.atk + .tbl, .tbl + .tbl { margin-top:.6rem; }
+table.mastery { font-size:.9rem; }
+table.mastery tr.group th { text-align:start; font-weight:400; padding-top:.9rem; }
+table.mastery tr.group th b { font-size:1.02rem; }
+table.mastery td:first-child { color:var(--muted); width:2.6rem; }
+table.mastery .ps { display:block; white-space:nowrap; }
+table.mastery .def { white-space:nowrap; }
+.star { color:var(--accent); font-size:.8em; }
+ul.skills { list-style:none; margin:.2rem 0 0; padding:0; columns:2; column-gap:1rem; }
+ul.skills li { padding:.1rem 0; break-inside:avoid; }
+.rules dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.82rem; }
+.rules dt .en-name { direction:ltr; unicode-bidi:isolate; }
+h3[id^="sub"] { scroll-margin-top:1rem; }
+@media (max-width:38rem) { .rules { grid-template-columns:1fr; gap:0 0; } .rules dd { margin-bottom:.4rem; }
+  table.desc td:nth-child(3) { min-width:13rem; } }
+.toc .brand { display:block; color:var(--ink); text-decoration:none; font-weight:800; font-size:1.15rem; line-height:1.15; }
+.toc .brand span { display:block; color:var(--muted); font-weight:400; font-size:.8rem; }
+.toc .brand:hover { color:var(--accent); }
+.search { margin:1rem 0 .4rem; }
+.search input { width:100%; font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:0;
+  border-bottom:1.5px solid var(--rule); padding:.35rem .1rem; border-radius:0; }
+.search input:focus { outline:none; border-bottom-color:var(--accent); }
+.search input::placeholder { color:var(--muted); }
+.results { list-style:none; margin:.4rem 0 0; padding:0; }
+.results li a { display:block; padding:.4rem .3rem; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.results li a:hover, .results li a.on { background:var(--hover); }
+.results .t { font-weight:700; }
+.results .k { display:block; color:var(--muted); font-size:.78rem; }
+.results .x { display:block; color:var(--muted); font-size:.84rem; line-height:1.35; margin-top:.1rem; }
+.results mark { background:none; color:var(--accent); font-weight:700; }
+.results .none { color:var(--muted); font-size:.9rem; padding:.4rem 0; }
+.searching .menu { display:none; }
+section:target > h2, h3:target { color:var(--accent); }
+.list { list-style:none; margin:0; padding:0; }
+.item { display:grid; grid-template-columns:10rem 1fr auto; gap:.25rem 1.4rem; align-items:baseline;
+  padding:.9rem .2rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.item:hover, .item:focus-visible { background:var(--hover); outline:none; }
+.item:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+/* a character sheet row holds two links (book THAC0 and ascending AC), so the row itself is not a link */
+.item.sheet:hover { background:none; }
+.item.sheet a.name { color:inherit; text-decoration:none; }
+.item.sheet .go { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; justify-content:flex-end; }
+.item.sheet .go a { color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }
+.item.sheet a:hover, .item.sheet a:focus-visible { border-bottom-color:var(--accent); outline:none; }
+.item .name { font-weight:800; font-size:1.3rem; line-height:1.15; }
+.item .name .en { display:block; font-weight:400; font-size:.78rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; text-align:right; }
+.item .desc { margin:0; }
+.item .meta { grid-column:2; margin:0; color:var(--muted); font-size:.88rem; }
+.item .meta b { color:var(--ink); font-weight:600; }
+.item .go { grid-row:1 / span 2; grid-column:3; align-self:center; color:var(--accent); font-weight:700; white-space:nowrap; font-size:.92rem; }
+.howto { margin-top:1.2rem; }
+.howto h3 { margin-top:0; }
+.howto ol { margin:0; padding-inline-start:1.2rem; color:var(--muted); display:grid; gap:.2rem; }
+.howto b { color:var(--ink); }
+footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
+footer a { color:var(--accent); }
+footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+footer .offline { margin:.5rem 0 0; }
+.icon-btn { display:none; }
+.bar { display:flex; align-items:flex-start; gap:.2rem; }
+.bar .brand { flex:1; }
+.theme-btn { display:inline-grid; place-items:center; width:2.2rem; height:2.2rem; padding:0; border:0; background:none;
+  color:var(--muted); cursor:pointer; flex:none; }
+.theme-btn:hover, .theme-btn:focus-visible { color:var(--accent); outline:none; }
+.theme-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+.theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display:none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display:block; }
+/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
+@media (max-width:64rem) { .layout { grid-template-columns:12.5rem minmax(0, 1fr); gap:1.75rem; } }
+@media (max-width:46rem) {
+  .layout { grid-template-columns:1fr; gap:1.4rem; padding-top:0; }
+  .toc { position:sticky; top:0; z-index:10; max-height:none; overflow:visible; background:var(--paper);
+    margin:0 -1.25rem; padding:.55rem 1.25rem; border-inline-end:0; border-bottom:1px solid var(--line); }
+  .bar { align-items:center; }
+  .theme-btn { width:2.6rem; height:2.6rem; color:var(--ink); }
+  .bar .brand { flex:1; font-size:1.05rem; }
+  .bar .brand span { font-size:.74rem; }
+  .icon-btn { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; border:0;
+    background:none; color:var(--ink); cursor:pointer; }
+  .icon-btn:hover, .icon-btn:focus-visible { color:var(--accent); outline:none; }
+  .icon-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .menu-btn .i-close, .toc.open .menu-btn .i-menu { display:none; }
+  .toc.open .menu-btn .i-close { display:block; }
+  .toc.open .search-btn { visibility:hidden; }
+  .drawer { display:none; }
+  /* align-self:start (from the grid) would size a fixed grid child to its content, so set the height outright */
+  .toc.open { position:fixed; inset:0; align-self:stretch; height:100vh; height:100dvh; margin:0; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; border:0; overscroll-behavior:contain; }
+  .toc.open .bar { border-bottom:1.5px solid var(--rule); padding-bottom:.55rem; }
+  .toc.open .drawer { display:block; padding-bottom:3rem; }
+  .toc li a { padding:.42rem 0; font-size:1.05rem; }
+  .toc ol.here a { font-size:.95rem; padding:.3rem 0; }
+  .toc h2 { margin-top:1.3rem; }
+  body.locked { overflow:hidden; }
+  header { padding-top:.4rem; }
+}
+@media (max-width:38rem) {
+  .item { grid-template-columns:1fr auto; gap:.2rem 1rem; }
+  .item .name { grid-column:1; }
+  .item .go { grid-row:1; grid-column:2; align-self:baseline; }
+  .item .desc, .item .meta { grid-column:1 / -1; }
+  .item.sheet .go { grid-row:auto; grid-column:1 / -1; justify-content:flex-start; }
+}
+@media (max-width:34rem) {
+  .facts { grid-template-columns:1fr; }
+  .facts dt { border-bottom:0; padding-bottom:0; }
+  table.narrow { min-width:0; width:100%; }
+}
+/* thief skill points (thiefpoints.js) */
+table.tp-alloc { border-collapse:collapse; font-size:.9rem; }
+table.tp-alloc th, table.tp-alloc td { border-bottom:1px solid var(--line); padding:.2rem .25rem; text-align:center; }
+table.tp-alloc thead th { font-size:.78rem; line-height:1.2; vertical-align:bottom; }
+table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:0; padding:.1rem .2rem; text-align:center; }
+table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
+#tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
+#tp .muted { color:var(--muted); }
+/* Encumbrance calculator (encumbrance.js) */
+.enc-wide { flex:1 1 16rem; }
+.enc-wide select, .enc-wide input { width:100%; }
+.npc-ctl input { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .5rem; }
+.npc-ctl input[type=number] { width:5.5em; }
+.npc-ctl input:focus, .npc-ctl select:focus { outline:none; border-color:var(--accent); }
+table.enc-items input, table.enc-coins input { font:inherit; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:0; padding:.1rem .3rem; width:5em; }
+table.enc-items input.enc-n { width:100%; min-width:10rem; }
+table.enc-items input:focus, table.enc-coins input:focus { outline:none; border-color:var(--accent); }
+table.enc-items .enc-note { display:block; color:var(--muted); font-size:.82rem; }
+table.enc-items td.enc-cn, table.enc-coins td:last-child { font-weight:700; }
+table.enc-items tr.worn td.enc-cn { color:var(--muted); font-weight:400; text-decoration:line-through; }
+button.enc-x { font:inherit; color:var(--muted); background:none; border:0; cursor:pointer; padding:.1rem .4rem; }
+button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
+.enc-big { font-size:1.5rem; color:var(--accent); }
+.enc-sum .muted, #enc-t-next .muted { color:var(--muted); }
+#enc-bands tr.on td { background:var(--hover); font-weight:800; box-shadow:inset 0 -1.5px 0 var(--accent); }
+#enc-msg:empty { display:none; }
+@media (max-width:560px) {
+  table.enc-items th, table.enc-items td { padding-inline:.15rem; }
+  table.enc-items input { width:3.4em; padding-inline:.15rem; }
+  table.enc-items input.enc-n { min-width:6.5rem; }
+  table.enc-items th { font-size:.78rem; }
+}
+@media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
+/* Treasure roller (treasureroll.js) */
+.tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
+.tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.tr-letters .tr-lab { font-size:.85rem; color:var(--muted); font-weight:700; width:3.6rem; }
+.tr-letters button { font:inherit; font-weight:700; min-width:2.3rem; padding:.3rem .5rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.tr-letters button:hover { background:var(--hover); }
+.tr-letters button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label.tr-check { display:flex; gap:.4rem; align-items:center; font-weight:400; color:var(--ink); }
+.tr-res { margin-top:1rem; }
+.tr-head { font-size:1.4rem; margin:0; }
+.tr-sub { color:var(--muted); font-weight:400; font-size:.9rem; }
+.tr-total { margin:.2rem 0 .6rem; }
+.tr-res h4 { margin:1.1rem 0 .3rem; font-size:1rem; }
+.tr-nil { color:var(--muted); }
+.tr-magic { margin:0; padding-inline-start:1.4rem; }
+.tr-magic li { padding:.3rem 0; border-bottom:1px solid var(--line); }
+.tr-magic li.cursed { box-shadow:inset 2px 0 0 var(--accent); }
+.tr-kind { color:var(--muted); }
+.tr-notes { display:block; color:var(--muted); font-size:.9rem; }
+@media print { .tr-letters, .tr-letters + .npc-ctl, .tr-letters + .npc-ctl + .note, #history { display:none; } }
+/* NPC generator (npcgen.js) */
+.npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
+.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
+.npc-ctl select, .npc-ctl button { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.3rem .7rem; }
+.npc-ctl button { cursor:pointer; }
+.npc-ctl button:hover { background:var(--hover); }
+.npc-ctl button.primary { background:var(--accent); border-color:var(--accent); color:var(--paper); font-weight:700; }
+.npc { margin-top:1.4rem; }
+.npc-name { font-size:1.6rem; margin:0; }
+.npc-line { color:var(--muted); margin:.1rem 0 .6rem; }
+.npc .facts { border-top:1.5px solid var(--rule); }
+.npc-abil { display:inline-flex; flex-wrap:wrap; gap:.1rem 1rem; }
+.rr { font:inherit; font-size:.9rem; line-height:1; color:var(--muted); background:none; border:0; padding:.1rem .35rem;
+  margin-inline-start:.3rem; cursor:pointer; vertical-align:baseline; }
+.rr:hover, .rr:focus-visible { color:var(--accent); }
+.npc-secret summary { cursor:pointer; color:var(--accent); }
+.npc-secret[open] summary { color:var(--muted); font-size:.85rem; }
+.npc-secret p { margin:.2rem 0 0; }
+.npc-list { list-style:none; margin:0; padding:0; }
+.npc-list > li { border-bottom:1px solid var(--line); padding:.5rem 0; }
+.npc-list summary { cursor:pointer; }
+.npc-list summary .npc-line { display:inline; margin-inline-start:.5rem; font-size:.92rem; }
+.npc-list .npc { margin-top:.4rem; }
+.npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
+.npc-tools { margin:.5rem 0 0; font-size:.9rem; }
+button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+@media print {
+  .npc-ctl, .npc-ctl + .note, .rr, .npc-tools { display:none; }
+  .npc-secret summary { display:none; }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ink:#000; --muted:#444; --paper:#fff; --line:#bbb; --rule:#000; --accent:#7b2a1c; --hover:transparent; }
+  @page { size:A4; margin:14mm 12mm; }
+  body { font-size:10pt; }
+  .toc, .onpage, footer { display:none; }
+  .layout { display:block; padding:0; max-width:none; }
+  main { max-width:none; }
+  .tbl { overflow:visible; }
+  table { font-size:8.5pt; }
+  td { padding:.1rem .3rem; }
+  tr, .facts dd, .facts dt { break-inside:avoid; }
+  section > h2, h3 { break-after:avoid; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="אוגדן הכללים">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
+</head>
+<body>
+<div class="layout has-onpage">
+  <nav class="toc" id="toc" aria-label="תוכן">
+    <div class="bar">
+      <a class="brand" href="../index.html">אוגדן הכללים<span>ספר עזר ודפי רישום בעברית</span></a>
+      <button class="theme-btn" type="button" aria-label="מעבר בין רקע בהיר לכהה"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-moon"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></button>
+      <button class="icon-btn search-btn" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-search"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button class="icon-btn menu-btn" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-close"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer" id="drawer">
+      <div class="search" role="search">
+        <input id="q" type="search" data-root="../" placeholder="חיפוש: לחש, מפלצת, נשק…" aria-label="חיפוש באתר" autocomplete="off" spellcheck="false">
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <div class="menu"><details class="folder" open><summary><h2>כלים</h2></summary><ol><li><a href="treasure-roller.html" aria-current="page">מגלגל אוצר</a><ol class="here"><li><a href="#roll">הגלגול</a></li><li><a href="#history">גלגולים קודמים</a></li><li><a href="#how">איך זה מגלגל</a></li></ol></li><li><a href="npc-generator.html">מחולל דב״שים</a></li><li><a href="encumbrance.html">מחשבון עומס</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li><li><a href="../sheets/monster-cards.html">קלפי מפלצות</a></li><li><a href="../sheets/referee-screen.html">מסך שליט המבוך</a></li><li><a href="../sheets/turn-tracker.html">מעקב זמן במבוך</a></li></ol></details><h2>פרק 1 · צעדים ביצירת דמות</h2><ol><li><a href="creation.html">יצירת דמות</a></li></ol><h2>פרק 2 · סוגי דמויות</h2><ol><li><a href="classes.html">במבט אחד</a></li><li><a href="cleric.html">כוהן</a></li><li><a href="fighter.html">לוחם</a></li><li><a href="magic-user.html">קוסם</a></li><li><a href="thief.html">גנב</a></li><li><a href="dwarf.html">גמד</a></li><li><a href="elf.html">אלף</a></li><li><a href="halfling.html">זוטון</a></li><li><a href="cleric.html#druid">דרואיד</a></li><li><a href="mystic.html">מיסטיקן</a></li></ol><h2>פרק 3 · לחשים</h2><ol><li><a href="spells-cleric.html">לחשי כוהנים</a></li><li><a href="spells-druid.html">לחשי דרואידים</a></li><li><a href="spells-magic-user.html">לחשי קוסמים</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li></ol><h2>פרק 4 · ציוד</h2><ol><li><a href="equipment.html">ציוד ומחירים</a></li><li><a href="weapons-armor.html">תיאורי נשק ושריון</a></li></ol><h2>פרק 5 · יכולות נוספות לדמויות</h2><ol><li><a href="mastery.html">מומחיות בנשק</a></li><li><a href="skills.html">מיומנויות כלליות</a></li></ol><h2>פרק 6 · תנועה</h2><ol><li><a href="movement.html">תנועה</a></li><li><a href="encumbrance.html">מחשבון עומס</a></li></ol><h2>פרק 7 · היתקלות והתחמקות</h2><ol><li><a href="encounters.html">היתקלויות והתחמקות</a></li></ol><h2>פרק 8 · קרב</h2><ol><li><a href="combat.html">קרב</a></li></ol><h2>פרק 9 · קרב המוני</h2><ol><li><a href="war-machine.html">חוקי מכונת המלחמה</a></li><li><a href="../sheets/army.html">דף הצבא</a></li><li><a href="siege.html">מצור ומכונת המצור</a></li></ol><h2>פרק 10 · ניסיון</h2><ol><li><a href="experience.html">ניסיון</a></li></ol><h2>פרק 11 · דמויות בלא שחקן</h2><ol><li><a href="npcs.html">מלווים, שכירי חרב ומומחים</a></li></ol><h2>פרק 12 · מבצרים ושליטה</h2><ol><li><a href="strongholds.html">בניית מבצרים</a></li><li><a href="../sheets/dominion.html">דומיניון</a></li></ol><h2>פרק 13 · הוראות לשליט המבוך</h2><ol><li><a href="procedures.html">בדיקות, מצבים מיוחדים ונהלים</a></li></ol><h2>פרק 14 · מפלצות</h2><ol><li><a href="monster-rules.html">קריאת תיאורי המפלצות</a></li><li><a href="monsters.html">מפלצות</a></li><li><a href="monsters-by-hd.html">מפלצות לפי קוביות פגיעה</a></li><li><a href="monster-variants.html">שינוי מפלצות, שאמאנים ואל־מתים</a></li><li><a href="../sheets/monster-cards.html">קלפי מפלצות</a></li></ol><h2>פרק 16 · אוצר</h2><ol><li><a href="treasure.html">סוגי אוצר וערכים</a></li><li><a href="treasure-roller.html" aria-current="page">מגלגל אוצר</a><ol class="here"><li><a href="#roll">הגלגול</a></li><li><a href="#history">גלגולים קודמים</a></li><li><a href="#how">איך זה מגלגל</a></li></ol></li><li><a href="magic-items.html">חפצי קסם</a></li><li><a href="magic-weapons.html">נשק ושריון קסומים</a></li><li><a href="magic-making.html">עתקים ויצירת קסם</a></li></ol><h2>פרק 17 · ניהול מערכה</h2><ol><li><a href="campaign.html">ניהול מערכה</a></li></ol><h2>פרק 18 · מישורי הקיום</h2><ol><li><a href="planes.html">מישורי הקיום</a></li></ol><h2>פרק 19 · חוקים משתנים</h2><ol><li><a href="variant-rules.html">חוקים משתנים</a></li></ol><h2>נספח 1 · עולם המשחק של מו״ד</h2><ol><li><a href="world.html">עולם המשחק של מו״ד</a></li></ol><h2>נספח 2 · המרה למשחק מו״ד מורחב</h2><ol><li><a href="race-class.html">גזע ומקצוע בנפרד</a></li></ol><h2>תוספות · לא מתוך הספר</h2><ol><li><a href="ascending-ac.html">דרג״ש עולה</a></li><li><a href="thief-options.html">חיזוק הגנב</a></li><li><a href="adventures.html">הרפתקאות קלסיות</a></li><li><a href="../sheets/cleric.html">דף דמות – כוהן</a></li><li><a href="../sheets/fighter.html">דף דמות – לוחם</a></li><li><a href="../sheets/magic-user.html">דף דמות – קוסם</a></li><li><a href="../sheets/thief.html">דף דמות – גנב</a></li><li><a href="../sheets/dwarf.html">דף דמות – גמד</a></li><li><a href="../sheets/elf.html">דף דמות – אלף</a></li><li><a href="../sheets/halfling.html">דף דמות – זוטון</a></li><li><a href="../sheets/druid.html">דף דמות – דרואיד</a></li><li><a href="../sheets/mystic.html">דף דמות – מיסטיקן</a></li></ol></div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">תוספות · לא מתוך הספר</p>
+      <h1>מגלגל אוצר <span class="en" lang="en">Treasure Roller</span></h1>
+      <p class="lead">בוחרים סוג אוצר, A עד V, והמגלגל עובר על טבלאות הספר: מטבעות, אבני חן, תכשיטים, אוצר מיוחד וחפצי קסם. כל חפץ קסם מקושר לתיאור שלו, וכל גלגול מוצג – כדי שאפשר לבדוק.</p>
+    </header>
+    <section id="roll"><h2>הגלגול</h2><div class="tr-letters" role="group" aria-label="סוג האוצר"><div class="tr-row"><span class="tr-lab">במאורה</span><button type="button" data-t="A" aria-pressed="false">A</button><button type="button" data-t="B" aria-pressed="false">B</button><button type="button" data-t="C" aria-pressed="false">C</button><button type="button" data-t="D" aria-pressed="false">D</button><button type="button" data-t="E" aria-pressed="false">E</button><button type="button" data-t="F" aria-pressed="false">F</button><button type="button" data-t="G" aria-pressed="false">G</button><button type="button" data-t="H" aria-pressed="false">H</button><button type="button" data-t="I" aria-pressed="false">I</button><button type="button" data-t="J" aria-pressed="false">J</button><button type="button" data-t="K" aria-pressed="false">K</button><button type="button" data-t="L" aria-pressed="false">L</button><button type="button" data-t="M" aria-pressed="false">M</button><button type="button" data-t="N" aria-pressed="false">N</button><button type="button" data-t="O" aria-pressed="false">O</button></div><div class="tr-row"><span class="tr-lab">נישא</span><button type="button" data-t="P" aria-pressed="false">P</button><button type="button" data-t="Q" aria-pressed="false">Q</button><button type="button" data-t="R" aria-pressed="false">R</button><button type="button" data-t="S" aria-pressed="false">S</button><button type="button" data-t="T" aria-pressed="false">T</button><button type="button" data-t="U" aria-pressed="false">U</button><button type="button" data-t="V" aria-pressed="false">V</button></div></div><div class="npc-ctl"><label>נושאים (P–V) <input id="tr-people" type="number" min="1" max="500" step="1" value="1" inputmode="numeric"></label><label>נשק קסום <select id="tr-method"><option value="full">טבלאות המשנה המלאות</option><option value="simple">השיטה הפשוטה (דרגות 1–10)</option></select></label><label class="tr-check"><input id="tr-low" type="checkbox"> דרגה ממוצעת של החבורה נמוכה מ־9</label><button type="button" id="tr-roll" class="primary">גלגול</button><button type="button" id="tr-copy">העתקה כטקסט</button></div><p class="note">לחיצה על אות מגלגלת אוצר מהסוג הזה; „גלגול” מגלגל שוב. באוצר נישא (P עד V) מגלגלים לכל נושא בנפרד. דרגה נמוכה מ־9: מורידים 10 מגלגולי הערך של אבני החן והתכשיטים (עמ׳ <span class="num-ltr">226–227</span>). הגלגולים האחרונים נשמרים בדפדפן הזה.</p><div id="tr-out" aria-live="polite"></div><script>window.TR_DATA={"types":{"A":{"lair":true,"coins":[[25,"1ק6"],[30,"1ק6"],[20,"1ק4"],[35,"2ק6"],[25,"1ק2"]],"gems":[50,"6ק6"],"jewels":[50,"6ק6"],"special":[10,"1ק2"],"magic":[30,[["3","any"]]]},"B":{"lair":true,"coins":[[50,"1ק8"],[25,"1ק6"],[25,"1ק4"],[35,"1ק3"],null],"gems":[25,"1ק6"],"jewels":[25,"1ק6"],"special":null,"magic":[10,[["1","weapon"]]]},"C":{"lair":true,"coins":[[20,"1ק12"],[30,"1ק4"],[10,"1ק4"],null,null],"gems":[25,"1ק4"],"jewels":[25,"1ק4"],"special":[5,"1ק2"],"magic":[10,[["2","any"]]]},"D":{"lair":true,"coins":[[10,"1ק8"],[15,"2ק12"],null,[60,"1ק6"],null],"gems":[30,"1ק8"],"jewels":[30,"1ק8"],"special":[10,"1ק2"],"magic":[15,[["2","any"],["1","potions"]]]},"E":{"lair":true,"coins":[[5,"1ק10"],[30,"2ק12"],[25,"1ק4"],[25,"1ק8"],null],"gems":[10,"1ק10"],"jewels":[10,"1ק10"],"special":[15,"1ק2"],"magic":[25,[["3","any"],["1","scrolls"]]]},"F":{"lair":true,"coins":[null,[10,"2ק10"],[20,"1ק8"],[45,"1ק12"],[30,"1ק3"]],"gems":[20,"2ק12"],"jewels":[10,"1ק12"],"special":[20,"1ק3"],"magic":[30,[["1","potions"],["1","scrolls"],["3","noweapon"]]]},"G":{"lair":true,"coins":[null,null,null,[50,"1ק4×10"],[50,"1ק6"]],"gems":[25,"3ק6"],"jewels":[25,"1ק10"],"special":[30,"1ק3"],"magic":[35,[["4","any"],["1","scrolls"]]]},"H":{"lair":true,"coins":[[25,"3ק8"],[50,"1ק100"],[50,"1ק4×10"],[50,"1ק6×10"],[25,"5ק4"]],"gems":[50,"1ק100"],"jewels":[50,"1ק4×10"],"special":[10,"1ק2"],"magic":[15,[["1","potions"],["1","scrolls"],["4","any"]]]},"I":{"lair":true,"coins":[null,null,null,null,[30,"1ק8"]],"gems":[50,"2ק6"],"jewels":[50,"2ק6"],"special":[5,"1ק2"],"magic":[15,[["1","any"]]]},"J":{"lair":true,"coins":[[25,"1ק4"],[10,"1ק3"],null,null,null],"gems":null,"jewels":null,"special":null,"magic":null},"K":{"lair":true,"coins":[null,[30,"1ק6"],[10,"1ק2"],null,null],"gems":null,"jewels":null,"special":null,"magic":null},"L":{"lair":true,"coins":[null,null,null,null,null],"gems":[50,"1ק4"],"jewels":null,"special":null,"magic":null},"M":{"lair":true,"coins":[null,null,null,[40,"2ק4"],[50,"3ק10"]],"gems":[55,"5ק4"],"jewels":[45,"2ק6"],"special":null,"magic":null},"N":{"lair":true,"coins":[null,null,null,null,null],"gems":null,"jewels":null,"special":[10,"1ק2"],"magic":[40,[["2ק4","potions"]]]},"O":{"lair":true,"coins":[null,null,null,null,null],"gems":null,"jewels":null,"special":[10,"1ק3"],"magic":[50,[["1ק4","scrolls"]]]},"P":{"lair":false,"coins":[[100,"3ק8"],null,null,null,null],"gems":null,"jewels":null,"special":null,"magic":null},"Q":{"lair":false,"coins":[null,[100,"3ק6"],null,null,null],"gems":null,"jewels":null,"special":null,"magic":null},"R":{"lair":false,"coins":[null,null,[100,"2ק6"],null,null],"gems":null,"jewels":null,"special":null,"magic":null},"S":{"lair":false,"coins":[null,null,null,[100,"2ק4"],null],"gems":[5,"1"],"jewels":null,"special":null,"magic":null},"T":{"lair":false,"coins":[null,null,null,null,[100,"1ק6"]],"gems":[5,"1"],"jewels":null,"special":null,"magic":null},"U":{"lair":false,"coins":[[10,"1ק100"],[10,"1ק100"],null,[5,"1ק100"],null],"gems":[5,"1ק2"],"jewels":[5,"1ק4"],"special":[2,"1"],"magic":[2,[["1","any"]]]},"V":{"lair":false,"coins":[null,[10,"1ק100"],[5,"1ק100"],[10,"1ק100"],[5,"1ק100"]],"gems":[10,"1ק2"],"jewels":[10,"1ק4"],"special":[5,"1"],"magic":[5,[["1","any"]]]}},"coins":["פ״נ","פ״כ","פ״א","פ״ז","פ״פ"],"coinGp":[0.01,0.1,0.5,1,5],"gems":[[1,3,10,["אכטיס","קווארץ","אבן טורקיז"]],[4,10,50,["בדולח","ישפה","אבן שחם"]],[11,25,100,["ענבר","אחלמה","אלמוג","אבן נופך","ירקן"]],[26,46,500,["תרשיש","פנינה","טופז"]],[47,71,1000,["גחלית","לשם"]],[72,90,5000,["ברקת","אודם","ספיר"]],[91,97,10000,["יהלום","יקינטון"]],[98,100,null,["אבן כוכבית","טריסטאל"]]],"jewelValue":[[1,1,100,10],[2,3,500,10],[4,6,1000,10],[7,10,1500,10],[11,16,2000,10],[17,24,2500,10],[25,34,3000,25],[35,45,4000,25],[46,58,5000,25],[59,69,7500,25],[70,78,10000,25],[79,85,15000,25],[86,90,20000,50],[91,94,25000,50],[95,97,30000,50],[98,99,40000,50],[100,100,50000,50]],"jewelTypes":[[100,3999,"נפוצים",["קרסולית","חרוזים","צמיד","פריפה","אבזם","אבן פיתוחים","שרשרת","קרס","משכיה","סיכה"]],[4000,14999,"בלתי נפוצים",["רצועת זרוע","חגורה","ענק","עגיל","תלתן בעל ארבעה עלים","לב","עלה","מחרוזת","נטיפה","רגל ארנבת"]],[15000,50000,"נדירים",["סגולה","כתר","עטרה","מדליון","כדור","טבעת (לא קסומה)","חרפושית","שרביט","קמע","נזר"]]],"special":[[1,10,"ספר, נדיר","2ק100","1ק100 × 10"],[11,12,"פרווה, נפוצה: פרוות עור","1ק6 × 10","1ק4"],[13,17,"פרווה, נפוצה: שכמיה","(1ק8 + 4) × 10","1ק6 × 100"],[18,20,"פרווה, נפוצה: מעיל","(2ק6 + 8) × 10","3ק4 × 100"],[21,22,"פרווה, נדירה: פרוות עור","1ק6 × 10","2ק6"],[23,27,"פרווה, נדירה: שכמיה","(1ק8 + 4) × 10","4ק6 × 100"],[28,30,"פרווה, נדירה: מעיל","(2ק6 + 8) × 10","1ק6 × 1,000"],[31,35,"קטורת, נדירה","1 למקל","5ק6 למקל"],[36,40,"בושם, נדיר","1 לבקבוקון","(1ק10 + 5) × 10 לבקבוקון"],[41,55,"שטיח או מרבד†","1ק6 × 100","2ק10"],[56,65,"משי†","1ק6 × 10","1ק8"],[66,75,"עור, חיה","5ק4 × 10","1ק10"],[76,85,"עור, מפלצת","1ק100 × 50","1ק10 × 100"],[86,90,"תבלין, נדיר","1ק100","4ק4 לכל מט׳ עומס"],[91,95,"פסלון","1ק100","1ק10 × 100"],[96,100,"יין, נדיר","(1ק6 + 3) × 10","1ק6 לבקבוק"]],"main":[[1,25,"שיקוי","potions"],[26,37,"מגילה","scrolls"],[38,46,"בדיד, מטה או קנה","wands"],[47,52,"טבעת","rings"],[53,62,"חפץ קסם שונה","misc"],[63,72,"שריון או מגן","armor"],[73,83,"כלי קליעים או קליעים","missiles"],[84,92,"חרב","swords"],[93,100,"כלי נשק שונה","weapons"]],"groups":{"potions":[[1,2,"זריזות","","magic-items.html#potions-agility",{}],[3,3,"שליטה בחיות","","magic-items.html#potions-animal-control",{}],[4,6,"אנטי־רעל","","magic-items.html#potions-antidote",{}],[7,8,"מיזוג","","magic-items.html#potions-blending",{}],[9,10,"דוחה חרקים","","magic-items.html#potions-bug-repellent",{}],[11,12,"שמיעה על־חושית","","magic-items.html#potions-clairaudience",{}],[13,14,"ראייה על־חושית","","magic-items.html#potions-clairvoyance",{}],[15,16,"טיפוס","","magic-items.html#potions-climbing",{}],[17,18,"הגנה","","magic-items.html#potions-defense",{}],[19,22,"הזיות","","magic-items.html#potions-delusion",{}],[23,24,"מיזעור","","magic-items.html#potions-diminution",{}],[25,25,"שליטה בדרקונים","","magic-items.html#potions-dragon-control",{}],[26,27,"דיבוב נמים","","magic-items.html#potions-dreamspeech",{}],[28,28,"אלסטיות","","magic-items.html#potions-elasticity",{}],[29,30,"צורת יסודון","","magic-items.html#potions-elemental-form",{}],[31,32,"תע״ח","","magic-items.html#potions-esp",{}],[33,33,"אתריאליות","","magic-items.html#potions-ethereality",{}],[34,36,"עמידות לאש","","magic-items.html#potions-fire-resistance",{}],[37,39,"מעוף","","magic-items.html#potions-flying",{}],[40,41,"בריאות","","magic-items.html#potions-fortitude",{}],[42,42,"חופש","","magic-items.html#potions-freedom",{}],[43,45,"התאיידות","","magic-items.html#potions-gaseous-form",{}],[46,46,"שליטה בענקים","","magic-items.html#potions-giant-control",{}],[47,49,"כוח ענקים","","magic-items.html#potions-giant-strength",{}],[50,51,"גדילה","","magic-items.html#potions-growth",{}],[52,57,"ריפוי","","magic-items.html#potions-healing",{}],[58,60,"גבורה","","magic-items.html#potions-heroism",{}],[61,61,"שליטה בבני אדם","","magic-items.html#potions-human-control",{}],[62,64,"היעלמות","","magic-items.html#potions-invisibility",{}],[65,66,"אי־פגיעות","","magic-items.html#potions-invulnerability",{}],[67,68,"ריחוף","","magic-items.html#potions-levitation",{}],[69,70,"אריכות ימים","","magic-items.html#potions-longevity",{}],[71,71,"מזל","","magic-items.html#potions-luck",{}],[72,72,"התמזגות","","magic-items.html#potions-merging",{}],[73,74,"שליטה בצמחים","","magic-items.html#potions-plant-control",{}],[75,77,"רעל","","magic-items.html#potions-poison",{}],[78,80,"שינוי עצמי","","magic-items.html#potions-polymorph-self",{}],[81,82,"ראייה","","magic-items.html#potions-sight",{}],[83,84,"דיבור","","magic-items.html#potions-speech",{}],[85,88,"מהירות","","magic-items.html#potions-speed",{}],[89,90,"כוח","","magic-items.html#potions-strength",{}],[91,93,"ריפוי מוגבר","","magic-items.html#potions-super-healing",{}],[94,96,"שחייה","","magic-items.html#potions-swimming",{}],[97,97,"מציאת אוצר","","magic-items.html#potions-treasure-finding",{}],[98,98,"שליטה באל-מתים","","magic-items.html#potions-undead-control",{}],[99,100,"נשימת מים","","magic-items.html#potions-water-breathing",{}]],"scrolls":[[1,3,"תקשורת","","magic-items.html#scrolls-communication",{}],[4,5,"בריאה","","magic-items.html#scrolls-creation",{}],[6,13,"קללה (מתרחשת עם הקריאה)","","magic-items.html#scrolls-curse",{}],[14,14,"השהייה","מטיל לחשים בלבד","magic-items.html#scrolls-delay",{}],[15,17,"ציוד","","magic-items.html#scrolls-equipment",{}],[18,19,"תאורה","","magic-items.html#scrolls-illumination",{}],[20,21,"קוסמים","מטיל לחשים בלבד","magic-items.html#scrolls-mages",{}],[22,25,"מפה לאוצר רגיל","","magic-items.html#scrolls-map-to-normal-treasure",{}],[26,28,"מפה לאוצר קסום","","magic-items.html#scrolls-map-to-magical-treasure",{}],[29,30,"מפה לאוצר משולב","","magic-items.html#scrolls-map-to-combined-treasure",{}],[31,31,"מפה לאוצר מיוחד","","magic-items.html#scrolls-map-to-special-treasure",{}],[32,34,"מיפוי","","magic-items.html#scrolls-mapping",{}],[35,36,"מעברים","","magic-items.html#scrolls-portals",{}],[37,42,"הגנה מיסודונים","","magic-items.html#scrolls-protection-from-elementals",{}],[43,50,"הגנה מחיות אדם","","magic-items.html#scrolls-protection-from-lycanthropes",{}],[51,54,"הגנה מקסם","","magic-items.html#scrolls-protection-from-magic",{}],[55,61,"הגנה מאל-מתים","","magic-items.html#scrolls-protection-from-undead",{}],[62,63,"תיחקור","","magic-items.html#scrolls-questioning",{}],[64,64,"חזרה","מטיל לחשים בלבד","magic-items.html#scrolls-repetition",{}],[65,66,"ראייה","","magic-items.html#scrolls-seeing",{}],[67,68,"מקום מבטחים","","magic-items.html#scrolls-shelter",{}],[69,71,"לכידת לחשים","","magic-items.html#scrolls-spell-catching",{}],[72,96,"לחשים (ראה מגילות לחשים)","","magic-items.html#scrolls-spell-scroll",{"spells":true}],[97,98,"לכידה","","magic-items.html#scrolls-trapping",{}],[99,100,"אמת","","magic-items.html#scrolls-truth",{}]],"wands":[[1,5,"בדיד קור","קוסם בלבד","magic-items.html#wands-wand-of-cold",{"charges":"2ק10"}],[6,10,"בדיד גילוי אויבים","קוסם בלבד","magic-items.html#wands-wand-of-enemy-detection",{"charges":"2ק10"}],[11,14,"בדיד פחד","קוסם בלבד","magic-items.html#wands-wand-of-fear",{"charges":"2ק10"}],[15,19,"בדיד כדור אש","קוסם בלבד","magic-items.html#wands-wand-of-fireballs",{"charges":"2ק10"}],[20,23,"בדיד הזיות","קוסם בלבד","magic-items.html#wands-wand-of-illusion",{"charges":"2ק10"}],[24,28,"בדיד ברק","קוסם בלבד","magic-items.html#wands-wand-of-lightning-bolts",{"charges":"2ק10"}],[29,33,"בדיד גילוי קסם","קוסם בלבד","magic-items.html#wands-wand-of-magic-detection",{"charges":"2ק10"}],[34,38,"בדיד גילוי מתכת","קוסם בלבד","magic-items.html#wands-wand-of-metal-detection",{"charges":"2ק10"}],[39,42,"בדיד ביטול","קוסם בלבד","magic-items.html#wands-wand-of-negation",{"charges":"2ק10"}],[43,47,"בדיד שיתוק","קוסם בלבד","magic-items.html#wands-wand-of-paralyzation",{"charges":"2ק10"}],[48,52,"בדיד שינוי צורה","קוסם בלבד","magic-items.html#wands-wand-of-polymorphing",{"charges":"2ק10"}],[53,56,"בדיד גילוי דלתות סתרים","קוסם בלבד","magic-items.html#wands-wand-of-secret-door-detection",{"charges":"2ק10"}],[57,60,"בדיד גילוי מלכודות","קוסם בלבד","magic-items.html#wands-wand-of-trap-detection",{"charges":"2ק10"}],[61,61,"מטה פיקוד","מטיל לחשים בלבד","magic-items.html#wands-staff-of-commanding",{"charges":"3ק10"}],[62,63,"מטה ביטול","","magic-items.html#wands-staff-of-dispelling",{"charges":"3ק10"}],[64,66,"מטה הדרואידים","דרואיד בלבד","magic-items.html#wands-staff-of-the-druids",{"charges":"3ק10"}],[67,69,"מטה שליטה ביסודון","קוסם בלבד","magic-items.html#wands-staff-of-an-element",{"charges":"3ק10"}],[70,71,"מטה פגיעה","כוהן בלבד","magic-items.html#wands-staff-of-harming",{"charges":"3ק10"}],[72,78,"מטה ריפוי","כוהן בלבד","magic-items.html#wands-staff-of-healing",{"charges":"3ק10"}],[79,79,"מטה עוצמה","קוסם בלבד","magic-items.html#wands-staff-of-power",{"charges":"3ק10"}],[80,82,"מטה נחש","כוהן בלבד","magic-items.html#wands-snake-staff",{"charges":null}],[83,85,"מטה הכאה","מטיל לחשים בלבד","magic-items.html#wands-staff-of-striking",{"charges":"3ק10"}],[86,87,"מטה הזקנה","כוהן בלבד","magic-items.html#wands-staff-of-withering",{"charges":"3ק10"}],[88,88,"מטה מג","קוסם בלבד","magic-items.html#wands-staff-of-wizardry",{"charges":"3ק10"}],[89,90,"קנה ביטול","","magic-items.html#wands-rod-of-cancellation",{"charges":null}],[91,91,"קנה שלטון","","magic-items.html#wands-rod-of-dominion",{"charges":null}],[92,92,"קנה בריאות","כוהן בלבד","magic-items.html#wands-rod-of-health",{"charges":null}],[93,94,"קנה עצירה","לא־מטיל לחשים בלבד","magic-items.html#wands-rod-of-inertia",{"charges":null}],[95,95,"קנה התחמקות","","magic-items.html#wands-rod-of-parrying",{"charges":null}],[96,96,"קנה נצחון","","magic-items.html#wands-rod-of-victory",{"charges":null}],[97,99,"קנה כלי־נשק","לא־מטיל לחשים בלבד","magic-items.html#wands-rod-of-weaponry",{"charges":null}],[100,100,"קנה דרקון","","magic-items.html#wands-rod-of-the-wyrm",{"charges":null}]],"rings":[[1,2,"שליטה בחיות","","magic-items.html#rings-animal-control",{}],[3,8,"הזיות","","magic-items.html#rings-delusion",{}],[9,9,"זימון ג׳יני","","magic-items.html#rings-djinni-summoning",{}],[10,13,"אוזן","","magic-items.html#rings-ear",{}],[14,17,"הסתגלות ליסודונים","","magic-items.html#rings-elemental-adaptation",{}],[18,23,"עמידות בפני אש","","magic-items.html#rings-fire-resistance",{}],[24,26,"קדושה","כוהן או דרואיד בלבד","magic-items.html#rings-holiness",{}],[27,27,"שליטה בבני אדם","","magic-items.html#rings-human-control",{}],[28,32,"היעלמות מעין","","magic-items.html#rings-invisibility",{}],[33,35,"הגנת חיים","","magic-items.html#rings-life-protection",{}],[36,38,"זיכרון","מטיל לחשים בלבד","magic-items.html#rings-memory",{}],[39,40,"שליטה בצמחים","","magic-items.html#rings-plant-control",{}],[41,45,"הגנה <span class=\"num-ltr\">+1<\/span>","","magic-items.html#rings-protection-1",{}],[46,48,"הגנה <span class=\"num-ltr\">+2<\/span>","","magic-items.html#rings-protection-2",{}],[49,50,"הגנה <span class=\"num-ltr\">+3<\/span>","","magic-items.html#rings-protection-3",{}],[51,51,"הגנה <span class=\"num-ltr\">+4<\/span>","","magic-items.html#rings-protection-4",{}],[52,55,"מהירות","","magic-items.html#rings-quickness",{}],[56,56,"התחדשות","","magic-items.html#rings-regeneration",{}],[57,59,"מרפא","","magic-items.html#rings-remedies",{}],[60,61,"בטחון","","magic-items.html#rings-safety",{}],[62,64,"ראייה","","magic-items.html#rings-seeing",{}],[65,67,"בליעת לחשים","","magic-items.html#rings-spell-eating",{}],[68,69,"אחסון לחשים","","magic-items.html#rings-spell-storing",{}],[70,71,"החזרת לחשים","","magic-items.html#rings-spell-turning",{}],[72,75,"הישרדות","","magic-items.html#rings-survival",{}],[76,77,"טלקינזיס","","magic-items.html#rings-telekinesis",{}],[78,81,"אמת","","magic-items.html#rings-truth",{}],[82,84,"אמירת אמת","","magic-items.html#rings-truthfulness",{}],[85,86,"אמירת שקר","","magic-items.html#rings-truthlessness",{}],[87,91,"הליכת מים","","magic-items.html#rings-water-walking",{}],[92,96,"חולשה","","magic-items.html#rings-weakness",{}],[97,98,"משאלות","","magic-items.html#rings-wishes",{}],[99,100,"ראיית רנטגן","","magic-items.html#rings-x-ray-vision",{}]],"misc":[[1,2,"שרשרת הגנה מכדור בדולח ותע״ח","","magic-items.html#misc-amulet-of-protection-from-crystal-balls-and-esp",{}],[3,4,"תיק זולל","","magic-items.html#misc-bag-of-devouring",{}],[5,9,"תיק רחב ידיים","","magic-items.html#misc-bag-of-holding",{}],[10,12,"סירה תת־ימית","","magic-items.html#misc-boat-undersea",{}],[13,14,"מגפי ריחוף","","magic-items.html#misc-boots-of-levitation",{}],[15,17,"מגפי מהירות","","magic-items.html#misc-boots-of-speed",{}],[18,19,"מגפי צעידה/זינוק","","magic-items.html#misc-boots-of-traveling-and-leaping",{}],[20,20,"קערת שליטה ביסודוני מים","","magic-items.html#misc-bowl-of-commanding-water-elementals",{}],[21,21,"מחתה לשליטה ביסודוני אש","","magic-items.html#misc-brazier-of-commanding-fire-elementals",{}],[22,23,"מטאטא מעופף","","magic-items.html#misc-broom-of-flying",{}],[24,24,"בזיך לשליטה ביסודוני אוויר","","magic-items.html#misc-censer-of-controlling-air-elementals",{}],[25,27,"פעמון הזמן","","magic-items.html#misc-chime-of-time",{}],[28,29,"כדור בדולח","אלף או קוסם בלבד","magic-items.html#misc-crystal-ball",{}],[30,30,"כדור בדולח עם שמיעה על־חושית","קוסם בלבד","magic-items.html#misc-crystal-ball-with-clairaudience",{}],[31,31,"כדור בדולח עם תע״ח","קוסם בלבד","magic-items.html#misc-crystal-ball-with-esp",{}],[32,33,"גלימת השתקפות","","magic-items.html#misc-displacer-cloak",{}],[34,34,"תופי בהלה","","magic-items.html#misc-drums-of-panic",{}],[35,35,"בקבוק אפריטי","","magic-items.html#misc-efreeti-bottle",{}],[36,38,"ביצת פלא","","magic-items.html#misc-egg-of-wonder",{}],[39,40,"מגפי אלפים","","magic-items.html#misc-elven-boots",{}],[41,42,"גלימת אלפים","","magic-items.html#misc-elven-cloak",{}],[43,43,"שטיח מעופף","","magic-items.html#misc-flying-carpet",{}],[44,45,"כפפות כוח עוגי","","magic-items.html#misc-gauntlets-of-ogre-power",{}],[46,47,"חגורת כוח ענקים","","magic-items.html#misc-girdle-of-giant-strength",{}],[48,49,"קסדת שינוי נטייה","","magic-items.html#misc-helm-of-alignment-changing",{}],[50,51,"קסדת קריאה","","magic-items.html#misc-helm-of-reading",{}],[52,52,"קסדת טלפטיה","","magic-items.html#misc-helm-of-telepathy",{}],[53,53,"קסדת שיעתוק","קוסם בלבד","magic-items.html#misc-helm-of-teleportation",{}],[54,54,"קרן הנפץ","","magic-items.html#misc-horn-of-blasting",{}],[55,56,"מנורת הוריקן","","magic-items.html#misc-lamp-hurricane",{}],[57,59,"מנורת בעירה ממושכת","","magic-items.html#misc-lamp-of-long-burning",{}],[60,61,"מדליון תע״ח, טווח 10 מ׳","","magic-items.html#misc-medallion-of-esp-30-range",{}],[62,62,"מדליון תע״ח, טווח 30 מ׳","","magic-items.html#misc-medallion-of-esp-90-range",{}],[63,63,"מראה ללכידת חיים","","magic-items.html#misc-mirror-of-life-trapping",{}],[64,66,"מחסום אימונים","","magic-items.html#misc-muzzle-of-training",{}],[67,68,"מסמר אצבע","","magic-items.html#misc-nail-finger",{}],[69,71,"מסמר הצבעה","","magic-items.html#misc-nail-of-pointing",{}],[72,76,"משחה","","magic-items.html#misc-ointment",{}],[77,79,"פאוץ׳ בטחון","","magic-items.html#misc-pouch-of-security",{}],[80,82,"קולמוס העתקה","מטיל לחשים בלבד","magic-items.html#misc-quill-of-copying",{}],[83,86,"חבל טיפוס","","magic-items.html#misc-rope-of-climbing",{}],[87,88,"חרפושית הגנה","","magic-items.html#misc-scarab-of-protection",{}],[89,91,"לוח זיהוי","מטיל לחשים בלבד","magic-items.html#misc-slate-of-identification",{}],[92,92,"אבן לשליטה ביסודוני אדמה","","magic-items.html#misc-stone-of-controlling-earth-elementals",{}],[93,94,"קמע למעבר יסודון","","magic-items.html#misc-talisman-of-elemental-travel",{}],[95,97,"גלגל ציפה","","magic-items.html#misc-wheel-of-floating",{}],[98,98,"גלגל מזלות","","magic-items.html#misc-wheel-of-fortune",{}],[99,100,"גלגל מרובע","","magic-items.html#misc-wheel-square",{}]]},"scrollTypes":[[1,70,"m","קסומה"],[71,95,"c","כוהנית"],[96,100,"d","דרואידית"]],"scrollLevels":{"c":[[1,34,1],[35,58,2],[59,76,3],[77,88,4],[89,95,5],[96,99,6],[100,100,7]],"m":[[1,28,1],[29,49,2],[50,64,3],[65,75,4],[76,84,5],[85,91,6],[92,96,7],[97,99,8],[100,100,9]]},"spells":{"m":{"1":[["ניתוח חפץ","spells-magic-user.html#s-analyze"],["הקסמת איש","spells-magic-user.html#s-charm-person"],["גילוי קסם","spells-magic-user.html#s-detect-magic"],["דיסקית מעופפת","spells-magic-user.html#s-floating-disc"],["עצירת פתח","spells-magic-user.html#s-hold-portal"],["אור","spells-magic-user.html#s-light"],["קליע קסם","spells-magic-user.html#s-magic-missile"],["הגנה מרוע","spells-magic-user.html#s-protection-from-evil"],["קריאת שפות","spells-magic-user.html#s-read-languages"],["קריאת קסם","spells-magic-user.html#s-read-magic"],["מגן","spells-magic-user.html#s-shield"],["הרדמה","spells-magic-user.html#s-sleep"],["פיתומות","spells-magic-user.html#s-ventriloquism"]],"2":[["אור תמידי","spells-magic-user.html#s-continual-light"],["גילוי רוע","spells-magic-user.html#s-detect-evil"],["גילוי נעלם מעין","spells-magic-user.html#s-detect-invisible"],["הסתבכות","spells-magic-user.html#s-entangle"],["תע\"ח","spells-magic-user.html#s-esp"],["היעלמות מעין","spells-magic-user.html#s-invisibility"],["פריצה","spells-magic-user.html#s-knock"],["ריחוף","spells-magic-user.html#s-levitate"],["איתור עצם","spells-magic-user.html#s-locate-object"],["בבואת ראי","spells-magic-user.html#s-mirror-image"],["חזיון תעתועים","spells-magic-user.html#s-phantasmal-force"],["קורים","spells-magic-user.html#s-web"],["מנעול מכשפים","spells-magic-user.html#s-wizard-lock"]],"3":[["ראייה על-חושית","spells-magic-user.html#s-clairvoyance"],["יצירת אוויר","spells-magic-user.html#s-create-air"],["ביטול קסם","spells-magic-user.html#s-dispel-magic"],["כדור אש","spells-magic-user.html#s-fireball"],["מעוף","spells-magic-user.html#s-fly"],["האצה","spells-magic-user.html#s-haste"],["עצירת איש","spells-magic-user.html#s-hold-person"],["זיוונות","spells-magic-user.html#s-infravision"],["היעלמות מעין ברדיוס 3 מ׳","spells-magic-user.html#s-invisibility-10-radius"],["ברק","spells-magic-user.html#s-lightning-bolt"],["הגנה מרוע ברדיוס 3 מ׳","spells-magic-user.html#s-protection-from-evil-10-radius"],["הגנה מקליעים רגילים","spells-magic-user.html#s-protection-from-normal-missiles"],["נשימת מים","spells-magic-user.html#s-water-breathing"]],"4":[["הקסמת מפלצת","spells-magic-user.html#s-charm-monster"],["יצירת בד","spells-magic-user.html#s-clothform"],["בלבול","spells-magic-user.html#s-confusion"],["דלת מימדית","spells-magic-user.html#s-dimension-door"],["גדילת צמחים","spells-magic-user.html#s-growth-of-plants"],["שטח דמיוני","spells-magic-user.html#s-hallucinatory-terrain"],["סופת קרח / קיר קרח","spells-magic-user.html#s-ice-storm-wall-of-ice"],["שינוי המוני","spells-magic-user.html#s-massmorph"],["שינוי אחר","spells-magic-user.html#s-polymorph-other"],["שינוי עצמי","spells-magic-user.html#s-polymorph-self"],["הסרת קללה","spells-magic-user.html#s-remove-curse"],["קיר אש","spells-magic-user.html#s-wall-of-fire"],["עין המכשף","spells-magic-user.html#s-wizard-eye"]],"5":[["הנפשת מתים","spells-magic-user.html#s-animate-dead"],["ענן מוות","spells-magic-user.html#s-cloudkill"],["זימון יסודן","spells-magic-user.html#s-conjure-elemental"],["תקשור עם מישור חיצוני","spells-magic-user.html#s-contact-outer-plane"],["המסה","spells-magic-user.html#s-dissolve"],["רפיסות מוח","spells-magic-user.html#s-feeblemind"],["עצירת מפלצת","spells-magic-user.html#s-hold-monster"],["בקבוק קסם","spells-magic-user.html#s-magic-jar"],["מעבר קיר","spells-magic-user.html#s-passwall"],["טלקינזיס","spells-magic-user.html#s-telekinesis"],["שיעתוק","spells-magic-user.html#s-teleport"],["קיר אבן","spells-magic-user.html#s-wall-of-stone"],["יצירת עץ","spells-magic-user.html#s-woodform"]],"6":[["קליפה נגד קסם","spells-magic-user.html#s-anti-magic-shell"],["לחש מוות","spells-magic-user.html#s-death-spell"],["התפוררות","spells-magic-user.html#s-disintegrate"],["פיקוד","spells-magic-user.html#s-geas"],["מהלך בלתי-נראה","spells-magic-user.html#s-invisible-stalker"],["הנמכת מים","spells-magic-user.html#s-lower-water"],["הזזת קרקע","spells-magic-user.html#s-move-earth"],["דמות מוקרנת","spells-magic-user.html#s-projected-image"],["גלגול נשמות","spells-magic-user.html#s-reincarnation"],["אבן לבשר","spells-magic-user.html#s-stone-to-flesh"],["יצירת אבן","spells-magic-user.html#s-stoneform"],["קיר ברזל","spells-magic-user.html#s-wall-of-iron"],["שליטה במזג האוויר","spells-magic-user.html#s-weather-control"]],"7":[["הקסמת צמח","spells-magic-user.html#s-charm-plant"],["יצירת מפלצת רגילה","spells-magic-user.html#s-create-normal-monsters"],["כדור אש מושהה","spells-magic-user.html#s-delayed-blast-fireball"],["יצירת ברזל","spells-magic-user.html#s-ironform"],["קניית ידע","spells-magic-user.html#s-lore"],["דלת קסם","spells-magic-user.html#s-magic-door"],["היעלמות המונית","spells-magic-user.html#s-mass-invisibility"],["מילת עוצמה מהממת","spells-magic-user.html#s-power-word-stun"],["היפוך כוח המשיכה","spells-magic-user.html#s-reverse-gravity"],["פסל","spells-magic-user.html#s-statue"],["זימון חפץ","spells-magic-user.html#s-summon-object"],["חרב","spells-magic-user.html#s-sword"],["שיעתוק כל עצם","spells-magic-user.html#s-teleport-any-object"]],"8":[["כפיל","spells-magic-user.html#s-clone"],["יצירת מפלצות קסומות","spells-magic-user.html#s-create-magical-monsters"],["ריקוד","spells-magic-user.html#s-dance"],["ענן מתפוצץ","spells-magic-user.html#s-explosive-cloud"],["שדה כוח","spells-magic-user.html#s-force-field"],["הקסמה המונית","spells-magic-user.html#s-mass-charm"],["מחסום מוח","spells-magic-user.html#s-mind-barrier"],["קביעות","spells-magic-user.html#s-permanence"],["שינוי כל עצם","spells-magic-user.html#s-polymorph-any-object"],["מילת עוצמה מעוורת","spells-magic-user.html#s-power-word-blind"],["יצירת פלדה","spells-magic-user.html#s-steelform"],["סמל","spells-magic-user.html#s-symbol"],["מסע","spells-magic-user.html#s-travel"]],"9":[["הדק","spells-magic-user.html#s-contingency"],["יצירת כל מפלצת","spells-magic-user.html#s-create-any-monster"],["שער","spells-magic-user.html#s-gate"],["ריפוי","spells-magic-user.html#s-heal"],["חסינות","spells-magic-user.html#s-immunity"],["מבוך","spells-magic-user.html#s-maze"],["זרם מטאורים","spells-magic-user.html#s-meteor-swarm"],["מילת עוצמה הורגת","spells-magic-user.html#s-power-word-kill"],["קיר פריזמטי","spells-magic-user.html#s-prismatic-wall"],["שינוי צורה","spells-magic-user.html#s-shapechange"],["הישרדות","spells-magic-user.html#s-survival"],["עצירת זמן","spells-magic-user.html#s-timestop"],["משאלה","spells-magic-user.html#s-wish"]]},"c":{"1":[["ריפוי פצעים קלים","spells-cleric.html#s-cure-light-wounds"],["גילוי רוע","spells-cleric.html#s-detect-evil"],["גילוי קסם","spells-cleric.html#s-detect-magic"],["אור","spells-cleric.html#s-light"],["הגנה מרוע","spells-cleric.html#s-protection-from-evil"],["טיהור מים ומזון","spells-cleric.html#s-purify-food-and-water"],["סילוק פחד","spells-cleric.html#s-remove-fear"],["חסינות לקור","spells-cleric.html#s-resist-cold"]],"2":[["ברכה","spells-cleric.html#s-bless"],["מציאת מלכודות","spells-cleric.html#s-find-traps"],["עצירת איש","spells-cleric.html#s-hold-person"],["ידיעת נטייה","spells-cleric.html#s-know-alignment"],["חסינות לאש","spells-cleric.html#s-resist-fire"],["שקט ברדיוס 5 מ׳","spells-cleric.html#s-silence-15-radius"],["הקסמת נחש","spells-cleric.html#s-snake-charm"],["שיחת חיות","spells-cleric.html#s-speak-with-animal"]],"3":[["אור תמידי","spells-cleric.html#s-continual-light"],["ריפוי עיוורון","spells-cleric.html#s-cure-blindness"],["ריפוי מחלה","spells-cleric.html#s-cure-disease"],["גדילת חיות","spells-cleric.html#s-growth-of-animal"],["איתור עצם","spells-cleric.html#s-locate-object"],["הסרת קללה","spells-cleric.html#s-remove-curse"],["דיבוב מתים","spells-cleric.html#s-speak-with-the-dead"],["הכאה","spells-cleric.html#s-striking"]],"4":[["הנפשת מתים","spells-cleric.html#s-animate-dead"],["יצירת מים","spells-cleric.html#s-create-water"],["ריפוי פצעים קשים","spells-cleric.html#s-cure-serious-wounds"],["ביטול קסם","spells-cleric.html#s-dispel-magic"],["ניטרול רעל","spells-cleric.html#s-neutralize-poison"],["הגנה מרוע בטווח 3 מ׳","spells-cleric.html#s-protection-from-evil-10-radius"],["דיבור עם צמחים","spells-cleric.html#s-speak-with-plants"],["הפיכת מקלות לנחשים","spells-cleric.html#s-sticks-to-snakes"]],"5":[["שאילתה","spells-cleric.html#s-commune"],["יצירת מזון","spells-cleric.html#s-create-food"],["ריפוי פצעים חמורים","spells-cleric.html#s-cure-critical-wounds"],["ביטול רוע","spells-cleric.html#s-dispel-evil"],["מגיפת חרקים","spells-cleric.html#s-insect-plague"],["משימה","spells-cleric.html#s-quest"],["החייאת מתים","spells-cleric.html#s-raise-dead"],["ראיית אמת","spells-cleric.html#s-truesight"]],"6":[["משרת אווירי","spells-cleric.html#s-aerial-servant"],["הנפשת חפץ","spells-cleric.html#s-animate-objects"],["מחסום","spells-cleric.html#s-barrier"],["יצירת חיה רגילה","spells-cleric.html#s-create-normal-animals"],["ריפוי כל","spells-cleric.html#s-cureall"],["מציאת השביל","spells-cleric.html#s-find-the-path"],["דיבור עם מפלצות","spells-cleric.html#s-speak-with-monsters"],["מילת החזרה","spells-cleric.html#s-word-of-recall"]],"7":[["רעידת אדמה","spells-cleric.html#s-earthquake"],["מילת קדושה","spells-cleric.html#s-holy-word"],["החייאת מתים מושלמת","spells-cleric.html#s-raise-dead-fully"],["שיחזור","spells-cleric.html#s-restore"],["הישרדות","spells-cleric.html#s-survival"],["מסע","spells-cleric.html#s-travel"],["משאלה","spells-cleric.html#s-wish"],["קוסמות","spells-cleric.html#s-wizardry"]]},"d":{"1":[["גילוי סכנה","spells-druid.html#s-detect-danger"],["אש פיות","spells-druid.html#s-faerie-fire"],["איתור","spells-druid.html#s-locate"],["חיזוי מזג האוויר","spells-druid.html#s-predict-weather"]],"2":[["חימום מתכת","spells-druid.html#s-heat-metal"],["הסוואה","spells-druid.html#s-obscure"],["יצירת אש","spells-druid.html#s-produce-fire"],["כיפוף עץ","spells-druid.html#s-warp-wood"]],"3":[["זימון ברק","spells-druid.html#s-call-lightning"],["עצירת חיה","spells-druid.html#s-hold-animal"],["הגנה מרעל","spells-druid.html#s-protection-from-poison"],["נשימת מים","spells-druid.html#s-water-breathing"]],"4":[["שליטה בטמפרטורה ברדיוס 3 מ׳","spells-druid.html#s-control-temperature-10-radius"],["דלת צמחייה","spells-druid.html#s-plant-door"],["הגנה מברק","spells-druid.html#s-protection-from-lightning"],["זימון חיות","spells-druid.html#s-summon-animals"]],"5":[["קליפה נגד צמחים","spells-druid.html#s-anti-plant-shell"],["שליטה ברוחות","spells-druid.html#s-control-winds"],["המסה","spells-druid.html#s-dissolve"],["מעבר צמח","spells-druid.html#s-pass-plant"]],"6":[["קליפה נגד חיות","spells-druid.html#s-anti-animal-shell"],["זימון מזג אוויר","spells-druid.html#s-summon-weather"],["מסע דרך צמח","spells-druid.html#s-transport-through-plants"],["גירוש עץ","spells-druid.html#s-turn-wood"]],"7":[["מוות זוחל","spells-druid.html#s-creeping-doom"],["מתכת לעץ","spells-druid.html#s-metal-to-wood"],["זימון יסודן","spells-druid.html#s-summon-elemental"],["שליטה במזג האוויר","spells-druid.html#s-weather-control"]]}},"armor":{"size":[[1,68,"אדם"],[69,81,"גמד"],[82,91,"אלף"],[92,98,"זוטון"],[99,100,"ענק"]],"type":[[1,10,"שריון עור",[["שריון עור",0,7]]],[11,17,"שריון קשקשים",[["שריון קשקשים",0,6]]],[18,30,"שריון שרשראות",[["שריון שרשראות",1,5]]],[31,39,"שריון רצועות",[["שריון רצועות",0,4]]],[40,50,"שריון לוחות",[["שריון לוחות",2,3]]],[51,55,"חליפת שריון",[["חליפת שריון",2,0]]],[56,75,"מגן",[["מגן",3,null]]],[76,77,"קשקשים ומגן",[["שריון קשקשים",0,6],["מגן",3,null]]],[78,85,"שרשראות ומגן",[["שריון שרשראות",1,5],["מגן",3,null]]],[86,90,"רצועות ומגן",[["שריון רצועות",0,4],["מגן",3,null]]],[91,100,"לוחות ומגן",[["שריון לוחות",2,3],["מגן",3,null]]]],"bonus":[[1,[[1,70],[1,60],[1,50],[1,40]],10],[2,[[71,88],[61,81],[51,74],[41,67]],15],[3,[[89,96],[82,92],[75,88],[68,84]],20],[4,[[97,99],[93,98],[89,96],[85,94]],25],[5,[[100,100],[99,100],[97,100],[95,100]],30]],"powers":[[1,7,"ספיגה","magic-weapons.html#ap-absorption"],[8,17,"הקסמה","magic-weapons.html#ap-charm"],[18,32,"ריפוי פצעים","magic-weapons.html#ap-cure-wounds"],[33,42,"חשמל","magic-weapons.html#ap-electricity"],[43,47,"ניקוז אנרגיה","magic-weapons.html#ap-energy-drain"],[48,50,"אתריאליות","magic-weapons.html#ap-ethereality"],[51,60,"מעוף","magic-weapons.html#ap-fly"],[61,66,"צורת גז","magic-weapons.html#ap-gaseous-form"],[67,75,"האצה","magic-weapons.html#ap-haste"],[76,85,"היעלמות מעין","magic-weapons.html#ap-invisibility"],[86,93,"החזרה","magic-weapons.html#ap-reflection"],[94,100,"הסרת קללה","magic-weapons.html#ap-remove-curse"]]},"missiles":{"items":[[1,37,"חיצים","A"],[38,59,"קליעים","A"],[60,70,"אבני קלע","A"],[71,72,"קנה נשיפה",2],[73,80,"קשת ארוכה",2],[81,85,"קשת קצרה",2],[86,87,"רובה קשת כבד",2],[88,92,"רובה קשת קל",2],[93,100,"קלע",2]],"weaponBonus":[[1,[1,70],30],[2,[71,88],25],[3,[89,96],20],[4,[97,99],15],[5,[100,100],10]],"range":[[2,4,"×1 (אין)"],[5,7,"×1.5 (50%)"],[8,9,"×2 (100%)"]],"ammoBonus":[[1,[1,40],"2ק10",30],[2,[41,67],"2ק8",25],[3,[68,84],"2ק6",20],[4,[85,94],"2ק4",15],[5,[95,100],"1ק4+1",10]],"talents":[[1,4,"הכשה","magic-weapons.html#mt-biting"],[5,9,"הבהוב","magic-weapons.html#mt-blinking"],[10,14,"הקסמה","magic-weapons.html#mt-charming"],[15,21,"טיפוס","magic-weapons.html#mt-climbing"],[22,31,"ריפוי","magic-weapons.html#mt-curing"],[32,34,"פירוק מנשק","magic-weapons.html#mt-disarming"],[35,38,"ביטול","magic-weapons.html#mt-dispelling"],[39,45,"מעוף","magic-weapons.html#mt-flying"],[46,52,"תאורה","magic-weapons.html#mt-lighting"],[53,57,"חדירה","magic-weapons.html#mt-penetrating"],[58,61,"מילוי","magic-weapons.html#mt-refilling"],[62,67,"צעקה","magic-weapons.html#mt-screaming"],[68,72,"חיפוש","magic-weapons.html#mt-seeking"],[73,76,"הטבעה","magic-weapons.html#mt-sinking"],[77,78,"הריגה","magic-weapons.html#mt-slaying"],[79,85,"דיבור","magic-weapons.html#mt-speaking"],[86,89,"הימום","magic-weapons.html#mt-stunning"],[90,91,"שיעתוק","magic-weapons.html#mt-teleporting"],[92,96,"העברה","magic-weapons.html#mt-transporting"],[97,100,"פציעה","magic-weapons.html#mt-wounding"]]},"swords":{"types":[[1,65,"חרב רגילה",0],[66,84,"חרב קצרה",0],[85,92,"חרב דו־ידנית",1],[93,100,"חרב ממזרית",1]],"bonus":[[1,[[1,60],[1,70]],40],[2,[[61,81],[71,88]],30],[3,[[82,92],[89,96]],25],[4,[[93,98],[97,99]],20],[5,[[99,100],[100,100]],15]],"int":[[1,79,null,"אין",null,null],[80,85,7,"אמפתיה",null,{"p":1,"rm":false,"e":0}],[86,90,8,"אמפתיה",null,{"p":2,"rm":false,"e":0}],[91,94,9,"אמפתיה",null,{"p":3,"rm":false,"e":0}],[95,97,10,"דיבור","1ק3",{"p":3,"rm":false,"e":0}],[98,99,11,"דיבור","1ק6",{"p":3,"rm":true,"e":0}],[100,100,12,"דיבור","2ק4",{"p":3,"rm":true,"e":1}]],"primary":[[1,10,"גילוי רוע (טוב)","magic-weapons.html#pp-detect-evil-good",""],[11,15,"גילוי אבני חן","magic-weapons.html#pp-detect-gems",""],[16,25,"גילוי קסם","magic-weapons.html#pp-detect-magic",""],[26,35,"גילוי מתכת","magic-weapons.html#pp-detect-metal",""],[36,50,"גילוי קירות וחדרים נעים","magic-weapons.html#pp-detect-shifting-walls-and-rooms",""],[51,65,"גילוי שיפועים","magic-weapons.html#pp-detect-slopes",""],[66,75,"מציאת דלתות סתרים","magic-weapons.html#pp-find-secret-doors",""],[76,85,"מציאת מלכודות","magic-weapons.html#pp-find-traps",""],[86,95,"ראיית בלתי נראים","magic-weapons.html#pp-see-invisible",""],[96,99,"גלגל עבור כוח חריג אחד","","extra1"],[100,100,"גלגל עוד פעמיים בטור זה","","more2"]],"extra":[[1,10,"שמיעה על־חושית","magic-weapons.html#ep-clairaudience",""],[11,20,"ראייה על־חושית","magic-weapons.html#ep-clairvoyance",""],[21,30,"תע״ח","magic-weapons.html#ep-esp",""],[31,35,"נזק נוסף","magic-weapons.html#ep-extra-damage","stack"],[36,40,"מעוף","magic-weapons.html#ep-flying",""],[41,45,"ריפוי","magic-weapons.html#ep-healing","stack"],[46,54,"הזיות","magic-weapons.html#ep-illusion",""],[55,59,"ריחוף","magic-weapons.html#ep-levitation",""],[60,69,"טלקינזיס","magic-weapons.html#ep-telekinesis",""],[70,79,"טלפתיה","magic-weapons.html#ep-telepathy",""],[80,88,"שיעתוק","magic-weapons.html#ep-teleportation",""],[89,97,"ראיית רנטגן","magic-weapons.html#ep-x-ray-vision",""],[98,99,"גלגל פעמיים נוספות בטור זה","","more2"],[100,100,"גלגל 3 פעמים נוספות בטור זה","","more3"]]},"weapons":{"items":[[1,9,"גרזן קרב",1],[10,15,"גרזן יד",0],[16,17,"גרזן יד (חוזר)",0],[18,20,"בלקג׳ק",1],[21,22,"בולה",0],[23,23,"בולה (חוזרת)",0],[24,28,"אלה",1],[29,40,"פגיון",0],[41,43,"פגיון (חוזר)",0],[44,53,"פטיש מלחמה",1],[54,56,"פטיש מלחמה (חוזר)",1],[57,59,"כידון",0],[60,60,"כידון (חוזר)",0],[61,64,"רומח",2],[65,76,"אלת ברזל",1],[77,78,"רשת",0],[79,79,"רשת (חוזרת)",0],[80,84,"נשק מוט",2],[85,94,"חנית",0],[95,97,"חנית (חוזרת)",0],[98,100,"שוט",1]],"bonus":[[1,[[1,50],[1,60],[1,70]],40,false],[2,[[51,74],[61,81],[71,88]],30,false],[3,[[75,88],[82,92],[89,96]],20,false],[4,[[89,96],[93,98],[97,99]],15,false],[5,[[97,100],[99,100],[100,100]],10,true]]},"mods":[[[1,29],[1,33],1],[[30,50],[34,57],2],[[51,64],[58,73],3],[[65,72],[74,82],4],[[73,75],[83,85],5],[[76,100],[86,100],0]],"opponents":[[1,6,"חרקים","magic-weapons.html#op-bugs"],[7,9,"קונסטרוקטים","magic-weapons.html#op-constructs"],[10,15,"דרקוניים","magic-weapons.html#op-dragonkind"],[16,24,"מפלצות קסומות","magic-weapons.html#op-enchanted-monsters"],[25,36,"ענקיים","magic-weapons.html#op-giantkind"],[37,48,"חיות אדם","magic-weapons.html#op-lycanthropes"],[49,52,"מפלצות מישוריות","magic-weapons.html#op-planar-monsters"],[53,58,"מפלצות מתחדשות","magic-weapons.html#op-regenerating-monsters"],[59,67,"זוחלים ודינוזאורים","magic-weapons.html#op-reptiles-and-dinosaurs"],[68,70,"מפלצות חסינות בפני לחשים","magic-weapons.html#op-spell-immune-monsters"],[71,76,"מטילי לחשים","magic-weapons.html#op-spellcasters"],[77,88,"אל-מתים","magic-weapons.html#op-undead"],[89,94,"מפלצות נושמות מים","magic-weapons.html#op-water-breathing-monsters"],[95,100,"מפלצות המשתמשות בכלי־נשק","magic-weapons.html#op-weapon-using-monsters"]],"talents":[[1,5,"נשימה","magic-weapons.html#wt-breathing"],[6,12,"הקסמה","magic-weapons.html#wt-charming"],[13,16,"הטעיה","magic-weapons.html#wt-deceiving"],[17,23,"הגנה","magic-weapons.html#wt-defending"],[24,25,"הדיפה","magic-weapons.html#wt-deflecting"],[26,27,"ניקוז","magic-weapons.html#wt-draining"],[28,32,"כיבוי","magic-weapons.html#wt-extinguishing"],[33,38,"מציאה","magic-weapons.html#wt-finding"],[39,43,"בעירה","magic-weapons.html#wt-flaming"],[44,46,"מעוף","magic-weapons.html#wt-flying"],[47,54,"ריפוי","magic-weapons.html#wt-healing"],[55,59,"התחבאות","magic-weapons.html#wt-hiding"],[60,65,"עצירה","magic-weapons.html#wt-holding"],[66,73,"אור","magic-weapons.html#wt-lighting"],[74,79,"השתקה","magic-weapons.html#wt-silencing"],[80,81,"קיצוץ","magic-weapons.html#wt-slicing"],[82,85,"האטה","magic-weapons.html#wt-slowing"],[86,89,"האצה","magic-weapons.html#wt-speeding"],[90,94,"תרגום","magic-weapons.html#wt-translating"],[95,99,"צפייה","magic-weapons.html#wt-watching"],[100,100,"משאלה","magic-weapons.html#wt-wishing"]],"gen":{"missiles":[[1,6,"חיצים +1 (2ק10)"],[7,11,"חיצים +2 (2ק6)"],[12,15,"חיצים +3 (2ק4)"],[16,18,"חץ +1 מוכסף"],[19,20,"חץ +2 מוכסף"],[21,21,"חץ +3 מוכסף"],[22,25,"קנה נשיפה +1"],[26,28,"בולה +1"],[29,33,"קשת קצרה +1"],[34,37,"קשת קצרה +2"],[38,40,"קשת קצרה +3"],[41,45,"קשת ארוכה +1"],[46,49,"קשת ארוכה +2"],[50,52,"קשת ארוכה +3"],[53,57,"רובה קשת קל +1"],[58,61,"רובה קשת קל +2"],[62,64,"רובה קשת קל +3"],[65,69,"רובה קשת כבד +1"],[70,73,"רובה קשת כבד +2"],[74,76,"רובה קשת כבד +3"],[77,82,"קליעים +1 (2ק10)"],[83,87,"קליעים +2 (2ק6)"],[88,91,"קליעים +3 (2ק4)"],[92,94,"קליע +1 מוכסף"],[95,96,"קליע +2 מוכסף"],[97,97,"קליע +3 מוכסף"],[98,100,"קלע +1"]],"swords":[[1,10,"חרב קצרה +1"],[11,20,"חרב קצרה +2"],[21,30,"חרב קצרה +3"],[31,34,"חרב רגילה +1"],[35,35,"חרב רגילה +1, +3 כנגד דרקוניים"],[36,36,"חרב רגילה +1, +3 כנגד ענקיים"],[37,37,"חרב רגילה +1, +3 כנגד חיות אדם"],[38,38,"חרב רגילה +1, +3 כנגד מפלצות מתחדשות"],[39,39,"חרב רגילה +1, +3 כנגד מטילי לחשים"],[40,40,"חרב רגילה +1, +3 כנגד אל-מתים"],[41,50,"חרב רגילה +2"],[51,60,"חרב רגילה +3"],[61,64,"חרב ממזרית +1"],[65,65,"חרב ממזרית +1, +3 כנגד דרקוניים"],[66,66,"חרב ממזרית +1, +3 כנגד ענקיים"],[67,67,"חרב ממזרית +1, +3 כנגד חיות אדם"],[68,68,"חרב ממזרית +1, +3 כנגד מפלצות מתחדשות"],[69,69,"חרב ממזרית +1, +3 כנגד מטילי לחשים"],[70,70,"חרב ממזרית +1, +3 כנגד אל-מתים"],[71,75,"חרב ממזרית +2"],[76,80,"חרב ממזרית +3"],[81,84,"חרב דו־ידנית +1"],[85,85,"חרב דו־ידנית +1, +3 כנגד דרקוניים"],[86,86,"חרב דו־ידנית +1, +3 כנגד ענקיים"],[87,87,"חרב דו־ידנית +1, +3 כנגד חיות אדם"],[88,88,"חרב דו־ידנית +1, +3 כנגד מפלצות מתחדשות"],[89,89,"חרב דו־ידנית +1, +3 כנגד מטילי לחשים"],[90,90,"חרב דו־ידנית +1, +3 כנגד אל-מתים"],[91,95,"חרב דו־ידנית +2"],[96,100,"חרב דו־ידנית +3"]],"weapons":[[1,5,"גרזן קרב +1"],[6,8,"גרזן קרב +2"],[9,10,"גרזן קרב +3"],[11,15,"גרזן יד +1"],[16,18,"גרזן יד +2"],[19,20,"גרזן יד +3"],[21,25,"פגיון +1"],[26,28,"פגיון +2"],[29,30,"פגיון +3"],[31,35,"פטיש הטלה +1"],[36,38,"פטיש הטלה +2"],[39,40,"פטיש הטלה +3"],[41,45,"פטיש מלחמה +1"],[46,48,"פטיש מלחמה +2"],[49,50,"פטיש מלחמה +3"],[51,55,"אלת ברזל +1"],[56,58,"אלת ברזל +2"],[59,60,"אלת ברזל +3"],[61,65,"נשק מוט +1"],[66,68,"נשק מוט +2"],[69,70,"נשק מוט +3"],[71,72,"מגן מקורן +1"],[73,75,"מגן סכינים +1"],[76,78,"מגן חרבות +1"],[79,80,"מגן קרני שנהב +1"],[81,85,"חנית +1"],[86,88,"חנית +2"],[89,90,"חנית +3"],[91,95,"מטה +1"],[96,98,"מטה +2"],[99,100,"מטה +3"]]}};</script></section><section id="history"><h2>גלגולים קודמים</h2><ol id="tr-hist" class="npc-list"></ol><p class="npc-tools"><button type="button" class="link" id="tr-clear">ניקוי הרשימה</button></p><script>/* Treasure roller for ref/treasure-roller.html. Data: window.TR_DATA, built by reference.troll_data() from
+   data/treasure.py (treasure types p. 225, gems p. 226, jewelry and special treasure p. 227) and
+   data/magic_items.py (main table and subtables pp. 228-231, armor p. 242, swords pp. 245-247, weapons p. 247).
+   Rows in the data are [low, high, ...] roll ranges. The latest rolls are kept in localStorage under
+   "rc-sheets:treasure-roller". Readings we made are listed on the page ("איך זה מגלגל") and in README.md. */
+(function () {
+  var D = window.TR_DATA, KEY = "rc-sheets:treasure-roller", KEEP = 12;
+  var out = document.getElementById("tr-out"), hist = document.getElementById("tr-hist");
+  if (!D || !out) return;
+  var people = document.getElementById("tr-people"), low = document.getElementById("tr-low"),
+      method = document.getElementById("tr-method");
+  var letters = [].slice.call(document.querySelectorAll(".tr-letters button"));
+  var current = null, saved = [];
+
+  // ---------------------------------------------------------------- dice
+  function d(s) { return 1 + Math.floor(Math.random() * s); }
+  function roll(n, s) { var t = 0; for (var i = 0; i < n; i++) t += d(s); return t; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function band(rows, v) {
+    for (var i = 0; i < rows.length; i++) if (v >= rows[i][0] && v <= rows[i][1]) return rows[i];
+    return rows[rows.length - 1];
+  }
+  function inRange(r, v) { return v >= r[0] && v <= r[1]; }
+
+  // A Hebrew dice expression: "2ק6", "1ק4×10", "(1ק8 + 4) × 10", "1,000". Dice are rolled, then + − × and brackets.
+  function evalExpr(s) {
+    var t = String(s).replace(/,/g, "").replace(/×/g, "*").replace(/\s+/g, "")
+      .replace(/(\d*)ק(\d+)/g, function (_, n, k) { return String(roll(+(n || 1), +k)); });
+    var i = 0;
+    function num() {
+      var m = /^\d+(\.\d+)?/.exec(t.slice(i));
+      if (!m) throw new Error("treasure roller: cannot read " + s);
+      i += m[0].length; return +m[0];
+    }
+    function atom() { if (t[i] === "(") { i++; var v = sum(); i++; return v; } return num(); }
+    function prod() { var v = atom(); while (t[i] === "*") { i++; v *= atom(); } return v; }
+    function sum() {
+      var v = prod();
+      while (t[i] === "+" || t[i] === "-") { var op = t[i++], w = prod(); v = op === "+" ? v + w : v - w; }
+      return v;
+    }
+    return sum();
+  }
+  // "5ק6 למקל" -> {expr: "5ק6", unit: "למקל"}; the unit is a Hebrew word starting with ל after a space.
+  function amount(s) {
+    var m = /^(.*?)\s+(ל.*)$/.exec(s);
+    return m ? { expr: m[1], unit: m[2] } : { expr: s, unit: "" };
+  }
+
+  // ---------------------------------------------------------------- bidi-safe pieces of HTML
+  function n(v) { return '<span class="num-ltr">' + Math.round(v).toLocaleString("en-US") + "</span>"; }
+  function pct(v) { return '<span class="num-ltr">' + v + "%</span>"; }
+  function sign(b) { return '<span class="num-ltr">' + (b < 0 ? "−" : "+") + Math.abs(b) + "</span>"; }
+  function diceHtml(s) {   // like bidi.dice_in(), the whole expression kept left to right
+    return '<span class="num-ltr">' + String(s).replace(/(\d*)ק(\d+)/g, function (_, a, b) {
+      return '<span class="dice">' + (a ? '<span dir="ltr">' + a + "</span>" : "") + 'ק<span dir="ltr">' + b +
+        "</span></span>";
+    }) + "</span>";
+  }
+  function fx(text) {      // like bidi.fix() for the few names put together here ("חרב רגילה +1, +3 כנגד …")
+    return String(text).replace(/(^|[\s(])([+−]\d+)/g, function (_, a, b) { return a + '<span class="num-ltr">' + b + "</span>"; })
+      .replace(/(\d*)ק(\d+)/g, function (m) { return diceHtml(m); });
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function link(href, html) { return href ? '<a href="' + href + '">' + html + "</a>" : html; }
+  function plural(k, one, many) { return k === 1 ? one : n(k) + " " + many; }
+
+  // ---------------------------------------------------------------- gems, jewelry, special treasure (pp. 226-227)
+  function gem(lowLevel) {
+    var x = Math.max(1, d(100) - (lowLevel ? 10 : 0)), row = band(D.gems, x);
+    if (row[2] !== null) return { roll: x, value: row[2], name: pick(row[3]) };
+    if (d(2) === 1) {                        // starstone: a gem of 1,000 gp or more, not a diamond, worth double
+      var y = 46 + d(51), r = band(D.gems, y);
+      var names = r[3].filter(function (g) { return g !== "יהלום"; });
+      return { roll: x, value: r[2] * 2, name: "אבן כוכבית (" + pick(names) + ")" };
+    }
+    return { roll: x, value: d(100) * 1000, name: "טריסטאל" };   // 1,000 to 100,000 gp
+  }
+  function jewel(lowLevel) {
+    var x = Math.max(1, d(100) - (lowLevel ? 10 : 0)), row = band(D.jewelValue, x), base = row[2];
+    var up = d(6) >= 4, k = d(6), pct = k <= 2 ? 15 : k <= 4 ? 10 : 5;
+    var col = band(D.jewelTypes, base);
+    return { roll: x, base: base, pct: up ? pct : -pct, value: Math.round(base * (1 + (up ? pct : -pct) / 100)),
+             enc: row[3], name: col[3][d(10) - 1], rarity: col[2] };
+  }
+  function special() {
+    var x = d(100), row = band(D.special, x);
+    var enc = amount(row[3]), val = amount(row[4]);
+    var cn = evalExpr(enc.expr), gp = evalExpr(val.expr), total = null, note = "";
+    if (!val.unit) total = gp;
+    else if (/מט׳/.test(val.unit)) { total = gp * cn; note = n(gp) + " פ״ז לכל מט׳"; }
+    else note = "ליחידה";
+    if (/†/.test(row[2])) { note = "ליחידה (מ״ר)"; total = null; }
+    return { roll: x, name: row[2], cn: cn, cnUnit: enc.unit, gp: gp, gpUnit: val.unit, total: total, note: note };
+  }
+
+  // ---------------------------------------------------------------- magical items (pp. 228-249)
+  function mainRow(id) { for (var i = 0; i < D.main.length; i++) if (D.main[i][3] === id) return D.main[i]; }
+  function groupItem(id) {
+    var it = band(D.groups[id], d(100)), x = it[5], notes = [];
+    if (it[3]) notes.push(it[3]);
+    if (x.charges) notes.push("מטענים: " + n(evalExpr(x.charges)) + " (" + diceHtml(x.charges) + ")");
+    else if (x.charges === null) notes.push("בלי מטענים");
+    if (x.spells) notes.push(spellScroll());
+    return { kind: mainRow(id)[2], html: link(it[4], it[2]), notes: notes };
+  }
+  function spellScroll() {                  // p. 229
+    var t = band(D.scrollTypes, d(100)), k = d(3), list = [];
+    for (var i = 0; i < k; i++) {
+      var lv = band(D.scrollLevels[t[2] === "m" ? "m" : "c"], d(100))[2], ss = D.spells[t[2]][lv];
+      if (!ss) ss = D.spells[t[2]][Math.max.apply(null, Object.keys(D.spells[t[2]]).map(Number))];
+      var s = pick(ss);
+      list.push(link(s[1], esc(s[0])) + " (עוצמה " + n(lv) + ")");
+    }
+    return "מגילה " + t[3] + ", " + plural(k, "לחש אחד", "לחשים") + ": " + list.join(", ");
+  }
+  function mod(col, bonus) {                // Additional Weapon Modifiers, Opponents, Talents (pp. 247-249)
+    var x = d(100), m;
+    for (var i = 0; i < D.mods.length; i++) if (inRange(D.mods[i][col], x)) m = D.mods[i];
+    if (m[2]) {
+      var o = band(D.opponents, d(100));
+      return { name: sign(bonus + m[2]) + " כנגד " + o[2], note: "בונוס נגד יריב: " + link(o[3], o[2]) };
+    }
+    return { name: "", note: "כשרון: " + talent(D.talents) };
+  }
+  function talent(rows) { var t = band(rows, d(100)); return link(t[3], t[2]); }
+  function bonusRow(rows, col, x) {
+    for (var i = 0; i < rows.length; i++) if (inRange(rows[i][1][col], x)) return rows[i];
+    return rows[0];
+  }
+  function simple(kind) {                   // Magical Weapon Generation Table, p. 230
+    var r = band(D.gen[kind], d(100));
+    var name = r[2].replace(/\((\d*ק\d+)\)/, function (_, e) { return "(" + evalExpr(e) + ")"; });
+    return { kind: mainRow(kind)[2], html: link("magic-weapons.html#generation", fx(esc(name))), notes: [] };
+  }
+  function armor() {                        // pp. 229-230, 242
+    var A = D.armor, size = band(A.size, d(100)), type = band(A.type, d(100));
+    return type[3].map(function (p) {
+      var row = bonusRow(A.bonus, p[1], d(100)), b = row[0], notes = [];
+      var name = esc(p[0]) + " " + sign(b) + (size[2] !== "אדם" ? " (" + size[2] + ")" : "");
+      notes.push(p[2] === null ? "מוריד " + n(b + 1) + " מהדרג״ש" : "דרג״ש " + n(p[2] - b));
+      if (d(100) <= row[2]) { var pw = band(A.powers, d(100)); notes.push("כוח מיוחד: " + link(pw[3], pw[2])); }
+      var cursed = d(8) === 1;
+      if (cursed) notes.push("<b>מקולל</b>: בקרב הראשון הבונוס פועל הפוך, והשריון לא יורד עד הסרת קללה");
+      return { kind: mainRow("armor")[2], html: link("magic-weapons.html#armor", name), notes: notes, cursed: cursed };
+    });
+  }
+  function missile() {                      // pp. 230, 243-244
+    if (method.value === "simple") return simple("missiles");
+    var M = D.missiles, it = band(M.items, d(100)), x = d(100), notes = [], name, i;
+    if (it[3] === "A") {
+      var row; for (i = 0; i < M.ammoBonus.length; i++) if (inRange(M.ammoBonus[i][1], x)) row = M.ammoBonus[i];
+      var count = evalExpr(row[2]);
+      name = esc(it[2]) + " " + sign(row[0]) + " (" + n(count) + ")";
+      if (d(100) <= row[3]) notes.push("כשרון: " + talent(M.talents));
+    } else {
+      var wr; for (i = 0; i < M.weaponBonus.length; i++) if (inRange(M.weaponBonus[i][1], x)) wr = M.weaponBonus[i];
+      name = esc(it[2]) + " " + sign(wr[0]);
+      var r = d(4) + wr[0], rg = band(M.range, r);
+      notes.push("מכפלת טווח: " + rg[2] + " (" + diceHtml("1ק4") + " + בונוס = " + n(r) + ")");
+      if (d(100) <= wr[2]) { var m = mod(1, wr[0]); if (m.name) name += ", " + m.name; notes.push(m.note); }
+    }
+    return { kind: mainRow("missiles")[2], html: link("magic-weapons.html#missiles", name), notes: notes };
+  }
+  function sword() {                        // pp. 230, 245-247
+    if (method.value === "simple") return simple("swords");
+    var S = D.swords, t = band(S.types, d(100)), row = bonusRow(S.bonus, t[3], d(100)), b = row[0], notes = [];
+    var name = esc(t[2]) + " " + sign(b);
+    if (d(100) <= row[2]) { var m = mod(0, b); if (m.name) name += ", " + m.name; notes.push(m.note); }
+    var it = band(S.int, d(100));
+    if (it[2]) {
+      var al = d(20), ego = d(12), pw = swordPowers(it[5]);
+      var line = "תבונה " + n(it[2]) + ", " + it[3] + ", אגו " + n(ego) + ", נטייה " +
+        (al <= 13 ? "סדר" : al <= 18 ? "נייטרלית" : "תוהו") +
+        (it[4] ? ", שפות: " + n(evalExpr(it[4])) + " (" + diceHtml(it[4]) + ")" : "") +
+        ", כוח רצון " + n(it[2] + ego + pw.extra);
+      notes.push(line);
+      if (pw.list.length) notes.push("כוחות: " + pw.list.join(", "));
+    }
+    var cursed = d(20) <= 2;
+    if (cursed) notes.push("<b>מקוללת</b>: הבונוס יורד מההתקפה ומהנזק, והמחזיק חייב לשמור אותה");
+    return { kind: mainRow("swords")[2], html: link("magic-weapons.html#swords", name), notes: notes, cursed: cursed };
+  }
+  // Primary and extraordinary powers of an intelligent sword. Duplicates are rolled again, except extra damage and
+  // healing, which add up; "roll 2/3 times more" works once, later ones are ignored (rolled again). p. 246.
+  function swordPowers(spec) {
+    var got = {}, order = [], extra = 0, S = D.swords;
+    function add(row) {
+      var key = row[2];
+      if (got[key] && row[4] !== "stack") return false;
+      if (!got[key]) { got[key] = { row: row, k: 0 }; order.push(key); }
+      got[key].k++; return true;
+    }
+    function one(table, more, isExtra) {
+      for (var guard = 0; guard < 50; guard++) {
+        var row = band(table, d(100)), k = row[4];
+        if (k === "extra1") { one(S.extra, true, true); return; }
+        if (k === "more2" || k === "more3") {
+          if (!more) continue;
+          for (var j = 0; j < (k === "more2" ? 2 : 3); j++) one(table, false, isExtra);
+          return;
+        }
+        if (add(row)) { if (isExtra) extra++; return; }
+      }
+    }
+    for (var i = 0; i < spec.p; i++) one(S.primary, true, false);
+    for (i = 0; i < spec.e; i++) one(S.extra, true, true);
+    var list = order.map(function (key) {
+      var g = got[key]; return link(g.row[3], g.row[2]) + (g.k > 1 ? " ×" + n(g.k) : "");
+    });
+    if (spec.rm) list.push("קריאת קסם");
+    return { list: list, extra: extra };
+  }
+  function weapon() {                       // pp. 230-231, 247
+    if (method.value === "simple") return simple("weapons");
+    var W = D.weapons, w = band(W.items, d(100)), row = bonusRow(W.bonus, w[3], d(100)), b = row[0], notes = [];
+    var name = fx(esc(w[2])) + " " + sign(b);
+    if (d(100) <= row[2]) {
+      if (row[3]) notes.push("כשרון: " + talent(D.talents));
+      else { var m = mod(1, b); if (m.name) name += ", " + m.name; notes.push(m.note); }
+    }
+    var cursed = d(20) === 1;
+    if (cursed) notes.push("<b>מקולל</b>: הבונוס יורד מההתקפה ומהנזק, כמו חרב מקוללת");
+    return { kind: mainRow("weapons")[2], html: link("magic-weapons.html#weapons", name), notes: notes, cursed: cursed };
+  }
+  var MAKE = { armor: armor, missiles: missile, swords: sword, weapons: weapon };
+  var WEAPONS = { missiles: 1, swords: 1, weapons: 1 };
+  function magicItem(kind) {
+    var id;
+    if (D.groups[kind]) id = kind;
+    else if (kind === "weapon") id = band(D.main, 62 + d(38))[3];          // 63-00: armor, missiles, swords, weapons
+    else for (var g = 0; g < 50; g++) { id = band(D.main, d(100))[3]; if (kind !== "noweapon" || !WEAPONS[id]) break; }
+    var r = D.groups[id] ? groupItem(id) : MAKE[id]();
+    return [].concat(r);
+  }
+
+  // ---------------------------------------------------------------- one treasure type
+  var COLS = ["פ״נ", "פ״כ", "פ״א", "פ״ז", "פ״פ"];
+  function rollType(letter, count, lowLevel) {
+    var T = D.types[letter], reps = T.lair ? 1 : count;
+    var res = { letter: letter, lair: T.lair, count: reps, low: lowLevel, checks: [], coins: [0, 0, 0, 0, 0],
+                gems: [], jewels: [], special: [], magic: [], method: method.value };
+    function check(label, cell, fn) {
+      if (!cell) { res.checks.push({ label: label, nil: true }); return; }
+      var c = { label: label, chance: cell[0], amount: cell[1], hits: 0, rolls: [], got: 0 };
+      for (var p = 0; p < reps; p++) {
+        var x = cell[0] >= 100 ? null : d(100);
+        if (x !== null) c.rolls.push(x);
+        if (x === null || x <= cell[0]) { c.hits++; c.got += fn(cell[1]); }
+      }
+      res.checks.push(c);
+    }
+    T.coins.forEach(function (cell, i) {
+      check(D.coins[i], cell, function (e) { var v = evalExpr(e) * (T.lair ? 1000 : 1); res.coins[i] += v; return v; });
+    });
+    check("אבני חן", T.gems, function (e) {
+      var k = evalExpr(e); for (var i = 0; i < k; i++) res.gems.push(gem(lowLevel)); return k;
+    });
+    check("תכשיטים", T.jewels, function (e) {
+      var k = evalExpr(e); for (var i = 0; i < k; i++) res.jewels.push(jewel(lowLevel)); return k;
+    });
+    check("אוצר מיוחד", T.special, function (e) {
+      var k = evalExpr(e); for (var i = 0; i < k; i++) res.special.push(special()); return k;
+    });
+    if (T.magic) {
+      check("חפצי קסם", [T.magic[0], T.magic[1]], function (spec) {
+        var before = res.magic.length;
+        spec.forEach(function (part) {
+          var k = evalExpr(part[0]);
+          for (var i = 0; i < k; i++) res.magic = res.magic.concat(magicItem(part[1]));
+        });
+        return res.magic.length - before;
+      });
+    } else check("חפצי קסם", null);
+    res.when = new Date().toISOString();
+    return res;
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function totals(r) {
+    var gp = 0, cn = 0, i;
+    for (i = 0; i < 5; i++) { gp += r.coins[i] * D.coinGp[i]; cn += r.coins[i]; }
+    r.gems.forEach(function (g) { gp += g.value; cn += 1; });
+    r.jewels.forEach(function (j) { gp += j.value; cn += j.enc; });
+    r.special.forEach(function (s) { if (s.total !== null) gp += s.total; cn += s.cn; });
+    return { gp: gp, cn: cn };
+  }
+  function checkCell(c) {
+    if (c.nil) return '<td colspan="3" class="tr-nil">אין</td>';
+    var chance = c.chance >= 100 ? "תמיד" : pct(c.chance);
+    var rolled = !c.rolls.length ? "–" : c.rolls.length === 1 ? n(c.rolls[0])
+      : n(c.hits) + " מתוך " + n(c.rolls.length);
+    return "<td>" + chance + "</td><td>" + rolled + "</td><td>" + (c.hits ? "✓ " : "") + amountText(c) + "</td>";
+  }
+  function amountText(c) {
+    if (!c.hits) return '<span class="tr-nil">לא נמצא</span>';
+    var i = COLS.indexOf(c.label);
+    if (i >= 0) return n(c.got) + " " + c.label;
+    if (c.label === "אבני חן") return plural(c.got, "אבן אחת", "אבנים");
+    if (c.label === "תכשיטים") return plural(c.got, "תכשיט אחד", "תכשיטים");
+    if (c.label === "אוצר מיוחד") return plural(c.got, "פריט אחד", "פריטים");
+    return plural(c.got, "חפץ אחד", "חפצים");
+  }
+  function table(head, rows, cls) {
+    return '<div class="tbl"><table class="rolltbl ' + (cls || "") + '"><thead><tr>' +
+      head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r) { return "<tr>" + r.map(function (v) { return "<td>" + v + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "</tbody></table></div>";
+  }
+  function render(r) {
+    var t = totals(r), h = "";
+    var who = r.lair ? "אוצר במאורה" : "אוצר נישא, " + plural(r.count, "נושא אחד", "נושאים");
+    h += '<div class="tr-res"><h3 class="tr-head">סוג ' + r.letter + ' <span class="tr-sub">' + who +
+      (r.low ? " · דרגה נמוכה מ־" + n(9) : "") + "</span></h3>";
+    h += '<p class="tr-total"><b class="enc-big">' + n(t.gp) + "</b> פ״ז בלי חפצי הקסם · עומס " + n(t.cn) + " מט׳" +
+      (r.magic.length ? " · " + plural(r.magic.length, "חפץ קסם אחד", "חפצי קסם") : "") + "</p>";
+    h += table(["עמודה", "סיכוי", "גלגול " + diceHtml("1ק100"), "נמצא"],
+               [], "tr-checks").replace("<tbody></tbody>", "<tbody>" + r.checks.map(function (c) {
+                 return "<tr><td>" + c.label + "</td>" + checkCell(c) + "</tr>";
+               }).join("") + "</tbody>");
+    if (r.magic.length) {
+      h += "<h4>חפצי קסם</h4><ol class=\"tr-magic\">" + r.magic.map(function (m) {
+        return "<li" + (m.cursed ? ' class="cursed"' : "") + '><span class="tr-kind">' + m.kind + ":</span> " + m.html +
+          (m.notes.length ? '<span class="tr-notes">' + m.notes.join(" · ") + "</span>" : "") + "</li>";
+      }).join("") + "</ol>";
+    }
+    if (r.gems.length) {
+      var by = {}, vals = [];
+      r.gems.forEach(function (g) {
+        if (!by[g.value]) { by[g.value] = []; vals.push(g.value); }
+        by[g.value].push(g.name);
+      });
+      vals.sort(function (a, b) { return b - a; });
+      h += "<h4>אבני חן</h4>" + table(["ערך (פ״ז)", "כמה", "אילו", "סך הכול"], vals.map(function (v) {
+        var names = {}; by[v].forEach(function (x) { names[x] = (names[x] || 0) + 1; });
+        return [n(v), n(by[v].length), Object.keys(names).map(function (x) {
+          return x + (names[x] > 1 ? " ×" + n(names[x]) : "");
+        }).join(", "), n(v * by[v].length)];
+      }));
+    }
+    if (r.jewels.length) {
+      var js = r.jewels.slice().sort(function (a, b) { return b.value - a.value; });
+      h += "<h4>תכשיטים</h4>" + table(["תכשיט", "ערך (פ״ז)", "לפני הסטייה", "עומס (מט׳)"], js.map(function (j) {
+        return [j.name + ' <span class="tr-sub">(' + j.rarity + ")</span>", n(j.value),
+                n(j.base) + ' <span class="num-ltr">(' + (j.pct < 0 ? "−" : "+") + Math.abs(j.pct) + "%)</span>", n(j.enc)];
+      }));
+    }
+    if (r.special.length) {
+      h += "<h4>אוצר מיוחד</h4>" + table(["פריט", "עומס (מט׳)", "ערך (פ״ז)"], r.special.map(function (s) {
+        var val = s.total !== null ? n(s.total) + (s.note ? ' <span class="tr-sub">(' + s.note + ")</span>" : "")
+          : n(s.gp) + ' <span class="tr-sub">' + (s.gpUnit || "") + " · " + s.note + "</span>";
+        return [s.name, n(s.cn) + (s.cnUnit ? " " + s.cnUnit : ""), val];
+      }));
+    }
+    if (r.method === "simple") h += '<p class="note">נשק קסום – בשיטה הפשוטה (עמ׳ 230).</p>';
+    return h + "</div>";
+  }
+
+  function show(r) { out.innerHTML = render(r); }
+  function load() {
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { saved = []; }
+    if (!Array.isArray(saved)) saved = [];
+  }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(saved.slice(0, KEEP))); } catch (e) {} }
+  function drawHistory() {
+    hist.innerHTML = saved.slice(1).map(function (r) {
+      var t = totals(r), when = new Date(r.when);
+      var stamp = isNaN(when) ? "" : when.toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+      return '<li><details><summary><b>סוג ' + r.letter + '</b><span class="npc-line">' + n(t.gp) + " פ״ז" +
+        (r.magic.length ? " · " + plural(r.magic.length, "חפץ קסם אחד", "חפצי קסם") : "") + " · " + stamp +
+        "</span></summary>" + render(r) + "</details></li>";
+    }).join("");
+    var empty = saved.length < 2;
+    hist.hidden = empty;
+    document.getElementById("tr-clear").hidden = empty;
+  }
+  function go(letter) {
+    current = letter;
+    letters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === letter)); });
+    var k = Math.max(1, Math.min(500, Math.floor(+people.value) || 1));
+    var r = rollType(letter, k, low.checked);
+    saved.unshift(r); saved = saved.slice(0, KEEP); store();
+    show(r); drawHistory();
+    try { history.replaceState(null, "", "#" + letter); } catch (e) {}
+  }
+
+  letters.forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-t")); }); });
+  document.getElementById("tr-roll").addEventListener("click", function () { go(current || "A"); });
+  document.getElementById("tr-clear").addEventListener("click", function () { saved = saved.slice(0, 1); store(); drawHistory(); });
+  document.getElementById("tr-copy").addEventListener("click", function () {
+    var text = out.innerText.replace(/\n{3,}/g, "\n\n").trim();
+    if (!text) return;
+    var done = function () { var b = document.getElementById("tr-copy"), l = b.textContent; b.textContent = "הועתק"; setTimeout(function () { b.textContent = l; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+
+  load();
+  var want = decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  if (D.types[want]) {
+    if (saved.length && saved[0].letter === want) { current = want; show(saved[0]); drawHistory(); }
+    else go(want);
+    letters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === want)); });
+  } else if (saved.length) {
+    current = saved[0].letter; show(saved[0]); drawHistory();
+    letters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === current)); });
+  } else drawHistory();
+})();
+</script></section><section id="how"><h2>איך זה מגלגל</h2><dl class="rules"><dt>סוג האוצר</dt><dd>האות בתיאור המפלצת (פרק 14); אות בסוגריים היא אוצר נישא. אות כפולה (H×2) – לוחצים פעמיים.</dd><dt>מטבעות</dt><dd>בכל עמודה <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span> מול האחוז; באוצר במאורה הכמות באלפים (עמ׳ 225).</dd><dt>אבני חן</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span> לכל אבן בטבלת הערכים, ושם האבן אקראי מהדוגמאות בשורה. בתוצאה „מיוחד” (<span class="num-ltr">98–00</span>): <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">2</span></span></span> – 1 אבן כוכבית: אבן מהשורות של 1,000 פ״ז ומעלה, לא יהלום, בערך כפול; 2 טריסטאל: <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span> × 1,000</span> פ״ז (עמ׳ 226). את טבלת הגודל והאיכות לא מגלגלים – היא לשיקול השופט.</dd><dt>תכשיטים</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span> לערך, סטייה של עד 15% (<span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> לכיוון, <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> לגודל), ו־<span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">10</span></span></span> לסוג בעמודה של הערך לפני הסטייה (עמ׳ 227). כל תכשיט בנפרד, לא בקבוצות.</dd><dt>אוצר מיוחד</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span> בטבלה; העומס והערך מגולגלים. ערך „למקל”, „לבקבוקון” ו„למ״ר” הוא ליחידה אחת, ולא נכנס לסכום; תבלין – הערך לכל מט׳ כפול העומס.</dd><dt>חפצי קסם</dt><dd>„כל” – הטבלה הראשית לחפצי קסם ואז טבלת המשנה. „חרב, כלי נשק שונה או שריון” – <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span> בטווח <span class="num-ltr">63–00</span> של הטבלה הראשית (שריון, קליעים, חרב, נשק). „לא נשק” – גלגול חוזר על כלי קליעים, חרב וכלי נשק שונה.</dd><dt>נשק ושריון</dt><dd>שריון: גודל, סוג, בונוס, סיכוי לכוח מיוחד, מקולל ב־1 על <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">8</span></span></span>; „קשקשים ומגן” – שני חפצים, לכל אחד גלגולים משלו. חרב: מקוללת ב־1–2 על <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">20</span></span></span>, התאמה נוספת ותבונה עם כוחות; כפילויות בכוחות מגולגלות מחדש, חוץ מנזק נוסף וריפוי. כלי נשק שונה: מקולל ב־1 על <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">20</span></span></span>. קליעים וכלי ירי אינם מקוללים. השיטה הפשוטה – טבלת יצירת כלי־נשק קסומים, עמ׳ 230.</dd><dt>מגילת לחשים</dt><dd>סוג <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">100</span></span></span>, <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">3</span></span></span> לחשים, ועוצמת כל לחש בטבלה (עמ׳ 229). איזה לחש – בחירה אקראית שלנו מרשימת הלחשים של העוצמה; השופט רשאי לבחור אחר.</dd><dt>מטענים</dt><dd>בדיד <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">10</span></span></span>, מטה <span class="num-ltr"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">10</span></span></span>, לקנה אין (עמ׳ 229). השופט שומר את המספר לעצמו.</dd><dt>השופט מחליט</dt><dd>אפשר תמיד לגלגל מחדש, לבחור, או להחליף חפץ חזק מדי למערכה (עמ׳ 224, 228).</dd></dl><p class="note">הטבלאות עצמן – <a href="treasure.html#lair">בדף סוגי האוצר</a>; חפצי הקסם – <a href="magic-items.html">בדף חפצי הקסם</a> <a href="magic-weapons.html">ובדף הנשק הקסום</a>.</p></section>
+    <footer>תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·
+      <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+  </main>
+  <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#roll">הגלגול</a></li><li><a href="#history">גלגולים קודמים</a></li><li><a href="#how">איך זה מגלגל</a></li></ol></aside>
+</div>
+<script src="../search-index.js"></script>
+<script>// Site search for the reference pages. The index (window.RC_INDEX) comes from search-index.js, built by
+// reference.py: one row per page, section, spell and equipment item: [title, English, kind, path, text].
+// Matching is plain substring search over normalised Hebrew (no niqqud, final letters folded, no geresh).
+(function () {
+  var input = document.getElementById("q");
+  var list = document.getElementById("results");
+  var toc = document.querySelector(".toc");
+  var menu = document.querySelector(".menu");
+  if (!input || !list) return;
+  var root = input.getAttribute("data-root") || "";
+  var FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[֑-ׇ]/g, "")
+      .replace(/[׳״"'`’]/g, "")
+      .replace(/[ךםןףץ]/g, function (c) { return FINAL[c]; })
+      .replace(/[\-־–—/]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  var rows = null;
+  function load() {
+    if (rows) return rows;
+    rows = (window.RC_INDEX || []).map(function (r) {
+      return { t: r[0], e: r[1], k: r[2], p: r[3], x: r[4] || "", nt: norm(r[0]), ne: norm(r[1]), nk: norm(r[2]), nx: norm(r[4] || "") };
+    });
+    return rows;
+  }
+
+  // A short piece of the original text around the first match. Normalising only removes or swaps characters
+  // one for one, except for removed ones, so the position is found on a normalised copy built char by char.
+  function snippet(text, token) {
+    var map = [], n = "";
+    for (var i = 0; i < text.length; i++) {
+      var c = norm(text[i]);
+      if (text[i] === " " || /[\-־–—/]/.test(text[i])) c = " ";
+      for (var j = 0; j < c.length; j++) { n += c[j]; map.push(i); }
+    }
+    var at = n.indexOf(token);
+    if (at < 0) return esc(text.slice(0, 90)) + (text.length > 90 ? "…" : "");
+    var s = map[at], e = map[Math.min(at + token.length - 1, map.length - 1)] + 1;
+    var from = Math.max(0, s - 40), to = Math.min(text.length, e + 60);
+    return (from > 0 ? "…" : "") + esc(text.slice(from, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>" +
+      esc(text.slice(e, to)) + (to < text.length ? "…" : "");
+  }
+
+  function search(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var tokens = nq.split(" ");
+    var out = [];
+    load().forEach(function (r) {
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i], s = 0;
+        if (r.nt.indexOf(t) === 0) s = 30;
+        else if (r.nt.indexOf(" " + t) >= 0) s = 24;
+        else if (r.nt.indexOf(t) >= 0) s = 18;
+        else if (r.ne.indexOf(t) >= 0) s = 15;
+        else if (r.nk.indexOf(t) >= 0) s = 4;
+        else if (r.nx.indexOf(t) >= 0) s = 1;
+        else return;
+        score += s;
+      }
+      if (r.nt === nq || r.ne === nq) score += 60;
+      else if (r.nt.indexOf(nq) === 0) score += 20;
+      out.push({ r: r, s: score - r.nt.length / 100 });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 20).map(function (o) {
+      var r = o.r, inTitle = tokens.every(function (t) { return r.nt.indexOf(t) >= 0 || r.ne.indexOf(t) >= 0; });
+      return { r: r, x: inTitle ? "" : snippet(r.x, tokens.filter(function (t) { return r.nx.indexOf(t) >= 0; })[0] || tokens[0]) };
+    });
+  }
+
+  var active = -1;
+  function render() {
+    var q = input.value;
+    var found = search(q);
+    active = -1;
+    if (!norm(q)) { list.hidden = true; list.innerHTML = ""; toc.classList.remove("searching"); return; }
+    toc.classList.add("searching");
+    list.hidden = false;
+    if (!found.length) { list.innerHTML = '<li class="none">לא נמצא דבר.</li>'; return; }
+    list.innerHTML = found.map(function (f) {
+      var en = f.r.e ? ' <span lang="en" dir="ltr" class="k" style="display:inline">' + esc(f.r.e) + "</span>" : "";
+      return '<li><a href="' + esc(root + f.r.p) + '"><span class="t">' + esc(f.r.t) + "</span>" + en +
+        '<span class="k">' + esc(f.r.k) + "</span>" + (f.x ? '<span class="x">' + f.x + "</span>" : "") + "</a></li>";
+    }).join("");
+  }
+  function move(d) {
+    var links = list.querySelectorAll("a");
+    if (!links.length) return;
+    if (active >= 0) links[active].classList.remove("on");
+    active = (active + d + links.length) % links.length;
+    links[active].classList.add("on");
+    links[active].scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") {
+      var links = list.querySelectorAll("a");
+      if (links.length) { e.preventDefault(); location.href = links[Math.max(active, 0)].href; }
+    } else if (e.key === "Escape") {
+      if (input.value) { input.value = ""; render(); } else setOpen(false);
+    }
+  });
+
+  // Phones: the menu and the search live in a full-screen drawer opened from the top bar.
+  var menuBtn = document.querySelector(".menu-btn");
+  var searchBtn = document.querySelector(".search-btn");
+  function setOpen(open) {
+    toc.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "סגירת התפריט" : "תפריט");
+    }
+  }
+  if (menuBtn) menuBtn.addEventListener("click", function () { setOpen(!toc.classList.contains("open")); });
+  if (searchBtn) searchBtn.addEventListener("click", function () { setOpen(true); input.focus(); });
+  // Any link in the menu or the results (also same-page anchors): close the drawer and clear the search.
+  toc.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".drawer a")) return;
+    setOpen(false);
+    setTimeout(function () { input.value = ""; render(); }, 0);
+  });
+  window.matchMedia("(min-width: 46.01rem)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement || {}).tagName;
+    if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      e.preventDefault();
+      if (!window.matchMedia("(min-width: 46.01rem)").matches) setOpen(true);
+      input.focus();
+    }
+    else if (e.key === "Escape" && toc.classList.contains("open")) setOpen(false);
+  });
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; render(); }
+})();
+</script>
+<script>(function () {
+  var toc = document.getElementById("toc"), KEY = "rc-sheets:toc-offset";
+  if (!toc) return;
+  function scrolls() { return toc.scrollHeight > toc.clientHeight + 1 && getComputedStyle(toc).overflowY !== "visible"; }
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".menu a");
+    if (!a || a.getAttribute("href").charAt(0) === "#") return;
+    try { sessionStorage.setItem(KEY, String(a.getBoundingClientRect().top - toc.getBoundingClientRect().top)); } catch (err) {}
+  });
+  var cur = toc.querySelector('.menu a[aria-current="page"]');
+  if (!cur || !scrolls()) return;
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+  var top = cur.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+  if (saved !== null && !isNaN(+saved)) toc.scrollTop += top - +saved;
+  else if (top < 0 || top > toc.clientHeight - 40) toc.scrollTop += top - toc.clientHeight / 3;
+})();</script>
+<script>(function () {
+  var btn = document.querySelector(".theme-btn"), root = document.documentElement;
+  if (!btn) return;
+  function label() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    btn.setAttribute("aria-label", dark ? "מעבר לרקע בהיר" : "מעבר לרקע כהה");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  btn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("rc-sheets:theme", t); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>
+<script>(function () {
+  var links = [].slice.call(document.querySelectorAll(".onpage a"));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var tick = false;
+  function mark() {
+    tick = false;
+    var cur = 0, line = innerHeight / 3;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+})();</script>
+<script>(function () {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+  var line = document.querySelector("[data-offline]");
+  if (line) navigator.serviceWorker.ready.then(function () { line.hidden = false; });
+})();</script>
+</body>
+</html>

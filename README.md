@@ -4,14 +4,18 @@ A Hebrew web reference for the D&D Rules Cyclopedia (TSR 1071, 1991), plus print
 character sheets for all nine classes (cleric, fighter, magic-user, thief, dwarf, elf, halfling, druid, mystic,
 each with its level table) and dominion and army sheets.
 
-`index.html` is the home page. Every page has the same sidebar: a search box and a menu in the book's chapter order
+`index.html` is the home page. Every page has the same sidebar: a search box, a "כלים" (tools) folder, and a menu in the book's chapter order
 (chapter names from the Hebrew edition's contents, pp. 2-3): 1 character creation, 2 classes, 3 spells, 4 equipment, 5 other character abilities (weapon mastery,
 general skills), 6 movement,
 7 encounters and evasion, 8 combat, 9 mass combat (army sheet), 10 experience, 11 retainers, mercenaries and
 specialists, 12 strongholds and dominions (building strongholds, dominion sheet), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
-(additions, not from the book): the ascending armor class page, making the thief stronger, the NPC generator, the encumbrance calculator (also listed under chapter 6) and the character sheets. Anything the group adds that
+(additions, not from the book): the ascending armor class page, making the thief stronger, the adventure modules and the character sheets. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
+The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
+is in `reference.FOLDERS` are drawn as folders) holds the treasure roller, NPC generator, encumbrance calculator,
+spell and monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
+"כלים" section before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
 
@@ -82,6 +86,26 @@ PNGs are committed. The same icon is the browser tab's favicon.
   (p. 6) with adjustments (p. 9), hit dice + Constitution (p. 7), height/weight rows (p. 12), the reaction bands
   (p. 92). Ours: names, looks, marks, habits, secrets, rumours, age bands (scaled to the maximum ages, p. 143),
   race weights (70% human), 25% adventurers, adventurer level 1d6, pocket money. Gendered Hebrew is "{m|f}".
+- `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
+  `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
+  Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values
+  and names (p. 226), jewelry value, ±15% variation and type (p. 227), special treasure (p. 227) and magical items
+  through the main table and every subtable, each item linking to its entry on `ref/magic-items.html` or its section
+  on `ref/magic-weapons.html` (armor powers, missile talents, weapon talents, opponents and sword powers link to
+  their rows; spells on a spell scroll link to the spell pages). Every 1d100 against a chance is shown. Options:
+  average party level below 9 (−10 on gem and jewelry value rolls), and the simple weapon generation table (p. 230,
+  for levels 1–10) instead of the full subtables. The last 12 rolls are kept in localStorage
+  (`rc-sheets:treasure-roller`); `#H` in the URL rolls that type; "copy as text" copies the result. Linked from the
+  treasure types section of `ref/treasure.html`. Interpretations (also on the page, "איך זה מגלגל"): gem "special"
+  (98–00) is 1d2 starstone (a 1,000+ gp gem other than diamond, double value) or tristal (1d100 × 1,000 gp); the
+  variable gem size and quality table is not rolled; each jewel is rolled alone, not in groups of 3–5, and its type
+  column is chosen by the value before variation; "1 sword, armor or weapon" (type B) is 1d100 within 63–00 of the
+  main table, so missiles count; "any but weapons" (F) rerolls missiles, swords and miscellaneous weapons, not
+  armor; "scale mail and shield" etc. are two pieces with their own bonus, power and curse rolls; missiles and
+  missile weapons are never cursed; duplicate sword powers are rerolled except extra damage and healing, which add
+  up; the spells on a spell scroll are picked at random from that level's list (druidic scrolls from the druid
+  list); special treasure valued per stick, flask or m² is shown per unit and left out of the total, spice is per cn
+  times its encumbrance; wand 2d10 and staff 3d10 charges.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
@@ -509,6 +533,7 @@ and "ניקוי הדף" clears it.
 - `make_sheets.py` builds `sheets/*.html`, then calls `reference.py`, which builds `index.html`, `ref/*.html` and
   `search-index.js`. Run `python make_sheets.py` after any change.
 - `search.js` is the search box script, inlined into every reference page.
+- `treasureroll.js` is the treasure roller, inlined into `ref/treasure-roller.html` with `window.TR_DATA`.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
   the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
   `icons/*.png`.
