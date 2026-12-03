@@ -9,14 +9,16 @@ each with its level table) and dominion and army sheets.
 `index.html` is the home page. Every page has the same sidebar: a search box, a "כלים למנחה" (referee tools) folder, a "כלים לשחקן" (player tools) folder, a "דפי דמות" (character sheets) folder, and a menu in the book's chapter order
 (chapter names from the Hebrew edition's contents, pp. 2-3): 1 character creation, 2 classes, 3 spells, 4 equipment, 5 other character abilities (weapon mastery,
 general skills), 6 movement,
-7 encounters and evasion, 8 combat, 9 mass combat (army sheet), 10 experience, 11 retainers, mercenaries and
-specialists, 12 strongholds and dominions (building strongholds, dominion sheet), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
+7 encounters and evasion, 8 combat, 9 mass combat, 10 experience, 11 retainers, mercenaries and
+specialists, 12 strongholds and dominions (building strongholds), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
 (additions, not from the book): the ascending armor class page, making the thief stronger and the adventure modules. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
 is in `reference.FOLDERS` are drawn as folders; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
-monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
+monster cards, referee screen, turn tracker, and the army and dominion sheets. Each is also listed under its chapter,
+except the army and dominion sheets and the encumbrance calculator, which are only in their tools folder (the owner's
+choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
 creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
 `reference.CHARACTER_SHEETS`, also a menu folder), before the additions.

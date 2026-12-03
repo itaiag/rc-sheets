@@ -14,7 +14,8 @@ Read `README.md` for what exists. This file is how the work is done, so a new se
   table (what my character can do, how far we get, what it costs), and don't pitch features or summaries as
   "for the referee" only. Interpretations still go to the referee, because he rules on them. The tools are split by
   who mainly uses them (the owner's choice): "כלים למנחה" (`TOOLS`) and "כלים לשחקן" (`PLAYER_TOOLS`); put a new
-  tool in the folder of its main user, and in its book chapter as well.
+  tool in the folder of its main user, and in its book chapter as well (except the encumbrance calculator and the
+  army and dominion sheets, which the owner wants only in their tools folder).
 - Design taste: restrained and editorial — paper, ink, thin rules, one accent colour (`#7b2a1c`). No gradients,
   rounded "cards", pills, emoji or glow. He called the earlier rounded-card index "too much like vibe coding".
 - Scope: do what was asked. Fill-in fields were added only to the RC sheets on purpose ("no need for the other
