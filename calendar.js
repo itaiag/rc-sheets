@@ -131,6 +131,25 @@
       ' <span class="cal-kind">' + (e.t === "n" ? "טבעי" : "לא טבעי") + "</span>";
   }
 
+  // ---------------------------------------------------------------- the moon
+  // Matera goes round once a month (data/thyatian_calendar.py PHASES): new on the 1st, full on the 15th.
+  const FULL = D.phases.find((ph) => ph[3] === "full")[0] - 1;   // day index of the full moon in a month
+  const phase = (a) => { const dd = parts(a).d + 1; return D.phases.find((ph) => dd >= ph[0] && dd <= ph[1]); };
+  const LIT = { new: "", first: "M5 .6A4.4 4.4 0 0 1 5 9.4Z", full: "M5 .6A4.4 4.4 0 0 1 5 9.4A4.4 4.4 0 0 1 5 .6Z",
+                last: "M5 .6A4.4 4.4 0 0 0 5 9.4Z" };     // as seen in the north: waxing lit on the right
+  function moonIcon(key) {
+    const ph = D.phases.find((x) => x[3] === key);
+    return '<svg class="cal-ph" viewBox="0 0 10 10" role="img" aria-label="' + ph[2] + '"><circle cx="5" cy="5" r="4.4"/>' +
+      (LIT[key] ? '<path d="' + LIT[key] + '"/>' : "") + "</svg>";
+  }
+  function moonLine(a) {
+    const ph = phase(a), dd = parts(a).d, left = (FULL - dd + MD) % MD;
+    let html = (ph[3] ? moonIcon(ph[3]) : "") + "הירח (" + D.moon + "): <b>" + ph[2] + "</b>" +
+      (left ? " · ירח מלא בעוד " + n(left) + (left === 1 ? " יום" : " ימים") : "");
+    if (ph[3] === "full") html += "<ul>" + D.fullMoon.map((t) => "<li>" + t + "</li>").join("") + "</ul>";
+    return html;
+  }
+
   // ---------------------------------------------------------------- moving the date
   let notices = [];
   function goTo(b, rollDays) {
@@ -138,15 +157,19 @@
     const a = st.today;
     notices = [];
     if (b > a) {
-      for (let k = Math.floor(a / MD) + 1; k * MD <= b; k++) {
-        const boundary = k * MD, ended = parts(boundary - 1), now = parts(boundary);
+      for (let k = Math.floor(a / MD); k * MD <= b; k++) {
+        const full = k * MD + FULL;
+        if (full > a && full <= b) notices.push(moonIcon("full") + "ליל ירח מלא, " + shortDate(full) + ".");
+        const boundary = (k + 1) * MD;
+        if (boundary > b) break;
+        const ended = parts(boundary - 1), now = parts(boundary);
         let text = "נגמר " + monthName(ended.m) + ": חשבון הדומיניון לחודש – הכנסות, הוצאות, אוכלוסייה, נק״נ.";
         if (now.m === 0) text += " <b>שנה חדשה, " + yearText(now.y) + ":</b> בדיקת אמון ואירועי השנה.";
         if (D.months[now.m][2] !== D.months[ended.m][2]) text += " מתחיל ה" + D.seasons[D.months[now.m][2]] + ".";
         const evs = (st.events[now.y] || []).filter((e) => e.m === now.m);
         if (evs.length) text += " אירועים ב" + monthName(now.m) + ": " + evs.map((e) => esc(eventRow(e)[0])).join(", ") + ".";
         notices.push(text);
-        if (notices.length > 14) { notices.push("ועוד…"); break; }
+        if (notices.length > 24) { notices.push("ועוד…"); break; }
       }
     }
     st.today = b;
@@ -178,6 +201,7 @@
     $("cal-sub").innerHTML = D.seasons[D.months[t.m][2]] + " · שבוע " + n(Math.floor(t.d / 7) + 1) + " בחודש · " +
       "עוד " + n(MD - t.d - 1) + " ימים לסוף החודש · יום " + n(st.today - st.start + 1) + " במערכה";
     $("cal-w").innerHTML = st.days[st.today] && st.days[st.today].w ? "מזג האוויר היום: " + weatherLine(st.today, true) : "";
+    $("cal-moon").innerHTML = moonLine(st.today);
     $("cal-notices").innerHTML = notices.map((x) => "<li>" + x + "</li>").join("");
     $("cal-go-d").value = t.d + 1; $("cal-go-m").value = t.m; $("cal-go-y").value = t.y;
     $("cal-climate").value = st.climate; $("cal-auto").checked = st.auto;
@@ -199,7 +223,8 @@
         const cls = [a === st.today ? "today" : "", a === st.sel ? "sel" : "", x.hol ? "hol" : ""].join(" ").trim();
         rows += '<td><button type="button" data-a="' + a + '"' + (cls ? ' class="' + cls + '"' : "") +
           (a === st.sel ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
-          '<span class="cal-n">' + (w * 7 + i + 1) + "</span>" +
+          '<span class="cal-n">' + (D.phases.some((ph) => ph[3] && ph[0] === w * 7 + i + 1) ?
+            moonIcon(phase(a)[3]) : "") + (w * 7 + i + 1) + "</span>" +
           '<span class="cal-wx">' + (x.w ? W[x.w][1] : "") + "</span>" +
           '<span class="cal-mk">' + (x.hol ? "חג" : "") + (x.note ? (x.hol ? " · " : "") + "רשומה" : "") +
           (a === st.today ? (x.hol || x.note ? " · " : "") + "היום" : "") + "</span></button></td>";
@@ -212,6 +237,7 @@
   function renderDay() {
     const a = st.sel, x = st.days[a] || {};
     $("cal-sel").innerHTML = dateText(a) + (a === st.today ? " · היום" : "");
+    $("cal-sel-moon").innerHTML = moonLine(a);
     $("cal-sel-today").hidden = a === st.today;
     $("cal-wsel").value = x.w || "";
     $("cal-weff").innerHTML = x.w ? (W[x.w][2] || "אין השפעה על המשחק.") + (x.how ? '<span class="cal-how">' + dz(x.how) + "</span>" : "") : "";

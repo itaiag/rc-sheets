@@ -54,6 +54,33 @@ ABOUT = [
     "השמות העבריים של החודשים והימים הם תעתיק שלנו.",
 ]
 
+# ---------------------------------------------------------------- the moon
+# Matera, the visible moon, goes round once a month: new on the 1st, first quarter on the 8th, full on the 15th, last
+# quarter on the 22nd (the Known World calendar tables of the fan site Vaults of Pandius; the RC gives no cycle).
+# (first day, last day, Hebrew phase, key day or None). Key days are drawn on the month grid.
+MOON_NAME = "מאטרה"
+PHASES = [
+    (1, 1, "ירח חדש", "new"),
+    (2, 7, "סהר גדל", None),
+    (8, 8, "רבע ראשון", "first"),
+    (9, 14, "ירח גדל", None),
+    (15, 15, "ירח מלא", "full"),
+    (16, 21, "ירח קטן", None),
+    (22, 22, "רבע אחרון", "last"),
+    (23, 28, "סהר קטן", None),
+]
+FULL_MOON = [   # what the Rules Cyclopedia ties to the full moon: (text with «label|key» links, page)
+    ("«כרישי־אדם|m:Lycanthrope» חייבים להפוך לכרישים ומשתוללים בים; בשינוי הכפוי הם מאבדים את תבונתם.", 190),
+    ("עם זריחת הירח כל כלי־השרת של «אדוני המתים|control» משתחררים, ואי אפשר לשלוט בהם שוב עד הזריחה.", 217),
+    ("שומר החמולה וראש החמולה של האלפים אוספים «שמן אור ירח|relics» בלילה שלם של ירח מלא.", 146),
+]
+MOON_ABOUT = [
+    "לעולם המוכר שני ירחים. מאטרה הוא הירח הנראה, ומחזור המופעים שלו הוא חודש: ירח חדש ב־1 בכל חודש, רבע ראשון "
+    "ב־8, ירח מלא ב־15 ורבע אחרון ב־22. הירח השני, פאטרה, אינו נראה מן העולם.",
+    "אוגדן הכללים לא נותן את מחזור הירח; הוא מטבלאות הלוח של אתר המעריצים Vaults of Pandius. שאר חיות־האדם "
+    "בספר אינן קשורות לירח המלא – רק כרישי־האדם.",
+]
+
 # ---------------------------------------------------------------- weather
 # Conditions: (key, Hebrew, effect). Effects from Weather Control (pp. 42, 53; data/spell_notes.py); "clear" and
 # "cloudy" have no game effect; "storm" is rain and strong winds together (our reading).

@@ -141,6 +141,12 @@ PNGs are committed. The same icon is the browser tab's favicon.
   sea uses the book's Water Movement Modification Table (2d6, p. 90); dominion events: 1d4 a year, each a random
   row of a random table kept if 1d100 is within its chance, no repeats, a random month (1d12) each, flood rolled at
   30% (the book: 10-50% by place).
+  Moon phases (also not from the RC): Matera, the visible moon, is new on the 1st of every month, first quarter on
+  the 8th, full on the 15th and last quarter on the 22nd (Vaults of Pandius calendar tables); the grid draws the four
+  key days, the date and the chosen day show the phase and the days to the full moon, moving forward lists every
+  full moon passed, and on a full moon the page lists what the RC ties to it: weresharks must change (p. 190),
+  undead pawns are freed at moonrise (p. 217), elves gather oil of moonlight (p. 146). The other lycanthropes are
+  not tied to the full moon in the RC.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per

@@ -2657,7 +2657,7 @@ def troll_sections():
 # ---------------------------------------------------------------- additions: Known World calendar (calendar.js)
 
 CAL_PAGE, CAL_TITLE = "ref/calendar.html", "לוח השנה של העולם המוכר"
-CAL_LEAD = ("התאריך של המערכה בלוח התיאטי: חודשים, ימים ועונות, מזג האוויר של כל יום, ומתי מגיע חשבון הדומיניון – "
+CAL_LEAD = ("התאריך של המערכה בלוח התיאטי: חודשים, ימים ועונות, מופעי הירח, מזג האוויר של כל יום, ומתי מגיע חשבון הדומיניון – "
             "בסוף כל חודש ובתחילת כל שנה. הלוח עצמו אינו באוגדן הכללים; הוא מספרי ה־Gazetteer של העולם המוכר.")
 CAL_JS = (HERE / "calendar.js").read_text(encoding="utf-8")
 
@@ -2676,7 +2676,21 @@ def cal_data():
         "water": [list(span(r)) + [he, rich(t)] for r, he, t in MV.WATER],
         "natural": [[he, en, c, dis] for en, he, c, dis in CAL.NATURAL],
         "unnatural": [[he, en, c, False] for en, he, c in CAL.UNNATURAL],
+        "moon": CAL.MOON_NAME, "phases": [[lo, hi, he, key] for lo, hi, he, key in CAL.PHASES],
+        "fullMoon": [f"{cal_link(t)} <span class=\"cal-kind\">(עמ׳ {pg})</span>" for t, pg in CAL.FULL_MOON],
     }
+
+
+CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics"}
+
+
+def cal_link(text):
+    """«label|key» links in the full moon rules: a key from CAL_LINKS, or m:English for a monster."""
+    def one(m):
+        label, key = m.group(1), m.group(2)
+        href = "monsters.html#" + mslug(key[2:]) if key.startswith("m:") else CAL_LINKS[key]
+        return f'<a href="{href}">{label}</a>'
+    return re.sub(r"«([^|»]+)\|([^»]+)»", one, fix(text))
 
 
 def cal_sections():
@@ -2685,7 +2699,7 @@ def cal_sections():
     climates = "".join(f'<option value="{k}" title="{where}">{he}</option>' for k, he, where in CAL.CLIMATES)
     date = (
         '<p id="cal-date" class="cal-date" aria-live="polite"></p><p id="cal-sub" class="cal-sub"></p>'
-        '<p id="cal-w" class="cal-w"></p>'
+        '<p id="cal-w" class="cal-w"></p><div id="cal-moon" class="cal-moon"></div>'
         '<div class="npc-ctl cal-steps">'
         '<button type="button" data-step="-1">יום אחורה</button>'
         '<button type="button" data-step="1" class="primary">יום קדימה</button>'
@@ -2710,7 +2724,7 @@ def cal_sections():
         '<button type="button" data-view="1">החודש הבא</button></div>'
         f'<div class="tbl"><table id="cal-grid" class="cal-grid"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>'
         '<p class="npc-tools"><button type="button" class="link" data-view="today">לחודש של היום</button></p>'
-        '<div class="cal-day"><h3 id="cal-sel"></h3>'
+        '<div class="cal-day"><h3 id="cal-sel"></h3><div id="cal-sel-moon" class="cal-moon"></div>'
         '<div class="npc-ctl">'
         '<label>מזג האוויר <select id="cal-wsel"><option value="">—</option>'
         + "".join(f'<option value="{k}">{he}</option>' for k, he, _ in CAL.WEATHER) + '</select></label>'
@@ -2758,6 +2772,11 @@ def cal_sections():
                         [[ltr(str(i + 1)), f"<b>{he}</b>", f'<span lang="en" dir="ltr">{en}</span>',
                           ltr(", ".join(str(i + 1 + 7 * w) for w in range(4)))]
                          for i, (en, he) in enumerate(CAL.DAYS)], "rolltbl narrow")
+                + "<h3>הירח</h3>" + "".join(f"<p>{fix(t)}</p>" for t in CAL.MOON_ABOUT)
+                + table(["ימים בחודש", "מופע"], [[ltr(f"{lo}–{hi}" if hi > lo else str(lo)), f"<b>{he}</b>"]
+                                                 for lo, hi, he, _k in CAL.PHASES], "rolltbl narrow")
+                + "<p>בליל ירח מלא, לפי אוגדן הכללים:</p><ul class=\"bullets\">"
+                + "".join(f"<li>{cal_link(t)} (עמ׳ {pg})</li>" for t, pg in CAL.FULL_MOON) + "</ul>"
                 + note("העונות לפי ספר קרמאיקוס: החורף מתחיל בקאלדמונט והאביב בתאומונט. "
                        + " · ".join(f"{CAL.SEASONS[i]}: {', '.join(season_of[i])}" for i in range(4)) + "."))
 
@@ -4004,6 +4023,12 @@ label.cal-hol { margin-top:.4rem; }
 .cal-events .cal-none { color:var(--muted); }
 .cal-em { display:inline-block; min-width:6.5rem; font-weight:700; }
 .cal-events .cal-how { display:inline; margin-inline-start:.4rem; }
+.cal-moon:empty { display:none; }
+.cal-moon { margin:.2rem 0 .5rem; }
+.cal-moon ul { margin:.2rem 0 0; padding-inline-start:1.2rem; }
+svg.cal-ph { width:.85em; height:.85em; vertical-align:-.08em; margin-inline-end:.3em; }
+svg.cal-ph circle { fill:none; stroke:currentColor; stroke-width:1.2; }
+svg.cal-ph path { fill:currentColor; }
 .cal-dis { color:var(--accent); font-weight:700; font-size:.85rem; }
 .cal-kind { color:var(--muted); font-size:.85rem; }
 .cal-warn { color:var(--accent); font-weight:700; }
@@ -4450,7 +4475,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
     troll = (TROLL_PAGE, TROLL_TITLE, "Treasure Roller", TROLL_LEAD,
              "סוגים A–V · מטבעות · אבני חן · תכשיטים · אוצר מיוחד · חפצי קסם עם קישורים", "מחולל")
     cal = (CAL_PAGE, CAL_TITLE, "Known World Calendar", CAL_LEAD,
-           "חודשים וימים · התאריך של המערכה · מזג אוויר יומי · סוף החודש בדומיניון · אירועי השנה · יומן", "מעקב")
+           "חודשים וימים · התאריך של המערכה · מופעי הירח · מזג אוויר יומי · סוף החודש בדומיניון · אירועי השנה · יומן", "מעקב")
     eroll = (EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EROLL_LEAD,
              "רמת מבוך או סוג שטח · מפלצת · מספר · מרחק · הפתעה · תגובה · נתונים וקישור", "מחולל")
     npcgen = (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
