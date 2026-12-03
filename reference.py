@@ -4304,8 +4304,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
                     ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן")]
 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
-# also listed under their chapter (except the army and dominion sheets, only here: the owner's choice), and shown
-# as a folder at the top of the menu.
+# listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
@@ -4313,8 +4312,7 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
 # FOLDERS is a folder: closed unless the page shown is in it.
-# The players' tools (also additions), a folder of their own under the referee's. The encumbrance calculator is
-# only here, not under chapter 6 (the owner's choice).
+# The players' tools (also additions, also only here), a folder of their own under the referee's.
 PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 FOLDERS = {"tools", "player-tools", "sheets"}
@@ -4322,28 +4320,27 @@ MENU = [
     ("tools", TOOLS_HEAD, TOOLS),
     ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
     ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
-    ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE), (WZ_PAGE, WZ_TITLE)]),
+    ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
-    ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
+    ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES]),
     ("ch4", "פרק 4 · ציוד", [("ref/equipment.html", "ציוד ומחירים"), (WA_PAGE, WA_TITLE)]),
     ("ch5", CH5, [(MASTERY_PAGE, MASTERY_TITLE), (SKILLS_PAGE, SKILLS_TITLE)]),
     ("ch6", CH6, [(MOVE_PAGE, MOVE_TITLE)]),
-    ("ch7", "פרק 7 · היתקלות והתחמקות", [(ENC_PAGE, ENC_TITLE), (EROLL_PAGE, EROLL_TITLE)]),
+    ("ch7", "פרק 7 · היתקלות והתחמקות", [(ENC_PAGE, ENC_TITLE)]),
     ("ch8", "פרק 8 · קרב", [(COMBAT_PAGE, COMBAT_TITLE)]),
     ("ch9", "פרק 9 · קרב המוני", [(WAR_PAGE, WAR_TITLE), (SIEGE_PAGE, SIEGE_TITLE)]),
     ("ch10", CH10, [(XP_PAGE, XP_TITLE)]),
     ("ch11", CH11, [(NPC_PAGE, NPC_TITLE)]),
-    ("ch12", CH12, [(STRONG_PAGE, STRONG_TITLE), (CAL_PAGE, "לוח השנה")]),
+    ("ch12", CH12, [(STRONG_PAGE, STRONG_TITLE)]),
     ("ch13", CH13, [(PROC_PAGE, PROC_TITLE)]),
     ("ch14", "פרק 14 · מפלצות", [(MRULES_PAGE, MRULES_TITLE), ("ref/monsters.html", "מפלצות"),
-                                 (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE),
-                                 ("sheets/monster-cards.html", "קלפי מפלצות")]),
-    ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (TROLL_PAGE, TROLL_TITLE), (ITEMS_PAGE, MI_TITLE),
+                                 (BYHD_PAGE, BYHD_TITLE), (VAR_PAGE, VAR_TITLE)]),
+    ("ch16", "פרק 16 · אוצר", [(TREASURE_PAGE, TREASURE_TITLE), (ITEMS_PAGE, MI_TITLE),
                               (WEAPONS_PAGE, MW_TITLE), (MAKING_PAGE, MAKING_TITLE)]),
     ("ch17", CH17, [(CAMP_PAGE, CAMP_TITLE)]),
     ("ch18", CH18, [(PLANES_PAGE, PLANES_TITLE)]),
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
-    ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE), (CAL_PAGE, "לוח השנה")]),
+    ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]),
 ]
@@ -4693,28 +4690,21 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     return [
-        ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])
-         + note("אשף: יוצרים דמות צעד אחר צעד, והוא ממלא את דף הדמות.") + lst([wizard])),
+        ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])),
         ("ch2", "פרק 2 · סוגי דמויות", lst([classes])),
-        ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)
-         + note("להדפסה: קלף לכל לחש שהדמות זוכרת, תשעה קלפים בדף.") + lst([rulers["sheets/spell-cards.html"]])),
+        ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)),
         ("ch4", "פרק 4 · ציוד", lst([equipment, weapons_armor])),
         ("ch5", CH5, lst([mastery, skills])),
         ("ch6", CH6, lst([movement])),
-        ("ch7", "פרק 7 · היתקלות והתחמקות", lst([encounters])
-         + note("מגלגלים היתקלות אקראית לפי רמת המבוך או סוג השטח, עם נתוני המפלצת.") + lst([eroll])),
+        ("ch7", "פרק 7 · היתקלות והתחמקות", lst([encounters])),
         ("ch8", "פרק 8 · קרב", lst([combat])),
         ("ch9", "פרק 9 · קרב המוני", lst([war, siege])),
         ("ch10", CH10, lst([experience])),
         ("ch11", CH11, lst([npcs])),
-        ("ch12", CH12, lst([strongholds])
-         + note("מתי מגיע החשבון: סוף כל חודש ותחילת כל שנה בלוח השנה, עם אירועי השנה.") + lst([cal])),
+        ("ch12", CH12, lst([strongholds])),
         ("ch13", CH13, lst([procedures])),
-        ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])
-         + note("להדפסה: קלף לכל מפלצת שעשויה להופיע בהרפתקה, תשעה קלפים בדף.")
-         + lst([rulers["sheets/monster-cards.html"]])),
-        ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])
-         + note("מגלגלים אוצר לפי האות של המפלצת, וכל חפץ קסם מקושר לתיאור שלו.") + lst([troll])),
+        ("ch14", "פרק 14 · מפלצות", lst([mrules, monsters, byhd, variants])),
+        ("ch16", "פרק 16 · אוצר", lst([treasure, magic, weapons, making])),
         ("ch17", CH17, lst([(CAMP_PAGE, CAMP_TITLE, "Campaigning", CAMP_LEAD,
                              "מטרות · מפה ועיר המוצא · שלטון · עלילות · מילוי מבוך · מלכודות · היה הוגן", "דף אחד")])),
         ("ch18", CH18, lst([(PLANES_PAGE, PLANES_TITLE, "The Planes of Existence", PLANES_LEAD,
@@ -4722,8 +4712,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch19", "פרק 19 · חוקים משתנים", lst([(VR_PAGE, VR_TITLE, "Variant Rules", VR_LEAD,
                                                  "גלגולי הצלה · מוות · דרגה 36 לדמויי אדם · קרב לא־קטלני", "דף אחד")])),
         ("app1", APP1, lst([(WORLD_PAGE, WORLD_TITLE, "The D&D Game World: Mystara", WORLD_LEAD,
-                             "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])
-         + note("התאריך של המערכה בלוח של העולם המוכר, עם מזג האוויר וחשבון הדומיניון.") + lst([cal])),
+                             "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
         ("tools", TOOLS_HEAD,

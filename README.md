@@ -16,9 +16,8 @@ is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
 is in `reference.FOLDERS` are drawn as folders; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
-monster cards, referee screen, turn tracker, and the army and dominion sheets. Each is also listed under its chapter,
-except the army and dominion sheets and the encumbrance calculator, which are only in their tools folder (the owner's
-choice); the home page has a
+monster cards, referee screen, turn tracker, and the army and dominion sheets. Tools are listed only in their tools
+folder, not under their chapter (the owner's choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
 creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
 `reference.CHARACTER_SHEETS`, also a menu folder), before the additions.

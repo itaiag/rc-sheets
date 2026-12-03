@@ -14,8 +14,7 @@ Read `README.md` for what exists. This file is how the work is done, so a new se
   table (what my character can do, how far we get, what it costs), and don't pitch features or summaries as
   "for the referee" only. Interpretations still go to the referee, because he rules on them. The tools are split by
   who mainly uses them (the owner's choice): "כלים למנחה" (`TOOLS`) and "כלים לשחקן" (`PLAYER_TOOLS`); put a new
-  tool in the folder of its main user, and in its book chapter as well (except the encumbrance calculator and the
-  army and dominion sheets, which the owner wants only in their tools folder).
+  tool in the folder of its main user only, not in its book chapter (the owner wants tools only in the tools folders).
 - Design taste: restrained and editorial — paper, ink, thin rules, one accent colour (`#7b2a1c`). No gradients,
   rounded "cards", pills, emoji or glow. He called the earlier rounded-card index "too much like vibe coding".
 - Scope: do what was asked. Fill-in fields were added only to the RC sheets on purpose ("no need for the other
@@ -141,7 +140,7 @@ Commit messages: plain English summary line. Then confirm it is live:
 gh api repos/itaiag/rc-sheets/pages/builds/latest --jq '.status+" "+.commit[0:7]'   # wait for "built <sha>"
 curl -s https://itaiag.github.io/rc-sheets/ | grep -o "<h1>[^<]*</h1>"
 ```
-Add every new page to `MENU` in `reference.py` under its book chapter (a calculator, generator or printable aid also goes in
+Add every new page to `MENU` in `reference.py` under its book chapter (a calculator, generator or printable aid goes only in
 `TOOLS`, the "כלים למנחה" folder at the top of the menu (`TOOLS_HEAD`; the owner chose this name), and the home page's section of the same name; a tool for players goes in `PLAYER_TOOLS`, the "כלים לשחקן" folder and section, instead) (Hebrew chapter names from the
 Hebrew edition's contents, pp. 2-3), and to `home_sections()`; character sheets go in the "דפי דמות" folder (`CHARACTER_SHEETS`, `SHEETS_HEAD`) and home section; anything else not from the book goes under the last group, "תוספות · לא מתוך הספר" (`reference.EXTRAS`, used as the page eyebrow). Sheets keep
 a back link `← חזרה לאוגדן הכללים` in their screen note. New searchable things (monsters, magic items) are rows
