@@ -2676,11 +2676,19 @@ def cal_data():
         "water": [list(span(r)) + [he, rich(t)] for r, he, t in MV.WATER],
         "natural": [[he, en, c, dis] for en, he, c, dis in CAL.NATURAL],
         "unnatural": [[he, en, c, False] for en, he, c in CAL.UNNATURAL],
-        "holidays": [[m, d, he, who, fix(t), k] for m, d, he, who, t, k in CAL.HOLIDAYS],
+        "holidays": [[m, d1, d2, he, list(ns), cal_who(ns, who), fix(t), k]
+                     for m, d1, d2, he, ns, who, t, k in CAL.HOLIDAYS],
+        "nations": CAL.NATIONS, "defNat": CAL.DEFAULT_NATIONS,
         "hkinds": CAL.HOLIDAY_KINDS,
         "moon": CAL.MOON_NAME, "phases": [[lo, hi, he, key] for lo, hi, he, key in CAL.PHASES],
         "fullMoon": [f"{cal_link(t)} <span class=\"cal-kind\">(עמ׳ {pg})</span>" for t, pg in CAL.FULL_MOON],
     }
+
+
+def cal_who(nations, who):
+    """Who keeps a holiday: its own wording, or the names of its nations."""
+    names = dict(CAL.NATIONS)
+    return who or ", ".join(names[n] for n in nations)
 
 
 CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics"}
@@ -2718,8 +2726,10 @@ def cal_sections():
         '<div class="npc-ctl">'
         f'<label>אקלים <select id="cal-climate">{climates}</select></label>'
         '<label class="tr-check"><input id="cal-auto" type="checkbox"> מזג אוויר לכל יום חדש</label>'
-        '<label class="tr-check"><input id="cal-kh" type="checkbox"> חגי קרמאיקוס</label>'
         '<label class="tr-check"><input id="cal-dread" type="checkbox"> יום האימה</label></div>'
+        '<details class="cal-nat"><summary>חגים של… <span id="cal-nat-sum"></span></summary><div class="cal-nats">'
+        + "".join(f'<label class="tr-check"><input type="checkbox" data-nat="{k}"> {he}</label>' for k, he in CAL.NATIONS)
+        + '</div></details>'
         + note("כל מעבר קדימה מסמן את החודשים שנגמרו: אז מגיע חשבון הדומיניון. התאריך, מזג האוויר והרשומות "
                "נשמרים בדפדפן הזה; כדי להעביר אותם לשולחן אחר – ייצוא לקובץ, בסוף הדף."))
     head = "".join(f'<th scope="col">{he}</th>' for _en, he in CAL.DAYS)
@@ -2778,10 +2788,11 @@ def cal_sections():
                         [[ltr(str(i + 1)), f"<b>{he}</b>", f'<span lang="en" dir="ltr">{en}</span>',
                           ltr(", ".join(str(i + 1 + 7 * w) for w in range(4)))]
                          for i, (en, he) in enumerate(CAL.DAYS)], "rolltbl narrow")
-                + "<h3>חגים ומועדים בקרמאיקוס</h3>"
+                + "<h3>חגים ומועדים בעולם המוכר</h3>"
                 + table(["תאריך", "מועד", "מי", "מה"],
-                        [[ltr(str(d)) + " ב" + CAL.MONTHS[m][1], f"<b>{he}</b>", who, fix(t)]
-                         for m, d, he, who, t, _k in CAL.HOLIDAYS], "rolltbl")
+                        [[ltr(f"{d1}–{d2}" if d2 > d1 else str(d1)) + " ב" + CAL.MONTHS[m][1], f"<b>{he}</b>",
+                          cal_who(ns, who), fix(t) if t else "—"]
+                         for m, d1, d2, he, ns, who, t, _k in CAL.HOLIDAYS], "rolltbl")
                 + "".join(note(t) for t in CAL.HOLIDAY_ABOUT)
                 + "<h3>הירח</h3>" + "".join(f"<p>{fix(t)}</p>" for t in CAL.MOON_ABOUT)
                 + table(["ימים בחודש", "מופע"], [[ltr(f"{lo}–{hi}" if hi > lo else str(lo)), f"<b>{he}</b>"]
@@ -4038,6 +4049,10 @@ label.cal-hol { margin-top:.4rem; }
 .cal-hday { margin:.2rem 0 .5rem; padding-inline-start:.6rem; border-inline-start:2px solid var(--accent); }
 .cal-hday p { margin:.15rem 0; }
 button.kh .cal-n { color:var(--accent); }
+.cal-nat { margin:.2rem 0 .6rem; }
+.cal-nat summary { cursor:pointer; color:var(--accent); font-weight:700; font-size:.9rem; }
+#cal-nat-sum { color:var(--muted); font-weight:400; }
+.cal-nats { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin-top:.4rem; }
 .cal-hn { font-size:.7rem; font-weight:700; color:var(--accent); line-height:1.15; }
 .cal-moon { margin:.2rem 0 .5rem; }
 .cal-moon ul { margin:.2rem 0 0; padding-inline-start:1.2rem; }

@@ -156,6 +156,15 @@ PNGs are committed. The same icon is the browser tab's favicon.
   so the page writes duke and Specularum (the set has king and Mirros); the Day of Dread only exists after the Wrath
   of the Immortals and has its own box, off by default; a fixed holiday is not a dominion holiday unless the ruler
   pays for it, so the "חג בדומיניון" mark stays the player's.
+  Holidays of the other nations (Thyatis, Darokin, Glantri, Rockhome, the Northern Reaches, the Five Shires, Ierendi,
+  Minrothad, Ethengar, Sind, Alphatia, Heldann, the Pearl Islands, the shadow elves, and worldwide days such as the
+  solstices): the festival list of the Poor Wizard's Almanac AC 1012 and GAZ12 as listed on the blog Gamers in
+  Mystara, with descriptions only where the almanac's text is quoted (Mystaran Adventures, Nuwmont to mid-Thaumont);
+  later festivals have a translated name and date, no made-up description. "חגים של…" picks the nations shown
+  (Karameikos and worldwide by default; saved as `nat`); a festival of several days shows on every day and is
+  announced on its first. Differences between the sources (Thyatian shipping season Vatermont 25 or 28; Glantri's
+  Spring Break 8-14 or maybe 14-16 Thaumont; the Great Horse Fair has no nation) are listed on the page. No
+  holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
