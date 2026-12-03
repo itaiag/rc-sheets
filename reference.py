@@ -4140,9 +4140,11 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
 # FOLDERS is a folder: closed unless the page shown is in it.
-FOLDERS = {"tools"}
+TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "דפי דמות"
+FOLDERS = {"tools", "sheets"}
 MENU = [
-    ("tools", "כלים", TOOLS),
+    ("tools", TOOLS_HEAD, TOOLS),
+    ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
     ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
     ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES] + [("sheets/spell-cards.html", "קלפי לחשים")]),
@@ -4166,8 +4168,7 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE), (CAL_PAGE, "לוח השנה")]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]
-     + [(p, "דף דמות – " + n) for p, n in CHARACTER_SHEETS]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]),
 ]
 
 
@@ -4547,24 +4548,24 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
          + note("התאריך של המערכה בלוח של העולם המוכר, עם מזג האוויר וחשבון הדומיניון.") + lst([cal])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
-        ("tools", "כלים",
+        ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר; כל אחד מופיע גם בפרק שלו.")
          + lst([cal, eroll, troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])),
+        ("sheets", SHEETS_HEAD,
+         note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
+                "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
+                f'ותוסף התקפה (<a href="{AAC_PAGE}">{AAC_TITLE}</a>). מה שמוקלד משותף לשניהם.')
+         + sheet_list(character_rows, aac_rows) + HOWTO),
         ("extras", EXTRAS,
-         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ודפי הדמות.")
+         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
-                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד")])
-         + "<h3>דפי דמות</h3>"
-         + note("דפי דמות להדפסה על A4, עם טבלת הדרגות של המקצוע עד דרגה 36. אפשר למלא שם, נטייה ותכונות במחשב, "
-                "והשאר בעיפרון ליד השולחן. לכל מקצוע שני נוסחים: עם THAC0, כמו בספר, או עם דרג״ש עולה "
-                f'ותוסף התקפה (<a href="{AAC_PAGE}">{AAC_TITLE}</a>). מה שמוקלד משותף לשניהם.')
-         + sheet_list(character_rows, aac_rows) + HOWTO),
+                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד")])),
     ]
 
 

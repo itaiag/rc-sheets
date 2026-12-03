@@ -131,8 +131,8 @@ gh api repos/itaiag/rc-sheets/pages/builds/latest --jq '.status+" "+.commit[0:7]
 curl -s https://itaiag.github.io/rc-sheets/ | grep -o "<h1>[^<]*</h1>"
 ```
 Add every new page to `MENU` in `reference.py` under its book chapter (a calculator, generator or printable aid also goes in
-`TOOLS`, the "כלים" folder at the top of the menu, and the home page's "כלים" section) (Hebrew chapter names from the
-Hebrew edition's contents, pp. 2-3), and to `home_sections()`; character sheets and anything else not from the book go under the last group, "תוספות · לא מתוך הספר" (`reference.EXTRAS`, used as the page eyebrow). Sheets keep
+`TOOLS`, the "כלים למנחה" folder at the top of the menu (`TOOLS_HEAD`; the owner chose this name), and the home page's section of the same name) (Hebrew chapter names from the
+Hebrew edition's contents, pp. 2-3), and to `home_sections()`; character sheets go in the "דפי דמות" folder (`CHARACTER_SHEETS`, `SHEETS_HEAD`) and home section; anything else not from the book goes under the last group, "תוספות · לא מתוך הספר" (`reference.EXTRAS`, used as the page eyebrow). Sheets keep
 a back link `← חזרה לאוגדן הכללים` in their screen note. New searchable things (monsters, magic items) are rows
 added in `search_index()`: `[title, English, kind, path from root, text]`, with an anchor id on the page.
 Update `README.md` too.

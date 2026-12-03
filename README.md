@@ -4,18 +4,19 @@ A Hebrew web reference for the D&D Rules Cyclopedia (TSR 1071, 1991), plus print
 character sheets for all nine classes (cleric, fighter, magic-user, thief, dwarf, elf, halfling, druid, mystic,
 each with its level table) and dominion and army sheets.
 
-`index.html` is the home page. Every page has the same sidebar: a search box, a "כלים" (tools) folder, and a menu in the book's chapter order
+`index.html` is the home page. Every page has the same sidebar: a search box, a "כלים למנחה" (tools) folder, a "דפי דמות" (character sheets) folder, and a menu in the book's chapter order
 (chapter names from the Hebrew edition's contents, pp. 2-3): 1 character creation, 2 classes, 3 spells, 4 equipment, 5 other character abilities (weapon mastery,
 general skills), 6 movement,
 7 encounters and evasion, 8 combat, 9 mass combat (army sheet), 10 experience, 11 retainers, mercenaries and
 specialists, 12 strongholds and dominions (building strongholds, dominion sheet), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules, and last "תוספות · לא מתוך הספר"
-(additions, not from the book): the ascending armor class page, making the thief stronger, the adventure modules and the character sheets. Anything the group adds that
+(additions, not from the book): the ascending armor class page, making the thief stronger and the adventure modules. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. On phones the menu folds under "תוכן העניינים".
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; groups whose id
-is in `reference.FOLDERS` are drawn as folders) holds the treasure roller, NPC generator, encumbrance calculator,
+is in `reference.FOLDERS` are drawn as folders; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator, encumbrance calculator,
 spell and monster cards, referee screen and turn tracker. Each is also listed under its chapter; the home page has a
-"כלים" section before the additions.
+"כלים למנחה" section, then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
+`reference.CHARACTER_SHEETS`, also a menu folder), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
 
