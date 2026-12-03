@@ -106,6 +106,24 @@ PNGs are committed. The same icon is the browser tab's favicon.
   up; the spells on a spell scroll are picked at random from that level's list (druidic scrolls from the druid
   list); special treasure valued per stick, flask or m² is shown per unit and left out of the total, spice is per cn
   times its encumbrance; wand 2d10 and staff 3d10 charges.
+- `ref/encounter-roller.html` (addition, script `encounterroll.js`, data from `reference.eroll_data()` built from
+  `data/encounters.py` and `data/monsters.py`): pick a dungeon level or a wilderness terrain (or the air) and it
+  rolls the monster (1d20 on the level table, pp. 93-94; or 1d8 on the Wilderness Encounters Table and 1d12 on the
+  subtable column of that terrain, pp. 95-97, 1d10 for dragons at sea; settled lands can give a castle patrol,
+  subtable 10, and cities a citizen, subtable 11), how many (the dungeon column, or the monster's wilderness number
+  in brackets), hit points (1d8 per hit die), surprise (1d6 each side, 1-2), distance (Encounter Distances Table by
+  light; 1d4 × 3 m / × 10 m when someone is surprised) and the monster reaction (2d6, p. 92, with up to two more
+  rolls adding the −4/0/+4 of the last result, the speaker's Charisma and the party's behaviour). It shows the stat
+  line of the kind (`EROLL_KIND` maps the encounter keys to chapter 14 kinds) and links to the entry; a phrase about
+  surprise in the monster's summary is shown as a reminder. Optional first roll: the Chance of Encounter Table (1d6
+  by day, 1d12 at night). The last 12 rolls are kept in localStorage (`rc-sheets:encounter-roller`). Linked from the
+  dungeon section of `ref/encounters.html`. Interpretations (also on the page): "Human" in the dungeon tables rolls
+  on subtable 3 (settled column) with the dungeon number (1d3); "select any one type" (levels 8-10) picks at random
+  (the six usual giants, land lycanthropes, snakes but the sea snake, any golem, statue, salamander or spider, and a
+  dragon of the six colours); dragons are always small; city humans use the settled column of subtable 3; barren,
+  mountain, hill meets on 1-2 (the book gives 1-3 for mountains); water termites by terrain (fresh water in
+  rivers, salt water at sea, swamp in swamps); a level title (acolyte, veteran) is 6-15 (1d10+5); cleric, fighter,
+  magic-user, adventurer and merchant have no number in the book and are left to the referee.
 - `ref/encumbrance.html` (addition, script `encumbrance.js`, catalogue from `reference.enc_data()`): what a character
   carries. Items are picked from the equipment tables (weapons, ammunition, armor, adventuring gear, gems and
   jewelry) or typed in with a weight in cn; quantity and weight can be edited in the table. Coins are entered per
@@ -534,6 +552,7 @@ and "ניקוי הדף" clears it.
   `search-index.js`. Run `python make_sheets.py` after any change.
 - `search.js` is the search box script, inlined into every reference page.
 - `treasureroll.js` is the treasure roller, inlined into `ref/treasure-roller.html` with `window.TR_DATA`.
+- `encounterroll.js` is the encounter roller, inlined into `ref/encounter-roller.html` with `window.ER_DATA`.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
   the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
   `icons/*.png`.

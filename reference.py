@@ -1961,7 +1961,9 @@ def encounter_sections():
         f'<div><h3>{lv}</h3>' + table(["1ק20", "מפלצת", "מספר"], [
             [ltr(r), mlink(k) + (f' <span class="sub">({fix(n)})</span>' if n else ""), num(c)]
             for r, k, n, c in rows], "rolltbl") + "</div>" for lv, rows in ENC.DUNGEON)
-    dungeon = rules(ENC.DUNGEON_RULES) + f'<div class="gen">{levels}</div>' + note(ENC.DUNGEON_NOTE)
+    dungeon = (rules(ENC.DUNGEON_RULES) + note(f'לגלגול היתקלות במבוך או במרחבים, עם מספר, מרחק, הפתעה, תגובה '
+                                               f'ונתוני המפלצת – <a href="{EROLL_PAGE[4:]}">{EROLL_TITLE}</a>.')
+               + f'<div class="gen">{levels}</div>' + note(ENC.DUNGEON_NOTE))
 
     def sub_link(kind):
         if kind in ENC.SUBTABLE_OF:
@@ -2646,6 +2648,198 @@ def troll_sections():
     ])
     how += note('הטבלאות עצמן – <a href="treasure.html#lair">בדף סוגי האוצר</a>; חפצי הקסם – '
                 '<a href="magic-items.html">בדף חפצי הקסם</a> <a href="magic-weapons.html">ובדף הנשק הקסום</a>.')
+    return [("roll", "הגלגול", roll), ("history", "גלגולים קודמים", history), ("how", "איך זה מגלגל", how)]
+
+
+# ---------------------------------------------------------------- additions: encounter roller (encounterroll.js)
+
+EROLL_PAGE, EROLL_TITLE = "ref/encounter-roller.html", "מגלגל היתקלויות"
+EROLL_LEAD = ("בוחרים רמת מבוך או סוג שטח, והמגלגל עובר על טבלאות פרק 7: איזו מפלצת, כמה, באיזה מרחק, מי מופתע ואיך "
+              "המפלצות מגיבות – עם נתוני הקרב וקישור לתיאור המלא.")
+EROLL_JS = (HERE / "encounterroll.js").read_text(encoding="utf-8")
+
+# The kind of a chapter 14 entry an encounter key means (English kind names in data/monsters.py). Keys not here
+# whose entry has several kinds get one at random (EROLL_ANY limits which).
+EROLL_KIND = {
+    "Beetle, Fire": "Fire", "Beetle, Oil": "Oil", "Beetle, Tiger": "Tiger",
+    "Lizard, Gecko": "Gecko", "Lizard, Draco": "Draco", "Lizard, Tuatara": "Tuatara", "Lizard, Horned": "Horned Chameleon",
+    "Snake, Racer": "Giant Racer", "Snake, Pit Viper": "Pit Viper", "Snake, Rattler": "Giant Rattler",
+    "Snake, Python": "Rock Python", "Snake, Spitting": "Spitting Cobra", "Snake, Sea": "Sea Snake",
+    "Spider, Crab": "Crab Spider", "Spider, Black Widow": "Black Widow", "Spider, Tarantella": "Tarantella",
+    "Living Statue, Crystal": "Crystal", "Wererat": "Wererat", "Werewolf": "Werewolf", "Weretiger": "Weretiger",
+    "Werebear": "Werebear", "Wereboar": "Wereboar", "Devil Swine": "Devil Swine",
+    "Salamander, Flame": "Flame", "Salamander, Frost": "Frost",
+    "Boar": "Normal", "Cat, Lion": "Lion", "Cat, Panther": "Panther", "Cat, Tiger": "Tiger",
+    "Cat, Mountain Lion": "Mountain Lion", "Cat, Sabre-tooth": "Sabre-Tooth Tiger",
+    "Elephant": "Normal", "Elephant, Mastodon": "Prehistoric (Mastodon)", "Horse, Riding": "Riding Horse",
+    "Wolf": "Normal Wolf", "Wolf, Dire": "Dire Wolf",
+    "Crocodile": "Normal", "Crocodile, Large": "Large", "Crocodile, Giant": "Giant",
+    "Fish, Rock": "Giant Rockfish", "Fish, Giant Bass": "Giant Bass", "Fish, Sturgeon": "Giant Sturgeon",
+    "Rat, Giant": "Giant", "Toad, Giant": "Giant", "Bear, Cave": "Cave", "Bear, Grizzly": "Grizzly",
+    "Pterodactyl": "Small (Pterodactyl)", "Pteranodon": "Medium (Pteranodon)",
+    "Giant, Hill": "Hill", "Giant, Stone": "Stone", "Giant, Frost": "Frost", "Giant, Fire": "Fire",
+    "Giant, Cloud": "Cloud", "Giant, Storm": "Storm",
+    "Brigand": "Brigand", "Buccaneer": "Buccaneer/Pirate", "Pirate": "Buccaneer/Pirate", "Dervish": "Dervish",
+    "Noble": "Noble", "Nomad": "Nomad", "Trader": "Trader",
+    "Roc, Small": "Small", "Roc, Large": "Large", "Roc, Giant": "Giant",
+    "Dragon, Black": "Small", "Dragon, Blue": "Small", "Dragon, Gold": "Small", "Dragon, Green": "Small",
+    "Dragon, Red": "Small", "Dragon, White": "Small",
+}
+# "Select any one type" (p. 93, levels 8-10) and the other open keys: the kinds a random pick is made from.
+EROLL_ANY = {
+    "Giant": ["Hill", "Stone", "Frost", "Fire", "Cloud", "Storm"],
+    "Lycanthrope": ["Wererat", "Werewolf", "Wereboar", "Weretiger", "Werebear", "Werebat", "Werefox"],
+    "Snake": ["Spitting Cobra", "Giant Racer", "Pit Viper", "Giant Rattler", "Rock Python"],
+}
+EROLL_DRAGONS = ["Dragon, Black", "Dragon, Blue", "Dragon, Gold", "Dragon, Green", "Dragon, Red", "Dragon, White"]
+# Number appearing where the book gives none in the stat block: a level title gives 6-15 of that level (p. 96).
+EROLL_NA = {"Acolyte": "1ק10+5", "Veteran": "1ק10+5"}
+# Chance of Encounter Table (p. 92) per terrain of ENC.TERRAINS, then the air: encounter on 1..n of 1d6.
+EROLL_CHANCE = [1, 2, 2, 3, 2, 2, 1, 1, 2, 3, 2]
+# The column of each subtable used for each terrain of ENC.TERRAINS (index), our reading where the names differ.
+EROLL_COLS = {
+    1: {0: 0, 1: 1, 2: 2, 4: 3, 5: 4, 6: 5, 9: 6},
+    2: {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 6, 9: 7},
+    3: {0: 0, 1: 1, 2: 2, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6, 9: 7, 3: 8},
+    4: {4: 0, 5: 1},
+    5: {2: 0, 8: 1, 3: 2},
+}
+EROLL_TERMITE = ["Fresh Water", "Salt Water", "Swamp"]      # subtable 5 columns: river/lake, ocean, swamp
+
+
+def eroll_data():
+    by = {m[0]: m for m in MO.M}
+    monsters = {}
+
+    def h(text):
+        return fix(html.escape(text, quote=False))
+
+    def monster(en):
+        if en not in monsters:
+            _en, he, _ep, hp, kinds, summary = by[en]
+            ks = []
+            for kind_en, kind_he, stats in kinds:
+                vals = [x.strip() for x in stats.split("|")]
+                dl = '<dl class="stats">' + "".join(
+                    f"<div><dt>{l}</dt><dd>{stat_value(i, v)}</dd></div>"
+                    for i, (l, v) in enumerate(zip(STAT_LABELS, vals)) if i not in (5, 9)) + "</dl>"
+                ks.append([plain_name(kind_he), dl, vals[5], vals[1]])
+            clauses = [c.strip() for c in re.split(r"[.;]", summary) if re.search(r"מפתיע|מופתע", c)]
+            monsters[en] = {"he": plain_name(he), "href": "monsters.html#" + mslug(en), "pg": hp, "kinds": ks,
+                            "sum": h(summary), "surprise": h("; ".join(clauses)) if clauses else ""}
+        return monsters[en]
+
+    def kind_index(en, name):
+        return next(i for i, k in enumerate(by[en][4]) if k[0] == name)
+
+    def cell(key, kind=None, only=None):
+        """[Hebrew, monster key or None, link or None, kind indices to pick from, number appearing override]."""
+        if key == "Dragon":
+            return {"pick": [cell(k) for k in EROLL_DRAGONS], "he": "דרקון"}
+        link, he = ENC.NAMES[key]
+        if link is None or link.endswith(".html"):
+            return [fix(he), None, link, [], EROLL_NA.get(key)]
+        monster(link)
+        kinds = by[link][4]
+        if len(kinds) == 1:
+            ks = [0]
+        elif kind or key in EROLL_KIND:
+            ks = [kind_index(link, kind or EROLL_KIND[key])]
+        else:
+            ks = [kind_index(link, k) for k in (only or EROLL_ANY.get(key) or [k[0] for k in kinds])]
+        return [fix(he), link, None, ks, EROLL_NA.get(key)]
+
+    dungeon = []
+    for label, rows in ENC.DUNGEON:
+        out = []
+        for r, key, note_, na in rows:
+            if key == "Human":         # our reading: a human from subtable 3, settled column
+                c = {"sub": 3, "col": 5, "he": "בני־אדם"}
+            elif key == "Lycanthrope" and "או" in note_:
+                c = cell(key, only=["Weretiger", "Werebear"])
+            else:
+                c = cell(key)
+            out.append(rr(r) + [c, na, h(note_) if note_ and note_ != "*" else ""])
+        dungeon.append([label, out])
+    subs = {}
+    for n, title, heads, cols in ENC.SUBTABLES:
+        out = []
+        for ci, col in enumerate(cols):
+            out.append([cell(k, EROLL_TERMITE[ci] if k == "Termite, Water" else None) for k in col])
+        subs[n] = {"title": title, "heads": [x.rstrip("*") for x in heads], "cols": out}
+    main = []
+    for t, col in enumerate(ENC.WILDERNESS):
+        row = []
+        for kind in col:
+            if kind in ENC.SUBTABLE_OF:
+                n = ENC.SUBTABLE_OF[kind]
+                row.append([n, EROLL_COLS.get(n, {}).get(t, 2 if n == 4 else 0), kind])
+            else:
+                row.append(["castle" if kind.startswith("טירה") else "city", 0, kind.rstrip("*†")])
+        main.append(row)
+    main.append([[4, 2, "מעופף"]] * 8)       # in the air: always subtable 4 (p. 92)
+    castle = {"owners": [[1, 1, "כוהן", "1ק20+8", "כוהן"], [2, 2, "קוסם", "1ק20+8", "קוסם"],
+                         [4, 6, "לוחם", "1ק20+8", "לוחם"]],
+              "demi": [[1, 2, "גמד", 12], [3, 4, "אלף", 10], [5, 6, "זוטון", 8]],
+              "align": [rr(r) + [a] for r, a in ENC.CASTLE_ALIGNMENT],
+              "react": {o: [p.replace("2–12 ", ""), rr(a), rr(b), rr(c)] for o, p, a, b, c in ENC.CASTLE_REACTIONS}}
+    return {
+        "monsters": monsters, "dungeon": dungeon, "terrains": ENC.TERRAINS + ["באוויר"], "main": main,
+        "subs": subs, "chance": EROLL_CHANCE, "castle": castle, "city": ENC.CITY,
+        "reactions": [rr(r) + [t] for r, t in ENC.REACTIONS],
+        "partyNote": h(ENC.SUBTABLE_NOTES[3]),
+    }
+
+
+def eroll_sections():
+    levels = "".join(f'<option value="{i}">{lv}</option>' for i, (lv, _rows) in enumerate(ENC.DUNGEON))
+    terrains = "".join(f'<option value="{i}">{t}</option>' for i, t in enumerate(ENC.TERRAINS + ["באוויר"]))
+    controls = (
+        '<div class="er-where" role="group" aria-label="איפה">'
+        '<button type="button" data-mode="dungeon" aria-pressed="true">מבוך</button>'
+        '<button type="button" data-mode="wild" aria-pressed="false">מרחבים</button></div>'
+        '<div class="npc-ctl">'
+        f'<label data-for="dungeon">רמת המבוך <select id="er-level">{levels}</select></label>'
+        f'<label data-for="wild" hidden>סוג השטח <select id="er-terrain">{terrains}</select></label>'
+        '<label>תאורה <select id="er-light"><option value="0">אור טוב / אור יום</option>'
+        '<option value="1" selected>אור עמום (לפידים)</option><option value="2">אין אור / ראות גרועה</option></select></label>'
+        '<label>בדיקה קודם <select id="er-check"><option value="">לא – יש היתקלות</option>'
+        '<option value="6">ביום / בתנועה (1ק6)</option><option value="12">בלילה (1ק12)</option></select></label>'
+        '<label class="tr-check" data-for="wild" hidden><input id="er-pre" type="checkbox"> חיות פרה־היסטוריות</label>'
+        '<button type="button" id="er-roll" class="primary">גלגול</button>'
+        '<button type="button" id="er-copy">העתקה כטקסט</button></div>'
+        + note("כל גלגול מוצג, כדי שאפשר לבדוק. „בדיקה קודם” מגלגלת את סיכויי ההיתקלות (עמ׳ 92) לפני המפלצת. "
+               "הגלגולים האחרונים נשמרים בדפדפן הזה."))
+    data = json.dumps(eroll_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    roll = controls + '<div id="er-out" aria-live="polite"></div>' + f"<script>window.ER_DATA={data};</script>"
+    history = ('<ol id="er-hist" class="npc-list"></ol><p class="npc-tools"><button type="button" class="link" '
+               'id="er-clear">ניקוי הרשימה</button></p>' + f"<script>{EROLL_JS}</script>")
+    how = rules([
+        ("המפלצת", "במבוך ⟦1ק20⟧ בטבלת הרמה (עמ׳ 93–94). במרחבים ⟦1ק8⟧ בטבלה הראשית לפי סוג השטח, ואז ⟦1ק12⟧ "
+                   "בתת־הטבלה, בעמודה של השטח (עמ׳ 95–97); דרקונים בים – ⟦1ק10⟧. באוויר – תמיד תת־טבלה 4."),
+        ("כמה", "במבוך – הקובייה שבטבלה. במרחבים – „מספר מופיעים” של המפלצת, המספר שבסוגריים (במרחבים); אם הוא 0, "
+                "המספר שלפניו. מספר שאי אפשר לגלגל („מיוחד”, „ראה תיאור”) מוצג כמו שהוא. תואר דרגה (פרח כהונה, "
+                "חייל משוחרר): ⟦1ק10 + 5⟧ (6–15, עמ׳ 96)."),
+        ("נקודות פגיעה", "לכל מפלצת ⟦1ק8⟧ לכל קוביית פגיעה, ועוד התוספת (4+1 – ⟦4ק8 + 1⟧), לפחות 1."),
+        ("הפתעה", "כל צד ⟦1ק6⟧, ו־1–2 מופתע (עמ׳ 92). כשבתיאור המפלצת כתוב משהו על הפתעה, הוא מוצג – "
+                  "שה״מ מחליט אם הוא חל."),
+        ("מרחק", "טבלת מרחקי ההיתקלויות לפי התאורה: במבוך ⟦4ק6⟧, ⟦2ק6⟧ או ⟦1ק4⟧ × 3 מ׳; בחוץ ובים אותן קוביות "
+                 "× 10 מ׳. כשמישהו מופתע – ⟦1ק4 × 3⟧ מ׳ במבוך (⟦1ק4 × 10⟧ בחוץ), והמופתעים מבחינים רק במחצית."),
+        ("תגובה", "⟦2ק6⟧ בטבלת תגובת המפלצות, בלי כריזמה בגלגול הראשון. „גלגול נוסף” מוסיף את ההתאמה של התוצאה "
+                  "הקודמת (−4, 0, +4), את הכריזמה של הדובר ואת התנהגות החבורה; אחרי שלושה גלגולים בלי 10 ומעלה "
+                  "המפלצת תוקפת או הולכת."),
+        ("קריאות שלנו", ["„אדם” בטבלאות המבוך – גלגול בתת־טבלה 3 (בני־אדם), עמודת „איזור מיושב”, עם המספר שבטבלת "
+                         "המבוך (1ק3).",
+                         "ברמות 8–10 („בוחרים סוג אחד”) הסוג אקראי: ענק מששת הסוגים הרגילים, חיית־אדם מהיבשתיות, "
+                         "נחש בלי נחש הים, גולם, פסל חי, סלמנדרה ועכביש מכל הסוגים, ודרקון מששת הצבעים. „דרקון” "
+                         "תמיד קטן.",
+                         "בעיר: בני־אדם בעמודת „איזור מיושב” של תת־טבלה 3. „אדמת טרשים, הר, גבעה”: היתקלות ב־1–2 "
+                         "(גבעות; בהרים הספר אומר 1–3).",
+                         "טרמיט מים לפי השטח: מים מתוקים בנהר, מלוחים באוקינוס, ביצה בביצה."]),
+        ("שה״מ מחליט", "אפשר תמיד לגלגל שוב, לבחור, או להתאים את המספר לחבורה (עמ׳ 92, 100)."),
+    ])
+    how += note(f'הטבלאות עצמן – <a href="{ENC_PAGE[4:]}#dungeon">בדף ההיתקלויות</a>; המפלצות – '
+                '<a href="monsters.html">בדף המפלצות</a>.')
     return [("roll", "הגלגול", roll), ("history", "גלגולים קודמים", history), ("how", "איך זה מגלגל", how)]
 
 
@@ -3606,6 +3800,23 @@ button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
 .tr-kind { color:var(--muted); }
 .tr-notes { display:block; color:var(--muted); font-size:.9rem; }
 @media print { .tr-letters, .tr-letters + .npc-ctl, .tr-letters + .npc-ctl + .note, #history { display:none; } }
+/* Encounter roller (encounterroll.js) */
+.er-where { display:flex; gap:0; margin:.4rem 0 .6rem; }
+.er-where button { font:inherit; font-weight:700; padding:.3rem 1rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.er-where button + button { border-inline-start:0; }
+.er-where button:hover { background:var(--hover); }
+.er-where button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label[hidden] { display:none; }
+.er-res .tr-total { color:var(--muted); font-size:.9rem; }
+.er-res .facts { margin-bottom:.8rem; }
+.er-react { margin:0; padding-inline-start:1.2rem; }
+.er-end { margin:.2rem 0 0; font-weight:700; }
+.er-again { margin-top:.4rem; }
+.er-sum { margin-top:.5rem; }
+.er-sum summary { cursor:pointer; color:var(--accent); }
+.er-sum p { margin:.3rem 0 0; }
+@media print { .er-where, .er-where + .npc-ctl, .er-where + .npc-ctl + .note, .er-again, #history { display:none; } }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
 .npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
@@ -3667,7 +3878,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # also listed under their chapter, and shown as a folder at the top of the menu.
-TOOLS = [(TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE),
+TOOLS = [(EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE),
          ("sheets/spell-cards.html", "קלפי לחשים"), ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך")]
 
@@ -3682,7 +3893,7 @@ MENU = [
     ("ch4", "פרק 4 · ציוד", [("ref/equipment.html", "ציוד ומחירים"), (WA_PAGE, WA_TITLE)]),
     ("ch5", CH5, [(MASTERY_PAGE, MASTERY_TITLE), (SKILLS_PAGE, SKILLS_TITLE)]),
     ("ch6", CH6, [(MOVE_PAGE, MOVE_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE)]),
-    ("ch7", "פרק 7 · היתקלות והתחמקות", [(ENC_PAGE, ENC_TITLE)]),
+    ("ch7", "פרק 7 · היתקלות והתחמקות", [(ENC_PAGE, ENC_TITLE), (EROLL_PAGE, EROLL_TITLE)]),
     ("ch8", "פרק 8 · קרב", [(COMBAT_PAGE, COMBAT_TITLE)]),
     ("ch9", "פרק 9 · קרב המוני", [(WAR_PAGE, WAR_TITLE), ("sheets/army.html", "דף הצבא"), (SIEGE_PAGE, SIEGE_TITLE)]),
     ("ch10", CH10, [(XP_PAGE, XP_TITLE)]),
@@ -4037,6 +4248,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 "סוגים A–V · אבני חן · תכשיטים · אוצר מיוחד · פדייה", "דף אחד")
     troll = (TROLL_PAGE, TROLL_TITLE, "Treasure Roller", TROLL_LEAD,
              "סוגים A–V · מטבעות · אבני חן · תכשיטים · אוצר מיוחד · חפצי קסם עם קישורים", "מחולל")
+    eroll = (EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EROLL_LEAD,
+             "רמת מבוך או סוג שטח · מפלצת · מספר · מרחק · הפתעה · תגובה · נתונים וקישור", "מחולל")
     npcgen = (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
               "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
@@ -4050,7 +4263,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("ch5", CH5, lst([mastery, skills])),
         ("ch6", CH6, lst([movement]) + note("מחשבון: מה הדמות נושאת, כמה זה שוקל ובאיזו מהירות היא נעה.")
          + lst([enccalc])),
-        ("ch7", "פרק 7 · היתקלות והתחמקות", lst([encounters])),
+        ("ch7", "פרק 7 · היתקלות והתחמקות", lst([encounters])
+         + note("מגלגלים היתקלות אקראית לפי רמת המבוך או סוג השטח, עם נתוני המפלצת.") + lst([eroll])),
         ("ch8", "פרק 8 · קרב", lst([combat])),
         ("ch9", "פרק 9 · קרב המוני", lst([war]) + note("דף מחושב: הדירוגים מתעדכנים תוך כדי הקלדה.") + lst([rulers["sheets/army.html"]]) + lst([siege])),
         ("ch10", CH10, lst([experience])),
@@ -4076,7 +4290,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", "כלים",
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר; כל אחד מופיע גם בפרק שלו.")
-         + lst([troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
+         + lst([eroll, troll, npcgen, enccalc, rulers["sheets/spell-cards.html"], rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])),
         ("extras", EXTRAS,
          note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ודפי הדמות.")
@@ -4149,6 +4363,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))
+    pages.append((EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EXTRAS, EROLL_LEAD, eroll_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
