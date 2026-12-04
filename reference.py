@@ -35,6 +35,7 @@ import variant_rules as VR
 import planes as PL
 import world as WO
 import gaz_karameikos as GK
+import gaz_ylaruam as GY
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1503,7 +1504,7 @@ def world_sections():
     return prose_sections(WO.SECTIONS, note(PROSE_NOTE) + note(
         'הנספח לא נותן לוח שנה. את החודשים והימים של העולם המוכר, ומעקב אחרי התאריך של המערכה – '
         '<a href="calendar.html">בלוח השנה</a>. סיכום של הרשומון על קרמאיקוס (GAZ1) – '
-        f'<a href="karameikos.html">{GK_TITLE}</a>.'))
+        f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1534,6 +1535,29 @@ def gk_sections():
 
 def gk_rows():
     return prose_rows(GK.SECTIONS, GK_PAGE, GK_TITLE)
+
+
+GY_PAGE, GY_TITLE = "ref/ylaruam.html", "אמירויות ילארום"
+GY_LINKS = ProseLinks(calendar="calendar.html", world="world.html#ylaruam", adventures="adventures.html",
+                      strongholds="strongholds.html", dervishes="#dervishes", storytelling="#storytelling",
+                      **{"detect-water": "#detect-water", "truthtelling": "#truthtelling",
+                         "know-destiny": "#know-destiny", "shift-sand": "#shift-sand"})
+
+
+def gy_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GY_LINKS
+    try:
+        return prose_sections(GY.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ2, <span lang=\"en\" dir=\"ltr\">The Emirates of "
+            "Ylaruam</span> (TSR 9194, Ken Rolston, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gy_rows():
+    return prose_rows(GY.SECTIONS, GY_PAGE, GY_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4418,7 +4442,7 @@ MENU = [
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
-                        (GK_PAGE, GK_TITLE)]),
+                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE)]),
 ]
 
 
@@ -4622,6 +4646,7 @@ def search_index(pages, extra):
     rows += planes_rows()
     rows += world_rows()
     rows += gk_rows()
+    rows += gy_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4820,6 +4845,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד"),
                 (GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GK.LEAD,
                  "היסטוריה · דמות מקרמאיקוס · תארים · חוק ועונשים · כנסיות · צבא · ערים · דמויות · הרפתקאות",
+                 "דף אחד"),
+                (GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", GY.LEAD,
+                 "אל־כאלים · לחשי כוהנים · דרווישים · כבוד ומנהגים · חוק · רכיבה, חום וסיפורים · קירקוק · הרפתקאות",
                  "דף אחד")])),
     ]
 
@@ -4885,6 +4913,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     pages.append((TI_PAGE, TI_TITLE, "Level Titles", EXTRAS, TI.LEAD, title_sections()))
     pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", EXTRAS, GK.LEAD, gk_sections()))
+    pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", EXTRAS, GY.LEAD, gy_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

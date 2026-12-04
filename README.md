@@ -228,6 +228,22 @@ PNGs are committed. The same icon is the browser tab's favicon.
   and distances converted to metric and rounded. The calendar days and holidays are on `ref/calendar.html`, not
   repeated. The world page links here from its intro. The other Gazetteers (except GAZ10) are in the owner's Drive
   folder and can be read with `tools/book.py` (`gaz2` … `gaz14`).
+- `ref/ylaruam.html` (addition, data in `data/gaz_ylaruam.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ2 *The Emirates of Ylaruam* (TSR 9194, Ken Rolston, 1987), built like the Karameikos page. In full:
+  the noble titles, the crimes and sentences, the poll tax, the four special cleric spells, the dervishes (desert
+  druids) with their spell list and Shift Sand, the riding rating, travel rates, heat exhaustion, honor XP,
+  storytelling, the Alasiyan steeds, legend lore, the feast at Bayt Saddam and Yasir's brigands. Condensed: history
+  and what really happened, the six emirates (area converted to km²), climate and terrain, peoples, economy, Al-Kalim
+  and the Eternal Truth, the Military Orders, society and honor, courtesy, government and the voucheries, foreign
+  relations, what everyone knows, name and tribe lists, the village of Kirkuk (map key, NPCs, Barimoor, scenario
+  ideas), campaign advice, the monster list with links, fabled treasures and adventure tales. DM-only parts are marked
+  "למנחה". The book has no text layer; everything was read from page images. The page lists where GAZ2 and the RC
+  disagree (magic is forbidden in the RC, a regulated craft in GAZ2; malik = duke or archduke; how the sultan is
+  chosen). Interpretations, also on the page: Know Destiny is a 3rd-level spell (the book gives no level; it sits
+  with the 3rd-level spell, replaces one and is 3rd level on the dervish list, but characters get it at 6th level,
+  when a cleric first casts 3rd-level spells); Poetic Inspiration replaces Bless (the book names no lost spell);
+  storytelling results 51-59 count as tedious (the chart has a gap). Signs are written before the number as
+  elsewhere on the site.
 
 | Class | Pages |
 |---|---|
@@ -670,7 +686,8 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py` holds the GAZ1 summary in the prose block format of `data/world.py`.
+- `data/gaz_karameikos.py` and `data/gaz_ylaruam.py` hold the GAZ1 and GAZ2 summaries in the prose block format of
+  `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
 - `sheet.css` is the stylesheet of the Basic Fantasy Hebrew sheets (`bfrpg/printable-sheets`), with a few additions at the end.
