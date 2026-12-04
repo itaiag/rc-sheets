@@ -458,6 +458,7 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 .ref.dense table { font-size: .74em; }
 .ref.dense td { height: 1.3em; }
 .ref tbody tr.rank td.lv { color: var(--rule); }
+.ref td.title { text-align: start; font-size: .92em; font-weight: 600; padding-inline: .3em .5em; }
 .ref .turn-table td { font-weight: 600; }
 .ref .turn-table th.undead { white-space: nowrap; }
 .thac0-note { font-size: .78em; color: var(--rule); }

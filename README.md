@@ -213,6 +213,9 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Manual only (no English Expert book was at hand). Above 9th level the books write "<9th-level title> בדרגה N".
   Fixes: the fighter table's "מירמידין" and the halfling table's "רב גבורים" are written מירמידון / רב גיבורים,
   as in the other tables. Druid, mystic and the name-level fighter choices have no titles in any book.
+  The character sheets' level tables carry the same titles in a "תואר" column (`make_sheets.level_title()`):
+  the title up to 9th level (8th for the halfling), then a ditto mark (״) on the higher levels, empty on attack rank rows;
+  druid and mystic sheets have no column.
 - `ref/karameikos.html` (addition, data in `data/gaz_karameikos.py`): **not from the RC**. A Hebrew summary of the
   Gazetteer GAZ1 *The Grand Duchy of Karameikos* (TSR 9193, Aaron Allston, 1987), in our own words, not a
   translation: the play tables and rules are given in full (family standing, Traladaran or Thyatian, home town,

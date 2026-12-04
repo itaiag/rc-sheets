@@ -20,6 +20,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "data"))
 import spells as SP  # noqa: E402
 import tables as T  # noqa: E402
+import titles as TI  # noqa: E402
 import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
@@ -663,14 +664,31 @@ def page_one(cfg, total):
 
 # ---------------------------------------------------------------- reference pages
 
+# BECMI level titles (data/titles.py, an addition: the RC has none), by sheet key. Druid and mystic have none.
+TITLES = {cid: {lv: t for lv, t, _ in rows} | {"top": top}
+          for cid, _, _, top, _, rows, _ in TI.CLASSES}
+
+
+def level_title(cfg, r):
+    """The title for a row of the level table: the book's title up to 9th level (8th for the halfling), then
+    a ditto mark up to the Expert booklet's top level ("לורד בדרגה 12"); nothing on attack rank rows."""
+    t = TITLES.get({"mu": "magic-user"}.get(cfg["key"], cfg["key"]))
+    if not t or r.get("is_rank") or not r["level"]:
+        return ""
+    lv = int(r["level"])
+    return t.get(lv) or ("״" if lv < 37 else "")
+
+
 def progression_table(cfg):
     levels = cfg["levels"]
+    titled = {"mu": "magic-user"}.get(cfg["key"], cfg["key"]) in TITLES
     n_sp = cfg.get("spell_levels", 0)
     rank = cfg["key"] == "dwarf" or cfg.get("ranks")
     ex_head, ex_cols = cfg.get("extra", ((), None))
     aac = cfg.get("aac")
     attack = "תוסף<br>התקפה" if aac else "THAC0"
-    head1 = ("<tr><th rowspan=2>דרגה</th>" + ("<th rowspan=2>דרגת<br>התקפה</th>" if rank else "")
+    head1 = ("<tr><th rowspan=2>דרגה</th>" + ("<th rowspan=2>תואר</th>" if titled else "")
+             + ("<th rowspan=2>דרגת<br>התקפה</th>" if rank else "")
              + f"<th rowspan=2>נקודות ניסיון</th><th rowspan=2>קוביות<br>פגיעה</th><th rowspan=2>{attack}</th>"
              + '<th class="grp sep" colspan=5>גלגולי הצלה</th>'
              + (f'<th class="grp sep" colspan={n_sp}>לחשים ביום, לפי עוצמה</th>' if n_sp else "")
@@ -683,7 +701,9 @@ def progression_table(cfg):
         sp = r.get("spells") or []
         sp_cells = "".join(f'<td{" class=sep" if i == 0 else ""}>{sp[i] if i < len(sp) else "–"}</td>' for i in range(n_sp))
         cls = ' class="rank"' if r.get("is_rank") else ""
-        body += (f'<tr{cls}><td class="lv">{r["level"]}</td>' + (f'<td class="lv">{r["rank"]}</td>' if rank else "")
+        body += (f'<tr{cls}><td class="lv">{r["level"]}</td>'
+                 + (f'<td class="title">{level_title(cfg, r)}</td>' if titled else "")
+                 + (f'<td class="lv">{r["rank"]}</td>' if rank else "")
                  + f'<td>{r["xp"]}</td><td>{dice(r["hd"])}</td>'
                  + (f'<td>{attack_bonus(r)}</td>' if aac else f'<td>{r["thac0"]}</td>')
                  + "".join(f'<td{" class=sep" if i == 0 else ""}>{s}</td>' for i, s in enumerate(r["saves"]))
