@@ -34,6 +34,7 @@ import monster_variants as MV_
 import variant_rules as VR
 import planes as PL
 import world as WO
+import gaz_karameikos as GK
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1501,7 +1502,8 @@ def planes_sections():
 def world_sections():
     return prose_sections(WO.SECTIONS, note(PROSE_NOTE) + note(
         'הנספח לא נותן לוח שנה. את החודשים והימים של העולם המוכר, ומעקב אחרי התאריך של המערכה – '
-        '<a href="calendar.html">בלוח השנה</a>.'))
+        '<a href="calendar.html">בלוח השנה</a>. סיכום של הרשומון על קרמאיקוס (GAZ1) – '
+        f'<a href="karameikos.html">{GK_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1510,6 +1512,28 @@ def planes_rows():
 
 def world_rows():
     return prose_rows(WO.SECTIONS, WORLD_PAGE, WORLD_TITLE)
+
+
+# ---------------------------------------------------------------- Gazetteers (additions, not from the RC)
+GK_PAGE, GK_TITLE = "ref/karameikos.html", "הדוכסות הגדולה של קרמאיקוס"
+GK_LINKS = ProseLinks(calendar="calendar.html", world="world.html#karameikos", skills="skills.html",
+                      war="war-machine.html", adventures="adventures.html", nosferatu="#nosferatu")
+
+
+def gk_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GK_LINKS
+    try:
+        return prose_sections(GK.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ1, <span lang=\"en\" dir=\"ltr\">The Grand Duchy of "
+            "Karameikos</span> (TSR 9193, Aaron Allston, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gk_rows():
+    return prose_rows(GK.SECTIONS, GK_PAGE, GK_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4393,7 +4417,8 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
+                        (GK_PAGE, GK_TITLE)]),
 ]
 
 
@@ -4596,6 +4621,7 @@ def search_index(pages, extra):
     rows += variant_rule_rows()
     rows += planes_rows()
     rows += world_rows()
+    rows += gk_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4783,7 +4809,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 f'ותוסף התקפה (<a href="{AAC_PAGE}">{AAC_TITLE}</a>). מה שמוקלד משותף לשניהם.')
          + sheet_list(character_rows, aac_rows) + HOWTO),
         ("extras", EXTRAS,
-         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו.")
+         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, וסיכומים של ספרים אחרים על העולם.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
@@ -4791,7 +4817,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
                  "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
                 (TI_PAGE, TI_TITLE, "Level Titles", TI.LEAD,
-                 "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד")])),
+                 "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד"),
+                (GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GK.LEAD,
+                 "היסטוריה · דמות מקרמאיקוס · תארים · חוק ועונשים · כנסיות · צבא · ערים · דמויות · הרפתקאות",
+                 "דף אחד")])),
     ]
 
 
@@ -4855,6 +4884,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((CAL_PAGE, CAL_TITLE, "Known World Calendar", EXTRAS, CAL_LEAD, cal_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     pages.append((TI_PAGE, TI_TITLE, "Level Titles", EXTRAS, TI.LEAD, title_sections()))
+    pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", EXTRAS, GK.LEAD, gk_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

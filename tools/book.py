@@ -5,7 +5,8 @@
     python tools/book.py page  he 117 118                       # full text of those pages
     python tools/book.py image he 117 [zoom]                    # render to tools/out/he-117.png, then look at it
 
-`he` = אוגדן-הכללים.pdf (Hebrew edition), `en` = Rules-Cyclopedia.pdf (TSR 1071).
+`he` = אוגדן-הכללים.pdf (Hebrew edition), `en` = Rules-Cyclopedia.pdf (TSR 1071), `gaz1` … `gaz14` = the
+Gazetteers in the owner's Drive folder (see GAZ_DIR; GAZ10 is missing).
 Page arguments are 0-based PDF indexes. In the Hebrew PDF the index equals the printed page number
 (index 141 shows "141" in the footer); check the footer on the rendered image when it matters.
 
@@ -24,6 +25,11 @@ pymupdf.TOOLS.mupdf_display_errors(False)  # the English PDF spams harmless cont
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOOKS = {"he": ROOT / "אוגדן-הכללים.pdf", "en": ROOT / "Rules-Cyclopedia.pdf"}
+# The Gazetteers (GAZ1-GAZ14, English, OCR with many misread letters) stay in the owner's Drive folder:
+# `gaz1` … `gaz14` open "GAZ01 - …pdf" … there. PDF index 1 is the book's printed page 1 for GAZ1.
+GAZ_DIR = pathlib.Path(r"G:\My Drive\Books\RPG\Dungeons & Dragons BECMI Edition\Gazetteers")
+for _p in GAZ_DIR.glob("GAZ*.pdf") if GAZ_DIR.exists() else []:
+    BOOKS["gaz" + str(int(_p.name[3:5]))] = _p
 
 
 def lines(doc, lang, i):
@@ -41,7 +47,7 @@ def main(cmd, lang, *args):
     elif cmd == "page":
         for a in args:
             text = "\n".join(lines(doc, lang, int(a)))
-            if lang == "en":
+            if lang != "he":
                 text = re.sub(r"-\n", "", text)
             print(f"===== {lang} {a}\n{text}")
     elif cmd == "image":

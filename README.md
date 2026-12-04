@@ -213,6 +213,18 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Manual only (no English Expert book was at hand). Above 9th level the books write "<9th-level title> בדרגה N".
   Fixes: the fighter table's "מירמידין" and the halfling table's "רב גבורים" are written מירמידון / רב גיבורים,
   as in the other tables. Druid, mystic and the name-level fighter choices have no titles in any book.
+- `ref/karameikos.html` (addition, data in `data/gaz_karameikos.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ1 *The Grand Duchy of Karameikos* (TSR 9193, Aaron Allston, 1987), in our own words, not a
+  translation: the play tables and rules are given in full (family standing, Traladaran or Thyatian, home town,
+  demihuman backgrounds, the Magicians' Guild spell list, noble ranks and how to climb them, crimes and punishments,
+  trials and rights, the army in War Machine terms, the Chevall and the Nosferatu), the rest condensed (history, the
+  Song of King Halav and what really happened, peoples, the Shearing, churches, the Order of the Griffon, guilds,
+  dress, economy and coins, the land, every town, about 40 characters with a line on how each enters a campaign,
+  where the RC monsters live, adventure ideas by level). Secrets are marked "למנחה". Names follow `data/world.py`
+  and `data/thyatian_calendar.py`, spell and monster names the Hebrew RC; others are our transliteration. Heights
+  and distances converted to metric and rounded. The calendar days and holidays are on `ref/calendar.html`, not
+  repeated. The world page links here from its intro. The other Gazetteers (except GAZ10) are in the owner's Drive
+  folder and can be read with `tools/book.py` (`gaz2` … `gaz14`).
 
 | Class | Pages |
 |---|---|
@@ -655,6 +667,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
+- `data/gaz_karameikos.py` holds the GAZ1 summary in the prose block format of `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
 - `sheet.css` is the stylesheet of the Basic Fantasy Hebrew sheets (`bfrpg/printable-sheets`), with a few additions at the end.
