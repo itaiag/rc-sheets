@@ -206,6 +206,13 @@ PNGs are committed. The same icon is the browser tab's favicon.
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
   summary of our own. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
+- `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
+  dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
+  Hebrew from the Mitzuv editions: the Basic Player's Manual (levels 1-3, p. 30) and the Expert players' booklet
+  "החוברת למתקדם" (levels 1-14, pp. 4, 10, 17-19); English names for levels 1-3 from the English Basic Player's
+  Manual only (no English Expert book was at hand). Above 9th level the books write "<9th-level title> בדרגה N".
+  Fixes: the fighter table's "מירמידין" and the halfling table's "רב גבורים" are written מירמידון / רב גיבורים,
+  as in the other tables. Druid, mystic and the name-level fighter choices have no titles in any book.
 
 | Class | Pages |
 |---|---|

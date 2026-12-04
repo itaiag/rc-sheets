@@ -13,6 +13,7 @@ import re
 
 import offline
 import adventures as ADV
+import titles as TI
 import ascending_ac as AAC
 import thief_options as TO
 import npc_generator as NG
@@ -2107,6 +2108,56 @@ def adventure_sections():
 def adventure_rows():
     return [[f"{c} · {e}", e, ADV_TITLE, f"{ADV_PAGE}#{sid}", f"{t or ''} דרגות {lv}, {y}. {s}"]
             for sid, _, rows in ADV.SETS for c, e, lv, y, t, _, s in rows]
+
+
+TI_PAGE, TI_TITLE = "ref/titles.html", "תארי דרגות"
+
+
+def title_sections():
+    """Level titles of the BECMI books by class (data/titles.py): an overview, a table per class, notes."""
+    def name(t):
+        return fix(t)
+
+    classes = TI.CLASSES
+    over = []
+    for lv in range(1, 10):
+        cells = []
+        for _, _, _, top, _, rows, _ in classes:
+            t = next((t for l, t, _ in rows if l == lv), None)
+            cells.append(name(t) if t else "—")
+        over.append([str(lv)] + cells)
+    def span(top):
+        return "10" if top == 10 else f"10–{top}"
+
+    over.append([fix("10 ומעלה"), *[fix(f"{rows[-1][1]} בדרגה {span(top)}") if top > rows[-1][0] else "—"
+                                    for _, _, _, top, _, rows, _ in classes]])
+    head = ["דרגה"] + [f'<a href="#{cid}">{he}</a>' for cid, he, *_ in classes]
+    out = [("about", "על התארים", "".join(f"<p>{fix(p)}</p>" for p in TI.INTRO)),
+           ("all", "כל המקצועות", table(head, over, "rolltbl wide", ["n"] + [""] * len(classes))
+            + note("מעבר לדרגה 9 התואר הוא תואר דרגה 9 עם הדרגה: «לורד בדרגה 12». הדרגות הן עד המקסימום של "
+                   "החוברת למתקדם; הזוטון נעצר בדרגה 8."))]
+    for cid, he, page, top, src, rows, extra in classes:
+        body = [[str(l), f"<b>{name(t)}</b>",
+                 f'<span lang="en" dir="ltr">{html.escape(en)}</span>' if en else "—"] for l, t, en in rows]
+        if top > rows[-1][0]:
+            body.append([fix(span(top)), fix(f"{rows[-1][1]} בדרגה {span(top)}"), "—"])
+        text = (table(["דרגה", "תואר", "באנגלית"], body, "rolltbl narrow", ["n", "", ""])
+                + (f"<p>{fix(extra)}</p>" if extra else "")
+                + f'<p class="note">החוברת למתקדם, עמ׳ {src}. המקצוע באוגדן: <a href="{page[4:]}">{he}</a>.</p>')
+        out.append((cid, he, text))
+    out.append(("notes", "הערות", '<dl class="rules">' + "".join(
+        f"<dt>{fix(k)}</dt><dd>{fix(v)}</dd>" for k, v in TI.NOTES) + "</dl>"
+        + note('תארי האצולה של אוגדן הכללים – <a href="strongholds.html#titles">בדף המבצרים</a>.')))
+    out.append(("sources", "מקורות", bullets([
+        "מבוכים ודרקונים – מדריך לשחקן המתחיל (מיצוב), עמ׳ 30: דרגות 1–3 של כל המקצועות.",
+        "מבוכים ודרקונים – החוברת למתקדם (מיצוב), עמ׳ 3 (תארים), 4, 10, 17, 18, 19: דרגות 1–14.",
+        "Dungeons & Dragons Basic Set, Player's Manual (TSR, 1983): השמות האנגליים של דרגות 1–3."])))
+    return out
+
+
+def title_rows():
+    return [[f"{TI_TITLE} · {he}", "Level titles", TI_TITLE, f"{TI_PAGE}#{cid}",
+             " · ".join(f"{l} {t}" for l, t, _ in rows)] for cid, he, _, _, _, rows, _ in TI.CLASSES]
 
 
 TO_PAGE, TO_TITLE = "ref/thief-options.html", "חיזוק הגנב"
@@ -4342,7 +4393,7 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE)]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
 ]
 
 
@@ -4548,6 +4599,7 @@ def search_index(pages, extra):
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
+    rows += title_rows()
     rows += campaign_rows()
     rows += weapons_armor_rows()
     rows += siege_rows()
@@ -4737,7 +4789,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
-                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד")])),
+                 "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
+                (TI_PAGE, TI_TITLE, "Level Titles", TI.LEAD,
+                 "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד")])),
     ]
 
 
@@ -4800,6 +4854,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((EROLL_PAGE, EROLL_TITLE, "Encounter Roller", EXTRAS, EROLL_LEAD, eroll_sections()))
     pages.append((CAL_PAGE, CAL_TITLE, "Known World Calendar", EXTRAS, CAL_LEAD, cal_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
+    pages.append((TI_PAGE, TI_TITLE, "Level Titles", EXTRAS, TI.LEAD, title_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
