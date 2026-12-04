@@ -6,7 +6,7 @@ description: Build a Hebrew summary page of a Known World Gazetteer (GAZ1-GAZ14)
 # A Gazetteer summary page
 
 Done so far: GAZ1 Karameikos (`data/gaz_karameikos.py`), GAZ2 Ylaruam (`data/gaz_ylaruam.py`), GAZ3 Glantri
-(`data/gaz_glantri.py`). Read the newest of them before starting: it is the model to copy. The general rules in
+(`data/gaz_glantri.py`), GAZ4 Ierendi (`data/gaz_ierendi.py`). Read the newest of them before starting: it is the model to copy. The general rules in
 `AGENTS.md` (terminology, bidi, sources, publishing) all apply; this is the Gazetteer-specific part.
 
 ## What the owner wants

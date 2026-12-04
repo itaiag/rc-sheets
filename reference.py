@@ -37,6 +37,7 @@ import world as WO
 import gaz_karameikos as GK
 import gaz_ylaruam as GY
 import gaz_glantri as GL
+import gaz_ierendi as GI
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1506,7 +1507,8 @@ def world_sections():
         'הנספח לא נותן לוח שנה. את החודשים והימים של העולם המוכר, ומעקב אחרי התאריך של המערכה – '
         '<a href="calendar.html">בלוח השנה</a>. סיכום של הרשומון על קרמאיקוס (GAZ1) – '
         f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>; '
-        f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>.'))
+        f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>; '
+        f'על אירנדי (GAZ4) – <a href="ierendi.html">{GI_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1586,6 +1588,39 @@ def gl_sections():
 
 def gl_rows():
     return prose_rows(GL.SECTIONS, GL_PAGE, GL_TITLE)
+
+
+GI_PAGE, GI_TITLE = "ref/ierendi.html", "ממלכת אירנדי"
+GI_LINKS = ProseLinks(calendar="calendar.html", world="world.html#kingdom-of-ierendi", adventures="adventures.html",
+                      war="war-machine.html", br="war-machine.html#br", **{"troop-class": "war-machine.html#troop-class"},
+                      naval="combat.html#naval", ships="equipment.html#water", money="equipment.html#money",
+                      encumbrance="equipment.html#encumbrance", swimming="movement.html#water",
+                      weather="movement.html#water", elemental="planes.html#elemental",
+                      ethereal="planes.html#ethereal", malpheggi="world.html#malpheggi-swamp",
+                      thanegioth="world.html#thanegioth-archipelago", nithians="ylaruam.html#p-nithians",
+                      ylaruam="ylaruam.html", glantri="glantri.html", elementalists="glantri.html#elementalists",
+                      belcadiz="glantri.html#h-alhambra", scrutina="glantri.html#people",
+                      **{"al-kalim": "ylaruam.html#al-kalim", "black-eagle": "karameikos.html#c-black-eagle"},
+                      **{k: "#" + k for k in ("rc", "breakwater", "chance", "fireship", "fireships", "military",
+                                              "north-wall", "treasure", "ierendi-island", "safari", "alcove",
+                                              "utter", "white", "roister", "aloysius", "elegy", "fletcher",
+                                              "honor")})
+
+
+def gi_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GI_LINKS
+    try:
+        return prose_sections(GI.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ4, <span lang=\"en\" dir=\"ltr\">The Kingdom "
+            "of Ierendi</span> (TSR 9215, Anne Gray McCready, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gi_rows():
+    return prose_rows(GI.SECTIONS, GI_PAGE, GI_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4471,7 +4506,8 @@ MENU = [
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
-                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE)]),
+                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE),
+                        (GI_PAGE, GI_TITLE)]),
 ]
 
 
@@ -4677,6 +4713,7 @@ def search_index(pages, extra):
     rows += gk_rows()
     rows += gy_rows()
     rows += gl_rows()
+    rows += gi_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4881,7 +4918,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "דף אחד"),
                 (GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", GL.LEAD,
                  "בתי הנסיכים · גילדות · העיר · חוקים ורישיונות · חגים · בית הספר לקסם · מחקר וכישוף · שבע המלאכות "
-                 "הסודיות · סוד הקרינה · הרפתקאות", "דף אחד")])),
+                 "הסודיות · סוד הקרינה · הרפתקאות", "דף אחד"),
+                (GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", GI.LEAD,
+                 "האיים · השלטון והחוק · כלכלה · חגים ומנהגים · דת · הצבא והצי · קרבות ים · העיר אירנדי · "
+                 "ספארי והזירות · הונור · הרפתקאות · עלון התיירות", "דף אחד")])),
     ]
 
 
@@ -4948,6 +4988,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", EXTRAS, GK.LEAD, gk_sections()))
     pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", EXTRAS, GY.LEAD, gy_sections()))
     pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", EXTRAS, GL.LEAD, gl_sections()))
+    pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", EXTRAS, GI.LEAD, gi_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

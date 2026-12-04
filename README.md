@@ -266,6 +266,27 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Interpretations: the Imp is "שדונון" (the RC uses "שד" for the Haunt); Summon Radiance keeps the book's 90 miles
   for a marquis although the steps are otherwise 24 miles; the manikin bonus keeps the book's "maximum 12%"; the
   Nosferatu links to the Karameikos page instead of being repeated.
+- `ref/ierendi.html` (addition, data in `data/gaz_ierendi.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ4 *The Kingdom of Ierendi* (TSR 9215, Anne Gray McCready, 1987), built like the other Gazetteer
+  pages. No Hebrew edition of GAZ4 was published. In full: the islands table (area in km²), the government and its
+  departments, letters of marque, taxes, the crimes and punishments table and the courts, the coins, the three
+  holidays, the navy and the Guard (War Machine BR and troop class), the naval battle rules from the DM pull-out
+  (ship values, modifiers, movement, combat result table, damage, morale, recovery, building costs, the ports table,
+  the armored fireship and the twelve-entry chance table), the breakwater, the Safari Island licences and both
+  adventure-park arenas, the Whitenight druids, the ether weird and birch dove, the Makai magics Doze and Mau-mau
+  Bane, and the Honor Island patrols. Condensed: history and the true history, geography, economy, society, religion,
+  the Hall of Fame, the city and every island, about twenty-five adventures and the players' travel brochure. DM-only
+  parts are marked "למנחה". The page lists where GAZ4 and the RC disagree (the coral palace is orange, not white;
+  the lizard men and the Nithians) and where GAZ4 contradicts itself (the first settlement in 500 or 570, the
+  Kikianu eruption in 2000 BC or the second century BC with four or three islands, the timeline's 1700 and 1720 BC
+  in reverse order, three names for one interior office, Utter's insects, "humans only" in the Tournament, Port
+  Siers destroyed in 786 yet the naval academy's harbour, the overlapping Whitenight druid levels, the white apes
+  with snow ape stats). Interpretations: the chance table is rolled on 1d12 (the book gives no die); ship movement
+  in hexes is our computation (the RC speed in feet per round / 20, rounded down, at sail speed); a 200' hex is 60
+  m; "damage" on the damage belts means the character's hit points; Days of Right is "ימי הצדיק"; the Department of
+  the Interior and of Internal Affairs are one office, משרד הפנים; Doze affects one person per slice; Mau-mau Bane's
+  cure is permanent and the area stays clear for one day; the "Observations from the Crater Rim" chart is not
+  printed in our copy.
 
 | Class | Pages |
 |---|---|
@@ -708,7 +729,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py` and `data/gaz_glantri.py` hold the GAZ1, GAZ2 and GAZ3 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py` and `data/gaz_ierendi.py` hold the GAZ1, GAZ2, GAZ3 and GAZ4 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
