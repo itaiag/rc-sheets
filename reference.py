@@ -2942,7 +2942,7 @@ def cal_data():
         "water": [list(span(r)) + [he, rich(t)] for r, he, t in MV.WATER],
         "natural": [[he, en, c, dis] for en, he, c, dis in CAL.NATURAL],
         "unnatural": [[he, en, c, False] for en, he, c in CAL.UNNATURAL],
-        "holidays": [[m, d1, d2, he, list(ns), cal_who(ns, who), fix(t), k]
+        "holidays": [[m, d1, d2, he, list(ns), cal_who(ns, who), cal_link(t), k]
                      for m, d1, d2, he, ns, who, t, k in CAL.HOLIDAYS],
         "nations": CAL.NATIONS, "defNat": CAL.DEFAULT_NATIONS,
         "hkinds": CAL.HOLIDAY_KINDS,
@@ -2957,11 +2957,12 @@ def cal_who(nations, who):
     return who or ", ".join(names[n] for n in nations)
 
 
-CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics"}
+CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics",
+             "red-moon": "glantri.html#red-moon"}
 
 
 def cal_link(text):
-    """«label|key» links in the full moon rules: a key from CAL_LINKS, or m:English for a monster."""
+    """«label|key» links in the full moon rules and holidays: a key from CAL_LINKS, or m:English for a monster."""
     def one(m):
         label, key = m.group(1), m.group(2)
         href = "monsters.html#" + mslug(key[2:]) if key.startswith("m:") else CAL_LINKS[key]

@@ -167,8 +167,13 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Mystara, with descriptions only where the almanac's text is quoted (Mystaran Adventures, Nuwmont to mid-Thaumont);
   later festivals have a translated name and date, no made-up description. "חגים של…" picks the nations shown
   (Karameikos and worldwide by default; saved as `nat`); a festival of several days shows on every day and is
-  announced on its first. Differences between the sources (Thyatian shipping season Vatermont 25 or 28; Glantri's
-  Spring Break 8-14 or maybe 14-16 Thaumont; the Great Horse Fair has no nation) are listed on the page. No
+  announced on its first. Glantri's festivals are described from GAZ3 (pp. 52-57), which also adds the ones the
+  almanac lacks: the four tax days, the Night of the Red Moon (linked to the Glantri page), Feria de Toros,
+  Kronfeest, Raising the Walls, Necromantia, the Boldavian Procession, Alexander's Day and the Bells of Doom; the
+  almanac's "Day of the Procession" is GAZ3's army parade. Differences between the sources (Thyatian shipping
+  season Vatermont 25 or 28; Glantri's Spring Break 8-14 or maybe 14-16 Thaumont, Nuwmont 14 in GAZ3; Night of
+  Fire Klarmont 28, Ambyrmont 26 in GAZ3; Ice Games Kaldmont 14-15, Eirmont 14 in GAZ3; the Great Horse Fair has no
+  nation) are listed on the page; the almanac's dates are kept and GAZ3's are given in the descriptions. No
   holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
