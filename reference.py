@@ -36,6 +36,7 @@ import planes as PL
 import world as WO
 import gaz_karameikos as GK
 import gaz_ylaruam as GY
+import gaz_glantri as GL
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1504,7 +1505,8 @@ def world_sections():
     return prose_sections(WO.SECTIONS, note(PROSE_NOTE) + note(
         'הנספח לא נותן לוח שנה. את החודשים והימים של העולם המוכר, ומעקב אחרי התאריך של המערכה – '
         '<a href="calendar.html">בלוח השנה</a>. סיכום של הרשומון על קרמאיקוס (GAZ1) – '
-        f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>.'))
+        f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>; '
+        f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1558,6 +1560,32 @@ def gy_sections():
 
 def gy_rows():
     return prose_rows(GY.SECTIONS, GY_PAGE, GY_TITLE)
+
+
+GL_PAGE, GL_TITLE = "ref/glantri.html", "נסיכויות גלאנטרי"
+GL_LINKS = ProseLinks(calendar="calendar.html", world="world.html#glantri", adventures="adventures.html",
+                      strongholds="strongholds.html", war="war-machine.html", making="magic-making.html#making",
+                      nosferatu="karameikos.html#nosferatu",
+                      **{k: "#" + k for k in ("crafts", "graduation", "guilds", "holidays", "laws", "manikin",
+                                              "offices", "people", "red-moon", "thugs", "h-alhambra", "h-crownguard",
+                                              "h-ellerovyn", "h-igorov", "h-linden", "h-ritterburg", "h-silverston",
+                                              "h-singhabad", "h-sirecchia", "h-sylaire")})
+
+
+def gl_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GL_LINKS
+    try:
+        return prose_sections(GL.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ3, <span lang=\"en\" dir=\"ltr\">The Principalities "
+            "of Glantri</span> (TSR 9208, Bruce Heard, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gl_rows():
+    return prose_rows(GL.SECTIONS, GL_PAGE, GL_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4442,7 +4470,7 @@ MENU = [
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
-                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE)]),
+                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE)]),
 ]
 
 
@@ -4647,6 +4675,7 @@ def search_index(pages, extra):
     rows += world_rows()
     rows += gk_rows()
     rows += gy_rows()
+    rows += gl_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4848,7 +4877,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "דף אחד"),
                 (GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", GY.LEAD,
                  "אל־כאלים · לחשי כוהנים · דרווישים · כבוד ומנהגים · חוק · רכיבה, חום וסיפורים · קירקוק · הרפתקאות",
-                 "דף אחד")])),
+                 "דף אחד"),
+                (GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", GL.LEAD,
+                 "בתי הנסיכים · גילדות · העיר · חוקים ורישיונות · חגים · בית הספר לקסם · מחקר וכישוף · שבע המלאכות "
+                 "הסודיות · סוד הקרינה · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -4914,6 +4946,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((TI_PAGE, TI_TITLE, "Level Titles", EXTRAS, TI.LEAD, title_sections()))
     pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", EXTRAS, GK.LEAD, gk_sections()))
     pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", EXTRAS, GY.LEAD, gy_sections()))
+    pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", EXTRAS, GL.LEAD, gl_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

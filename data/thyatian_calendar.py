@@ -12,7 +12,7 @@ data/movement.py WATER). The land weather table itself is ours: the book has non
 """
 
 # (English, Hebrew, season index). The year starts on Nuwmont 1. GAZ1: Kaldmont is the first month of winter and
-# Thaumont the first of spring (the Glantri Gazetteer places the seasons a month later; we follow Karameikos).
+# Thaumont the first of spring (the Glantri Gazetteer places them two months earlier: spring from Nuwmont; we follow Karameikos).
 MONTHS = [
     ("Nuwmont", "נוומונט", 3),
     ("Vatermont", "ואטרמונט", 3),

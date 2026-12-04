@@ -244,6 +244,23 @@ PNGs are committed. The same icon is the browser tab's favicon.
   when a cleric first casts 3rd-level spells); Poetic Inspiration replaces Bless (the book names no lost spell);
   storytelling results 51-59 count as tedious (the chart has a gap). Signs are written before the number as
   elsewhere on the site.
+- `ref/glantri.html` (addition, data in `data/gaz_glantri.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ3 *The Principalities of Glantri* (TSR 9208, Bruce Heard, 1987), built like the other Gazetteer
+  pages. In full: the principalities table (area in km²), dominion income and taxes (Utterance Right, Chancellor's
+  Bill), the War Machine division and garrisons, voting points, the Order of Radiance distances, titles and council
+  charges, the guilds table and the thugs' contract, the city key with the monster-parts price list and constable
+  stats, licences, laws and penalties, magic for the home, the holidays and sky events, the Night of the Red Moon,
+  the Infantile Catastrophe Table, the School (tuition, courses, wizard XP, duels), spell research and enchanting
+  (cost list, materials, libraries, book appearance), the Seven Secret Crafts (circle chart and every ability), the
+  Radiance spells, drain table and the Nucleus, the graduation test (rooms, victory points, keys) and the imp,
+  manikin and vampire rose. Condensed: history, land, the ten Houses, about sixty people, the adventures A-T and
+  the four handouts. DM-only parts are marked "למנחה". Everything was read from page images (the text layer is
+  lossy; the pull-out pages 69-76 sit at PDF indexes 89-96). The page lists where GAZ3 and the RC disagree (Morphail
+  a nosferatu, not a vampire; Etienne secretly the Immortal Rad; research and enchanting differences; seasons two
+  months earlier than our calendar and some holiday dates; GAZ3 dates the gold rush both 802 and 926 AC).
+  Interpretations: the Imp is "שדונון" (the RC uses "שד" for the Haunt); Summon Radiance keeps the book's 90 miles
+  for a marquis although the steps are otherwise 24 miles; the manikin bonus keeps the book's "maximum 12%"; the
+  Nosferatu links to the Karameikos page instead of being repeated.
 
 | Class | Pages |
 |---|---|
@@ -686,7 +703,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py` and `data/gaz_ylaruam.py` hold the GAZ1 and GAZ2 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py` and `data/gaz_glantri.py` hold the GAZ1, GAZ2 and GAZ3 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
