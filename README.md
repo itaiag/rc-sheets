@@ -173,8 +173,11 @@ PNGs are committed. The same icon is the browser tab's favicon.
   almanac's "Day of the Procession" is GAZ3's army parade. Differences between the sources (Thyatian shipping
   season Vatermont 25 or 28; Glantri's Spring Break 8-14 or maybe 14-16 Thaumont, Nuwmont 14 in GAZ3; Night of
   Fire Klarmont 28, Ambyrmont 26 in GAZ3; Ice Games Kaldmont 14-15, Eirmont 14 in GAZ3; the Great Horse Fair has no
-  nation) are listed on the page; the almanac's dates are kept and GAZ3's are given in the descriptions. No
-  holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
+  nation) are listed on the page; the almanac's dates are kept and GAZ3's are given in the descriptions. Ierendi's
+  three festivals are described from GAZ4 (p. 15, linked to the Ierendi page), which gives no dates: Rebirth keeps
+  the almanac's Thaumont 1-7; Days of Right ("three days at the winter solstice") is Kaldmont 1-3; the Celebration
+  of the Sea ("in the fall, after the harvest", two days) is Eirmont 7-8, our choice, the day after Darokin's
+  Harvest Day. No holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
   order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
