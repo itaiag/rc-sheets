@@ -40,6 +40,7 @@ import gaz_glantri as GL
 import gaz_ierendi as GI
 import gaz_alfheim as GA
 import gaz_rockhome as GR
+import gaz_northern as GN
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1512,7 +1513,8 @@ def world_sections():
         f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>; '
         f'על אירנדי (GAZ4) – <a href="ierendi.html">{GI_TITLE}</a>; '
         f'על אלפהיים (GAZ5) – <a href="alfheim.html">{GA_TITLE}</a>; '
-        f'על בית־סלע (GAZ6) – <a href="rockhome.html">{GR_TITLE}</a>.'))
+        f'על בית־סלע (GAZ6) – <a href="rockhome.html">{GR_TITLE}</a>; '
+        f'על המרחבים הצפוניים (GAZ7) – <a href="northern-reaches.html">{GN_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1690,6 +1692,34 @@ def gr_sections():
 
 def gr_rows():
     return prose_rows(GR.SECTIONS, GR_PAGE, GR_TITLE)
+
+
+GN_PAGE, GN_TITLE = "ref/northern-reaches.html", "המרחבים הצפוניים"
+GN_LINKS = ProseLinks(calendar="calendar.html", world="world.html#north", adventures="adventures.html",
+                      war="war-machine.html", skills="skills.html", creation="creation.html",
+                      variants="monster-variants.html#wokan-spells", druid="cleric.html#druid",
+                      alfheim="alfheim.html", code="#society",
+                      **{k: "#" + k for k in (
+                          "afflictions", "background", "building", "clans", "clerics", "combat-past", "court",
+                          "dwarves", "experiences", "family", "holmgang", "kobolds", "names", "ost-events", "ostland",
+                          "past", "power-runes", "rituals", "rune-spells", "shining-one", "soderfjord",
+                          "trade-route", "traits", "vestland", "wise-women")})
+
+
+def gn_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GN_LINKS
+    try:
+        return prose_sections(GN.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ7, <span lang=\"en\" dir=\"ltr\">The Northern "
+            "Reaches</span> (TSR 9230, Ken Rolston and Elizabeth Danforth, 1988). הטבלאות והחוקים מתורגמים, השאר "
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gn_rows():
+    return prose_rows(GN.SECTIONS, GN_PAGE, GN_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4556,7 +4586,7 @@ PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spe
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 # The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
 GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE),
-              (GR_PAGE, GR_TITLE)]
+              (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE)]
 GAZ_HEAD = "רשומונים"
 FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
 MENU = [
@@ -4795,6 +4825,7 @@ def search_index(pages, extra):
     rows += gi_rows()
     rows += ga_rows()
     rows += gr_rows()
+    rows += gn_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -5012,7 +5043,11 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (GR_PAGE, GR_TITLE, "GAZ6 The Dwarves of Rockhome", GR.LEAD,
                  "הגמד והגמד־הכוהן · יצירת גמד · מיומנויות · החברה · שלטון ופוליטיקה · כלכלה, צבא וחוק · "
                  "לוח השנה · השפה · מלאכה, בנייה וקסם · ערי הגמדים · ההיסטוריה · דנגר · אישים · מפלצות · "
-                 "מערכה · הרפתקאות", "דף אחד")])),
+                 "מערכה · הרפתקאות", "דף אחד"),
+                (GN_PAGE, GN_TITLE, "GAZ7 The Northern Reaches", GN.LEAD,
+                 "מה כולם יודעים · החברה והחוק · יצירת דמות צפונית · כוהני הצפון · קסם הרונות · היסטוריה · "
+                 "גאוגרפיה · אוסטלנד · וסטלנד · סודרפיורד · אנשי־המפלצות · חצר קנוט · מערכה · הרפתקאות",
+                 "דף אחד")])),
     ]
 
 
@@ -5082,6 +5117,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", GAZ_HEAD, GI.LEAD, gi_sections()))
     pages.append((GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", GAZ_HEAD, GA.LEAD, ga_sections()))
     pages.append((GR_PAGE, GR_TITLE, "GAZ6 The Dwarves of Rockhome", GAZ_HEAD, GR.LEAD, gr_sections()))
+    pages.append((GN_PAGE, GN_TITLE, "GAZ7 The Northern Reaches", GAZ_HEAD, GN.LEAD, gn_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

@@ -339,6 +339,31 @@ PNGs are committed. The same icon is the browser tab's favicon.
   "B" is read as bitter; the year is 1492 since Sardal; the hammer takes 25 days, as the craft table gives; the
   construction row is 126-250; the armour base is 10,000; both caravan dates are shown; Bahrlin and Barrlin are
   באהרלין and בארלין; a map hex is 13 km.
+- `ref/northern-reaches.html` (addition, data in `data/gaz_northern.py`): **not from the RC**. A Hebrew summary of
+  the Gazetteer GAZ7 *The Northern Reaches* (TSR 9230, Ken Rolston and Elizabeth Danforth, 1988), both the DM's book
+  and the Player's Book, built like the other Gazetteer pages. In full: Northman character creation (personality
+  traits and their table, the clan tables of all three nations, the training background and skills, family status,
+  Heyday gifts, the afflictions, past experience, character building and combat experience tables, names), the
+  weregild, the holmgang, the cults of Odin, Thor, Frey and Freyja, Loki and Hel with the berserk and fist of Thor
+  spells, raising the dead, the wise women's spell list, rune magic (the four rune spells, the rituals and the 24 power
+  runes of Odin), the dominion tables of Ostland, Vestland and Soderfjord (areas in km²), the Ostland War Machine
+  entry, the population table, Overland Trade Route caravans, shelters and tolls, the Falun artifact tables, and the
+  stat blocks of the adventures (kobolds, dogs, trolls, gnolls). Condensed: what everyone knows, society and customs,
+  history and timeline, geography, the nations' places and current events, the dwarves, Modrigswerg, trolls, gnolls
+  and kobolds, the Court of Cnute, the Nine Worlds, and the three adventures (Falun Caverns, The Defense of Otkel's
+  Stead, The Jarl's Hall). DM-only parts are marked "למנחה". Differences with the RC: skills (four at level 1, two
+  from the background table, no automatic success on a 1, Hunting and Craft on Dexterity); kobold "wiccas" are the
+  RC's wokani; "detect lies" is not an RC spell; the replaced cleric spells (Odin, Thor) and Frey's druids. GAZ7
+  against itself: Hord's first wife died childless or in childbirth; the kobold conquest in 490 AC or BC; the giants'
+  arrival; the council twice a year or two weeks a year; Cnute the Bold or Bear-chest; Bridenfjord or Bridleford; the
+  Ostman clan on Noslo or Kalslo; Jotunvalk Pass 30 or 50 miles; the Ostfold Scarp's height; the share of dwarves;
+  why the Modrigswerg were exiled; the Ostland division of 882 with one unit of 120; rust monsters hunted or avoided;
+  the Shining One's plate or silver suit; the wolf riders' morale 10 or 8; Shadrak's 20 XP (35 by the RC); Otkel's
+  broadsword or longsword; names (Bornbank, Stemkel/Skamkel, two Kalfs, Helega/Helaga); sheep dogs saving as F3;
+  the Jarl's Hall page in the contents; and the "Annual Training" table. Interpretations: "Annual Training" means
+  the past experience tables; detect lies is left to the referee; the wicca is the wokan; a demihuman's attack ranks count
+  as levels (5% each) for recognition; Sowelu raises the dead down to −11 hp; 200' is 60 m and 20' is 6 m; Hadmark (Soderfjord)
+  is האדמרק to tell it from Ostland's Hedmark (הדמרק); the troll damage is written out in words; a map hex is 13 km.
 
 | Class | Pages |
 |---|---|
@@ -781,7 +806,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py` and `data/gaz_rockhome.py` hold the GAZ1 to GAZ6 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py` and `data/gaz_northern.py` hold the GAZ1 to GAZ7 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
