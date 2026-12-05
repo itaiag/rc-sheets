@@ -177,7 +177,9 @@ PNGs are committed. The same icon is the browser tab's favicon.
   three festivals are described from GAZ4 (p. 15, linked to the Ierendi page), which gives no dates: Rebirth keeps
   the almanac's Thaumont 1-7; Days of Right ("three days at the winter solstice") is Kaldmont 1-3; the Celebration
   of the Sea ("in the fall, after the harvest", two days) is Eirmont 7-8, our choice, the day after Darokin's
-  Harvest Day. Alfheim has no national days of celebration (GAZ5 p. 33: an elf's life is one long holiday);
+  Harvest Day. Rockhome's holidays are described from GAZ6 (p. 27, linked to the Rockhome page), which adds
+  the Sardal anniversary (Felmont 16) and the tax day (Kaldmont 1); GAZ6's first caravans leave on Thaumont 15,
+  the almanac's 14th is kept. Alfheim has no national days of celebration (GAZ5 p. 33: an elf's life is one long holiday);
   no holidays were found for Ylaruam or the Atruaghin Clans.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
@@ -213,7 +215,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, so far GAZ5's six scenarios and six outlines, levels from the boxed set the book names), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
