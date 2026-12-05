@@ -2244,6 +2244,10 @@ def adventure_sections():
                      [[code(c), en(e), fix(lv) if lv else "?", str(y), he(t, hy), fix(s)]
                       for c, e, lv, y, t, hy, s in rows], "rolltbl")
         out.append((sid, head, body))
+    out.append(("gazetteers", "הרפתקאות בתוך הרשומונים", note(ADV.GAZETTEER_NOTE) + table(
+        ["קוד", "שם", "דרגות", "שנה", "בדף שלנו", "תקציר"],
+        [[code(c), en(e), fix(lv), str(y), f'<a href="{u}">{fix(t)}</a>', fix(s)]
+         for c, e, lv, y, t, u, s in ADV.GAZETTEER], "rolltbl")))
     translated = [r for _, _, rows in ADV.SETS for r in rows if r[4]]
     out.append(("hebrew", "בעברית", "".join(f"<p>{fix(p)}</p>" for p in ADV.HEBREW)
                 + table(["קוד", "שם בעברית", "שנה"], [[code(c), fix(t), str(hy or "?")] for c, _, _, _, t, hy, _ in translated],
@@ -2256,7 +2260,9 @@ def adventure_sections():
 
 def adventure_rows():
     return [[f"{c} · {e}", e, ADV_TITLE, f"{ADV_PAGE}#{sid}", f"{t or ''} דרגות {lv}, {y}. {s}"]
-            for sid, _, rows in ADV.SETS for c, e, lv, y, t, _, s in rows]
+            for sid, _, rows in ADV.SETS for c, e, lv, y, t, _, s in rows] + [
+        [f"{c} · {e}", e, ADV_TITLE, f"{ADV_PAGE}#gazetteers", f"{t} דרגות {lv}, {y}. {s}"]
+        for c, e, lv, y, t, _, s in ADV.GAZETTEER]
 
 
 TI_PAGE, TI_TITLE = "ref/titles.html", "תארי דרגות"

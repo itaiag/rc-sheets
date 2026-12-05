@@ -213,7 +213,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, so far GAZ5's six scenarios and six outlines, levels from the boxed set the book names), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
