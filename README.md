@@ -177,7 +177,8 @@ PNGs are committed. The same icon is the browser tab's favicon.
   three festivals are described from GAZ4 (p. 15, linked to the Ierendi page), which gives no dates: Rebirth keeps
   the almanac's Thaumont 1-7; Days of Right ("three days at the winter solstice") is Kaldmont 1-3; the Celebration
   of the Sea ("in the fall, after the harvest", two days) is Eirmont 7-8, our choice, the day after Darokin's
-  Harvest Day. No holidays were found for Alfheim, Ylaruam or the Atruaghin Clans.
+  Harvest Day. Alfheim has no national days of celebration (GAZ5 p. 33: an elf's life is one long holiday);
+  no holidays were found for Ylaruam or the Atruaghin Clans.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
   order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
@@ -290,6 +291,30 @@ PNGs are committed. The same icon is the browser tab's favicon.
   the Interior and of Internal Affairs are one office, משרד הפנים; Doze affects one person per slice; Mau-mau Bane's
   cure is permanent and the area stays clear for one day; the "Observations from the Crater Rim" chart is not
   printed in our copy.
+- `ref/alfheim.html` (addition, data in `data/gaz_alfheim.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ5 *The Elves of Alfheim* (TSR 9223, Steve Perrin, 1988), built like the other Gazetteer pages; the
+  PDF has no text layer, so it was read from page images and every number checked against them. No Hebrew
+  edition of GAZ5 was published. In full: the timeline, the elven strongholds against the dominion rules (150
+  elves, 60 families of two, 10 gp standard and 2 gp resource income per family, 10% to the clan, visit costs) and
+  their Unnatural Events table, the elven longsword, bow, arrow, cloak and boots, the War Machine figures of a
+  warband (BR 175) and the seven Guards, the extra skills with their modifier table, clan skills and the abstract
+  battle table, the nine elven spell lists, the Elf Magic Experience Table to level 20, the new spells, use-names,
+  the Tree of Life, half elves, the chevall, elven war horse, shadowelf and wyrd, the orc drinking game and the
+  adventures' stat blocks. Condensed: history, the Elven Way, geography and the magic points, Alfheim Town and its
+  82 places, economy, the clans, the personalities, campaigning and the adventures. DM-only parts are marked
+  "למנחה". Differences with the RC: the elf's spells at levels 6 and 8-10 and the magic levels 11-20, secret doors
+  and anything searched for on 1-2, the elven cloak seen on 1 in 10 (RC 1 in 6), the Tree of Life turning undead as
+  a 5th-level cleric and recovering 1-5' a day (RC 15th level, 5'), no killing spells for elves. GAZ5 against
+  itself: Moorkroft's conquest (200 or 600 AC), Doriath's reign (about 300 or 200 years), Shieldtree 2,000 or 3,000,
+  six or ten Mother Trees, minor clans 8% or 20,000 elves, how Alfheim Town was founded, the town orcs, who named
+  Canolbarth, 60 or 50 miles into the forest, a bare or densely carpeted floor, 1,800 or 1,500 years, Belfin or
+  Balin, Weather Control listed at 6th level and described at 8th, the half-elf rule, four infants or 900 children,
+  60 x 2 gp "about 100 gp", an acknowledged heir though no king was succeeded by his child, and free raise dead
+  yet no cleric able to raise dead fully. Interpretations: Weather Control is a 6th-level elf spell (the list);
+  Longstride lasts 1d4+4 hours (the text; the heading says 3-8); the obscure duration line is a misprint;
+  Clanmaster, Clan Holder and Guardian are ראש השבט, בעל המאחז and הנוטר; English-word names are translated (עץ המגן,
+  רצי המרחקים); new spells have our Hebrew names (טקס, מילת פקודה, רעות, צעד ארוך, ממטר, צופה, סלע); a map hex is
+  13 km, the Sump map's 1.6 km.
 
 | Class | Pages |
 |---|---|
@@ -732,7 +757,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py` and `data/gaz_ierendi.py` hold the GAZ1, GAZ2, GAZ3 and GAZ4 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py` and `data/gaz_alfheim.py` hold the GAZ1 to GAZ5 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

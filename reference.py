@@ -38,6 +38,7 @@ import gaz_karameikos as GK
 import gaz_ylaruam as GY
 import gaz_glantri as GL
 import gaz_ierendi as GI
+import gaz_alfheim as GA
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1508,7 +1509,8 @@ def world_sections():
         '<a href="calendar.html">בלוח השנה</a>. סיכום של הרשומון על קרמאיקוס (GAZ1) – '
         f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>; '
         f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>; '
-        f'על אירנדי (GAZ4) – <a href="ierendi.html">{GI_TITLE}</a>.'))
+        f'על אירנדי (GAZ4) – <a href="ierendi.html">{GI_TITLE}</a>; '
+        f'על אלפהיים (GAZ5) – <a href="alfheim.html">{GA_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1621,6 +1623,42 @@ def gi_sections():
 
 def gi_rows():
     return prose_rows(GI.SECTIONS, GI_PAGE, GI_TITLE)
+
+
+GA_PAGE, GA_TITLE = "ref/alfheim.html", "האלפים של אלפהיים"
+GA_LINKS = ProseLinks(calendar="calendar.html", world="world.html#alfheim", adventures="adventures.html",
+                      war="war-machine.html", dominion="strongholds.html", relics="procedures.html#relics",
+                      encounters="encounters.html", siege="siege.html", skills="skills.html",
+                      glantri="glantri.html", belcadiz="glantri.html#h-alhambra", nithians="ylaruam.html#p-nithians",
+                      barimoor="ylaruam.html#barimoor",
+                      **{"elf-levels": "elf.html#levels", "karameikos-skills": "karameikos.html#skills",
+                         "world-shadowelves": "world.html#caverns-of-the-shadow-elves"},
+                      **{k: "#" + k for k in (
+                          "rc", "magic", "magic-points", "chevall", "elf-horse", "shadowelves", "wyrd", "half-elves",
+                          "use-names", "command-word", "skill-hiding", "skill-tracking", "skill-treewalking",
+                          "p-arloen", "p-beasthunter", "p-brendian", "p-carlisan", "p-durifern", "p-dyradyl",
+                          "p-edrecort", "p-gilfronden", "p-lynnwyl", "p-mealidan", "p-redsword", "p-taragin",
+                          "sp-analyze", "sp-ceremony", "sp-cure-disease", "sp-cure-light", "sp-dispel-evil",
+                          "sp-enchanted-weapon", "sp-entangle", "sp-faerie-lights", "sp-fear", "sp-fellowship",
+                          "sp-insect-plague", "sp-know-alignment", "sp-longstride", "sp-neutralize-poison",
+                          "sp-polymorph-natural", "sp-precipitation", "sp-purify", "sp-rock", "sp-rock-to-mud",
+                          "sp-silence", "sp-stone-to-flesh", "sp-summon-animals", "sp-sword", "sp-watcher")})
+
+
+def ga_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GA_LINKS
+    try:
+        return prose_sections(GA.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ5, <span lang=\"en\" dir=\"ltr\">The Elves "
+            "of Alfheim</span> (TSR 9223, Steve Perrin, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def ga_rows():
+    return prose_rows(GA.SECTIONS, GA_PAGE, GA_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4507,7 +4545,7 @@ MENU = [
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
     ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
                         (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE),
-                        (GI_PAGE, GI_TITLE)]),
+                        (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE)]),
 ]
 
 
@@ -4714,6 +4752,7 @@ def search_index(pages, extra):
     rows += gy_rows()
     rows += gl_rows()
     rows += gi_rows()
+    rows += ga_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4921,7 +4960,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "הסודיות · סוד הקרינה · הרפתקאות", "דף אחד"),
                 (GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", GI.LEAD,
                  "האיים · השלטון והחוק · כלכלה · חגים ומנהגים · דת · הצבא והצי · קרבות ים · העיר אירנדי · "
-                 "ספארי והזירות · הונור · הרפתקאות · עלון התיירות", "דף אחד")])),
+                 "ספארי והזירות · הונור · הרפתקאות · עלון התיירות", "דף אחד"),
+                (GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", GA.LEAD,
+                 "ההיסטוריה · דרך האלפים · היער ונקודות הקסם · העיר אלפהיים · כלכלה ונשק · שבעת השבטים והצבא · "
+                 "אישים · מיומנויות · קסם האלפים · עץ החיים · יצורים · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -4989,6 +5031,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", EXTRAS, GY.LEAD, gy_sections()))
     pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", EXTRAS, GL.LEAD, gl_sections()))
     pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", EXTRAS, GI.LEAD, gi_sections()))
+    pages.append((GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", EXTRAS, GA.LEAD, ga_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
