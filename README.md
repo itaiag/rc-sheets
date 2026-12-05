@@ -315,6 +315,28 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Clanmaster, Clan Holder and Guardian are ראש השבט, בעל המאחז and הנוטר; English-word names are translated (עץ המגן,
   רצי המרחקים); new spells have our Hebrew names (טקס, מילת פקודה, רעות, צעד ארוך, ממטר, צופה, סלע); a map hex is
   13 km, the Sump map's 1.6 km.
+- `ref/rockhome.html` (addition, data in `data/gaz_rockhome.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ6 *The Dwarves of Rockhome* (TSR 9227, Aaron Allston, 1988), built like the other Gazetteer pages.
+  In full: the dwarf-cleric class (experience table, attack ranks, spells), the seven clans with the clan roll,
+  family standing, names and home town tables, the general skills with the skill level table, the dwarven ages, the
+  ranks of society, the army list, the jobs and income table, coins, the law (crimes and punishments), the dwarven
+  months and holidays, the glossary, the craft, construction and enchanting rules with their tables and worked
+  examples, the dwarven catapult, and the stat blocks of the people, the choker, klinta, Rockhome lizard, Kruagg and
+  Denwarf. Condensed: the history and timeline, Dengar and the other caves, towns and forts, the personalities,
+  campaigning and the three adventures (Race for the City, The Lost Caverns, Clan War) and the adventure ideas.
+  DM-only parts are marked "למנחה". Differences with the RC: the RC has no dwarf-clerics, and the dwarf-cleric's
+  attack ranks run the other way round (half damage from spells at rank C, two attacks at G); detection becomes a
+  general skill; mining and engineering are compulsory and a natural 1 always succeeds; Rockhome dwarves use no level
+  titles. GAZ6 against itself or our pages: the moon coin worth a gold piece, year 1508 since Sardal (1492 by the
+  dates), the 10th or 11th king, 20 or 25 years of persecution in Glantri, Lhyrrast or Lyrrast, two accounts of the
+  light in Dwarfheart, Smaggeft's 500 or 250 garrison, a standing army of 10,000 against garrisons of about 5,250,
+  the plate armour example (1,000 printed, 10,000 by the formula), the +2 hammer's 15 days, the construction row
+  "1-250", relation "B", Throic's clan, Balin's and Balis's commands, Dwalur and Dia's wedding, Morur Blackbeard or
+  Blackheart, Irena's surname, the mechanical dragon's 3d8 for 3-18, and the caravan day (15 Thaumont; our
+  calendar's almanac gives the 14th). Interpretations: the moon coin's value is left to the referee; the relation
+  "B" is read as bitter; the year is 1492 since Sardal; the hammer takes 25 days, as the craft table gives; the
+  construction row is 126-250; the armour base is 10,000; both caravan dates are shown; Bahrlin and Barrlin are
+  באהרלין and בארלין; a map hex is 13 km.
 
 | Class | Pages |
 |---|---|
@@ -757,7 +779,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py` and `data/gaz_alfheim.py` hold the GAZ1 to GAZ5 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py` and `data/gaz_rockhome.py` hold the GAZ1 to GAZ6 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

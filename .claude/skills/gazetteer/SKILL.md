@@ -6,7 +6,7 @@ description: Build a Hebrew summary page of a Known World Gazetteer (GAZ1-GAZ14)
 # A Gazetteer summary page
 
 Done so far: GAZ1 Karameikos (`data/gaz_karameikos.py`), GAZ2 Ylaruam (`data/gaz_ylaruam.py`), GAZ3 Glantri
-(`data/gaz_glantri.py`), GAZ4 Ierendi (`data/gaz_ierendi.py`), GAZ5 Alfheim (`data/gaz_alfheim.py`). Read the newest of them before starting: it is the model to copy. The general rules in
+(`data/gaz_glantri.py`), GAZ4 Ierendi (`data/gaz_ierendi.py`), GAZ5 Alfheim (`data/gaz_alfheim.py`), GAZ6 Rockhome (`data/gaz_rockhome.py`). Read the newest of them before starting: it is the model to copy. The general rules in
 `AGENTS.md` (terminology, bidi, sources, publishing) all apply; this is the Gazetteer-specific part.
 
 ## What the owner wants
@@ -91,7 +91,7 @@ Copy the `GL_` block (search `Gazetteers (additions`):
   "שדונון" because the RC's "שד" is the Haunt). Look the RC name up rather than translating fresh.
 - A spell or monster the book names may not exist in the RC (Delayed Blast Fire Ball): write it as plain text.
 - A monster missing from the RC but described in an earlier Gazetteer (the nosferatu in GAZ1): link to it there.
-- **Dice in table cells**: `bidi.fix()` wraps `1ק6` but not `1ק6/1ק6` or `0 (1ק3)`; wrap such cells in a
+- **Dice in table cells**: never wrap a plain die like `1ק6` in `N()` (a num-ltr span shows it as `ק16`); `bidi.fix()` wraps `1ק6` but not `1ק6/1ק6` or `0 (1ק3)`; wrap such cells in a
   `num-ltr` span (`N()` in `gaz_alfheim.py`). Ranges after a prefix letter ("ב־1–3") stay unwrapped: write "בגלגול 1–3".
 - **No text layer** (GAZ5): render pages and OCR them with the Windows OCR engine (PowerShell 5.1, `powershell.exe`),
   then check every number against the image; the OCR read 15,000 as 13,000.

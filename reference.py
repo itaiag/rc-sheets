@@ -39,6 +39,7 @@ import gaz_ylaruam as GY
 import gaz_glantri as GL
 import gaz_ierendi as GI
 import gaz_alfheim as GA
+import gaz_rockhome as GR
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1510,7 +1511,8 @@ def world_sections():
         f'<a href="karameikos.html">{GK_TITLE}</a>; על ילארום (GAZ2) – <a href="ylaruam.html">{GY_TITLE}</a>; '
         f'על גלאנטרי (GAZ3) – <a href="glantri.html">{GL_TITLE}</a>; '
         f'על אירנדי (GAZ4) – <a href="ierendi.html">{GI_TITLE}</a>; '
-        f'על אלפהיים (GAZ5) – <a href="alfheim.html">{GA_TITLE}</a>.'))
+        f'על אלפהיים (GAZ5) – <a href="alfheim.html">{GA_TITLE}</a>; '
+        f'על בית־סלע (GAZ6) – <a href="rockhome.html">{GR_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1659,6 +1661,35 @@ def ga_sections():
 
 def ga_rows():
     return prose_rows(GA.SECTIONS, GA_PAGE, GA_TITLE)
+
+
+GR_PAGE, GR_TITLE = "ref/rockhome.html", "הגמדים של בית־סלע"
+GR_LINKS = ProseLinks(calendar="calendar.html", world="world.html#rockhome", adventures="adventures.html",
+                      war="war-machine.html", strongholds="strongholds.html", making="magic-making.html",
+                      siege="siege.html", skills="skills.html", dwarf="dwarf.html", cleric="cleric.html",
+                      mastery="mastery.html", titles="titles.html", alfheim="alfheim.html", thorns="#groups",
+                      **{"dwarf-levels": "dwarf.html#levels", "fighter-options": "fighter.html#abilities",
+                         "glantri-crafts": "glantri.html#crafts", "w-halberd": "mastery.html#w-halberd",
+                         "kidnaping": "#p-kidnaping", "underside": "#p-underside", "metal-amok": "#p-metal-amok"},
+                      **{k: "#" + k for k in (
+                          "rc", "dwarf-cleric", "craft", "jobs", "law", "choker", "rockhome-lizard", "race",
+                          "p-balin", "p-duris", "p-throic", "p-irena")})
+
+
+def gr_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GR_LINKS
+    try:
+        return prose_sections(GR.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ6, <span lang=\"en\" dir=\"ltr\">The Dwarves "
+            "of Rockhome</span> (TSR 9227, Aaron Allston, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gr_rows():
+    return prose_rows(GR.SECTIONS, GR_PAGE, GR_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4523,7 +4554,8 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 # The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
-GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE)]
+GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE),
+              (GR_PAGE, GR_TITLE)]
 GAZ_HEAD = "רשומונים"
 FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
 MENU = [
@@ -4761,6 +4793,7 @@ def search_index(pages, extra):
     rows += gl_rows()
     rows += gi_rows()
     rows += ga_rows()
+    rows += gr_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -4974,7 +5007,11 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "ספארי והזירות · הונור · הרפתקאות · עלון התיירות", "דף אחד"),
                 (GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", GA.LEAD,
                  "ההיסטוריה · דרך האלפים · היער ונקודות הקסם · העיר אלפהיים · כלכלה ונשק · שבעת השבטים והצבא · "
-                 "אישים · מיומנויות · קסם האלפים · עץ החיים · יצורים · הרפתקאות", "דף אחד")])),
+                 "אישים · מיומנויות · קסם האלפים · עץ החיים · יצורים · הרפתקאות", "דף אחד"),
+                (GR_PAGE, GR_TITLE, "GAZ6 The Dwarves of Rockhome", GR.LEAD,
+                 "הגמד והגמד־הכוהן · יצירת גמד · מיומנויות · החברה · שלטון ופוליטיקה · כלכלה, צבא וחוק · "
+                 "לוח השנה · השפה · מלאכה, בנייה וקסם · ערי הגמדים · ההיסטוריה · דנגר · אישים · מפלצות · "
+                 "מערכה · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -5043,6 +5080,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", GAZ_HEAD, GL.LEAD, gl_sections()))
     pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", GAZ_HEAD, GI.LEAD, gi_sections()))
     pages.append((GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", GAZ_HEAD, GA.LEAD, ga_sections()))
+    pages.append((GR_PAGE, GR_TITLE, "GAZ6 The Dwarves of Rockhome", GAZ_HEAD, GR.LEAD, gr_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
