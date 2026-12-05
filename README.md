@@ -364,6 +364,31 @@ PNGs are committed. The same icon is the browser tab's favicon.
   the past experience tables; detect lies is left to the referee; the wicca is the wokan; a demihuman's attack ranks count
   as levels (5% each) for recognition; Sowelu raises the dead down to −11 hp; 200' is 60 m and 20' is 6 m; Hadmark (Soderfjord)
   is האדמרק to tell it from Ostland's Hedmark (הדמרק); the troll damage is written out in words; a map hex is 13 km.
+- `ref/five-shires.html` (addition, data in `data/gaz_shires.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ8 *The Five Shires* (TSR 9232, Ed Greenwood, 1988), the Player's Booklet and the DM's Booklet, built
+  like the other Gazetteer pages (the PDF has no text layer: read with Windows OCR, every number checked against the
+  page image). In full: the hin's morale and the denial with its table, clan ranks and Influence Points, the Sheriffs'
+  rod and arrows of justice, the known runes, storytelling with its table, the coins, the Master subclass (level table,
+  notes, spell lists by level and the 14 new spells), the Blackflame and the making of hin magic items with the five
+  items, the armed forces in War Machine terms, the navy in the Ierendi naval system, the Shireton Port siege engines
+  and the flail ammunition, the calendar and holidays, the dragging, the non-hin starting location table, the six new
+  monsters (deep glaurant, feywing, nightgleet, rockfang, seergar, wychlamp) and the Black Eagle forces of adventure
+  14. Condensed: what everyone knows, the people and clans, law, language and culture, history and timeline, the land,
+  the neighbours, the people of the Shires (with their ability scores), pirate life, the visitor's guide to every
+  settlement, the encounter guide and the 14 adventures. DM-only parts are marked "למנחה". Differences: the Eastshire
+  Sheriff is מירה צחקוקים in the RC and Maeragh Littlelaughs in GAZ8; GAZ8's seasons start a month later than our
+  calendar's (and its own text puts the Fast "on the first day of autumn", in a month its table calls summer); midsummer
+  "a week" or the last two weeks of Goldaun; Clabbas or Clabbass; a Thyatian spy "in the days of Gunzuth", before
+  Thyatis existed; overlapping clan rank ranges (Veteran and Witness) and a gap between 22,000 and 25,000; the
+  storytelling table prints single scores; the feywing's 450 XP (550 by the RC); the seergar no one can train (yet
+  Jalassa trained eight) and its 190' infravision; the rockfang's one tail sting or two; a "ring of flying" that the RC
+  doesn't have; the Striker force class given by Battle Rating (the RC uses BFR); the Flur navigable only up to Sateeka
+  or past Flagonford; Shireton Port twice in the thief's starting table; Arcathae printed "fD11"; the Shireton Port
+  siege engines fire faster than the RC's and cost more ammunition. Interpretations: the storytelling ranges (51–69 is
+  tedious); Arcathae is a druid of level 11, Jalassa a halfling of level 6; the seergar's infravision is 90' (30 m);
+  the Fast and the seasons are left to the referee (both readings given); earthgrip damage is "5 to 20"; item-making
+  XP "by the formula" (3,000 XP per day of enchanting plus 1d6 × 1,000); the monsters' stats as printed; a map hex is
+  13 km.
 
 | Class | Pages |
 |---|---|
@@ -806,7 +831,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py` and `data/gaz_northern.py` hold the GAZ1 to GAZ7 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py` and `data/gaz_shires.py` hold the GAZ1 to GAZ8 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
