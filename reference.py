@@ -4522,7 +4522,10 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 # The players' tools (also additions, also only here), a folder of their own under the referee's.
 PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
-FOLDERS = {"tools", "player-tools", "sheets"}
+# The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
+GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE)]
+GAZ_HEAD = "רשומונים"
+FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
 MENU = [
     ("tools", TOOLS_HEAD, TOOLS),
     ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
@@ -4549,9 +4552,8 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE),
-                        (GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE),
-                        (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE)]),
+    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
+    ("gazetteers", GAZ_HEAD, GAZETTEERS),
 ]
 
 
@@ -4946,7 +4948,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 f'ותוסף התקפה (<a href="{AAC_PAGE}">{AAC_TITLE}</a>). מה שמוקלד משותף לשניהם.')
          + sheet_list(character_rows, aac_rows) + HOWTO),
         ("extras", EXTRAS,
-         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, וסיכומים של ספרים אחרים על העולם.")
+         note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ורשימות על ספרים אחרים.")
          + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
@@ -4954,8 +4956,11 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", ADV.LEAD,
                  "B · X · CM · M · IM · סולו · התרגומים לעברית של מיצוב", "דף אחד"),
                 (TI_PAGE, TI_TITLE, "Level Titles", TI.LEAD,
-                 "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד"),
-                (GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GK.LEAD,
+                 "כהן · לוחם · קוסם · גנב · גמד · אלף · זוטון · מהספרים של מערכות המתחיל והמתקדם", "דף אחד")])),
+        ("gazetteers", GAZ_HEAD,
+         note("סיכומים שלנו בעברית של הרשומונים (Gazetteers) של TSR, ספר לכל ארץ בעולם הידוע. אינם חלק מאוגדן "
+              "הכללים: החוקים והטבלאות במלואם, השאר בקיצור.")
+         + lst([(GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GK.LEAD,
                  "היסטוריה · דמות מקרמאיקוס · תארים · חוק ועונשים · כנסיות · צבא · ערים · דמויות · הרפתקאות",
                  "דף אחד"),
                 (GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", GY.LEAD,

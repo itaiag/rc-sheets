@@ -57,7 +57,7 @@ Copy the `GL_` block (search `Gazetteers (additions`):
   `adventures`, `strongholds`, `war`, `making`, earlier Gazetteers; in-page anchors as `"#id"`);
 - `xx_sections()` (swaps `PROSE_LINKS`, adds the "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZn …" note)
   and `xx_rows()`;
-- the `EXTRAS` menu list, `rows += xx_rows()` in `search_index()`, a row in the home page's extras section
+- the `GAZETTEERS` list (the "רשומונים" menu folder), `rows += xx_rows()` in `search_index()`, a row in the home page's "gazetteers" section
   (English title, `LEAD`, a contents line of section names joined by " · ", "דף אחד"), `pages.append(...)`;
 - the note in `world_sections()` that links the Gazetteer pages ("על <land> (GAZn) – …").
 
