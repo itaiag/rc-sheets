@@ -4704,7 +4704,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     </header>
     {body}
     <footer>{"תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·"
-             if eyebrow == EXTRAS else
+             if eyebrow in (EXTRAS, GAZ_HEAD) else
              "מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·"}
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
       {OFFLINE_LINE if here == "index.html" else ""}
@@ -5038,11 +5038,11 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((CAL_PAGE, CAL_TITLE, "Known World Calendar", EXTRAS, CAL_LEAD, cal_sections()))
     pages.append((ADV_PAGE, ADV_TITLE, "Classic Adventure Modules", EXTRAS, ADV.LEAD, adventure_sections()))
     pages.append((TI_PAGE, TI_TITLE, "Level Titles", EXTRAS, TI.LEAD, title_sections()))
-    pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", EXTRAS, GK.LEAD, gk_sections()))
-    pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", EXTRAS, GY.LEAD, gy_sections()))
-    pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", EXTRAS, GL.LEAD, gl_sections()))
-    pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", EXTRAS, GI.LEAD, gi_sections()))
-    pages.append((GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", EXTRAS, GA.LEAD, ga_sections()))
+    pages.append((GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GAZ_HEAD, GK.LEAD, gk_sections()))
+    pages.append((GY_PAGE, GY_TITLE, "GAZ2 The Emirates of Ylaruam", GAZ_HEAD, GY.LEAD, gy_sections()))
+    pages.append((GL_PAGE, GL_TITLE, "GAZ3 The Principalities of Glantri", GAZ_HEAD, GL.LEAD, gl_sections()))
+    pages.append((GI_PAGE, GI_TITLE, "GAZ4 The Kingdom of Ierendi", GAZ_HEAD, GI.LEAD, gi_sections()))
+    pages.append((GA_PAGE, GA_TITLE, "GAZ5 The Elves of Alfheim", GAZ_HEAD, GA.LEAD, ga_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
