@@ -184,7 +184,11 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Sword-Drawing (Klarmont 22), Midsummer (Felmont 15-28), Heroes' Day (Fyrmont 1), the Fast and Feast (Ambyrmont 1-12)
   and the Harvest (Eirmont 22); GAZ8's seasons start a month later than ours, noted on the page. The holidays table now
   renders the «label|key» links (it used plain `fix()`, so the GAZ4/GAZ6 links showed as raw text). Alfheim has no national days of celebration (GAZ5 p. 33: an elf's life is one long holiday);
-  no holidays were found for Ylaruam or the Atruaghin Clans.
+  no holidays were found for Ylaruam or the Atruaghin Clans. The Minrothad holidays are from GAZ9 (PB pp. 13-15,
+  linked to the Minrothad page), placed by assuming the Minrothad year (11 months of 30 days and the 6-day Mitwok) starts
+  on Nuwmont 1, which puts the Silver Purge (Tomun 8) exactly on the almanac's Vatermont 10: Merchant-Princes' Day
+  Flaurmont 10, Minrothad Day Yarthmont 27, the tax assessment and All's Reckless Day Felmont 26-27, Bask Day
+  Ambyrmont 27, Midwinter (the Mitwok) Kaldmont 23-28; each holiday gives the book's date in its text.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
   order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
@@ -415,7 +419,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Verdun, Redtop or Mount Thymas; overlapping precious goods and unusual weather ranges; a cord of "12-foot" logs; the
   supply and demand modifiers called percentile but used on 3d6; "1d1" hull damage (1d10); a one-day penalty listed
   among the Carven Oak's handicaps; the Tree of Life quest pointing to GAZ4 (it is GAZ5); city walls "400 to 600 feet"
-  high. Interpretations: the calendars are left unaligned; the artillery skill penalty is −1 to the score per AC point
+  high. Interpretations: on our calendar the two years start on the same day (Tomun 8 = Vatermont 10); the artillery skill penalty is −1 to the score per AC point
   below 10; yards are metres; the galley's two speeds (oars or sail) as printed; "1d1" is 1d10; the Silver Purge keeps
   our date and the book's is given; Hamilvar (not Harnilvar) Kasan; the adventures' level groups are the RC's sets (the
   Harbor Inhabitants Basic or Expert); the sailing hexes stay 50 miles (80 km).

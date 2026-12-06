@@ -3167,7 +3167,8 @@ def cal_who(nations, who):
 CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics",
              "red-moon": "glantri.html#red-moon", "ierendi": "ierendi.html#holidays",
              "rockhome": "rockhome.html#holidays",
-             "shires": "five-shires.html#calendar", "shires-dragging": "five-shires.html#dragging"}
+             "shires": "five-shires.html#calendar", "shires-dragging": "five-shires.html#dragging",
+             "minrothad": "minrothad.html#calendar"}
 
 
 def cal_link(text):
