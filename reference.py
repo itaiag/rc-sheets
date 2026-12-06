@@ -3131,7 +3131,8 @@ def cal_who(nations, who):
 
 CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.html#relics",
              "red-moon": "glantri.html#red-moon", "ierendi": "ierendi.html#holidays",
-             "rockhome": "rockhome.html#holidays"}
+             "rockhome": "rockhome.html#holidays",
+             "shires": "five-shires.html#calendar", "shires-dragging": "five-shires.html#dragging"}
 
 
 def cal_link(text):
@@ -3231,7 +3232,7 @@ def cal_sections():
                 + "<h3>חגים ומועדים בעולם המוכר</h3>"
                 + table(["תאריך", "מועד", "מי", "מה"],
                         [[ltr(f"{d1}–{d2}" if d2 > d1 else str(d1)) + " ב" + CAL.MONTHS[m][1], f"<b>{he}</b>",
-                          cal_who(ns, who), fix(t) if t else "—"]
+                          cal_who(ns, who), cal_link(t) if t else "—"]
                          for m, d1, d2, he, ns, who, t, _k in CAL.HOLIDAYS], "rolltbl")
                 + "".join(note(t) for t in CAL.HOLIDAY_ABOUT)
                 + "<h3>הירח</h3>" + "".join(f"<p>{fix(t)}</p>" for t in CAL.MOON_ABOUT)
