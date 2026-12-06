@@ -61,7 +61,25 @@ Copy the `GL_` block (search `Gazetteers (additions`):
   (English title, `LEAD`, a contents line of section names joined by " · ", "דף אחד"), `pages.append(...)`;
 - the note in `world_sections()` that links the Gazetteer pages ("על <land> (GAZn) – …").
 
-### 4. Check
+### 4. Add its adventures to the classic adventures page (always, part of the page's commit)
+Every Gazetteer has adventures: full scenarios, short ideas, or boxed adventures spread through the book. List them
+**all** in `data/adventures.py` `GAZETTEER`, after the previous Gazetteer's rows (GAZ1-GAZ8 are there as models):
+- One row per adventure, short ideas included: `(code, English title, levels, year, Hebrew title, link, summary)`.
+- **English title** exactly as printed: read it on the rendered page image, not the OCR text layer.
+- **Hebrew title** the same as on our Gazetteer page; if our page lumps several ideas into one row, give each its
+  own row here with a Hebrew name taken from our text.
+- **Levels** as the book gives them, as RC ranges: Basic 1–3, Expert 4–14, Companion 15–25, Master 26–36 (a
+  combined label like Expert/Companion → 4–25); a finer split if the book gives one (GAZ1: Expert 4–9 and 10–14);
+  "כל דרגה" for "any"; "לא צוין" when the book gives none. Put a comment above the group saying where the levels
+  come from (pages).
+- **Link** to the most specific anchor on our page (`<page>.html#<id>`; check it exists in the built HTML).
+- **Summary**: one short Hebrew line, the hook rather than the twist.
+- While matching, check that our page has every adventure the book has and that its page references are right
+  (GAZ4's "The Tunnels" was missing); fix the page if not.
+- Update the `GAZETTEER` sentence in `README.md`'s adventures bullet (how many, how the levels were read).
+- Check `ref/adventures.html` with `check_page.py adventures` and look at the table (long level cells wrap).
+
+### 5. Check
 1. `PYTHONIOENCODING=utf-8 python .claude/skills/gazetteer/check_data.py gaz_<land>`: no MISSING; labels
    match the RC names it prints; every plain key is in `XX_LINKS`; no duplicate ids.
 2. `python make_sheets.py`.
@@ -70,18 +88,19 @@ Copy the `GL_` block (search `Gazetteers (additions`):
 4. `python tools/check.py` (every page, since the menu changed everywhere).
 5. Proof-read the rendered Hebrew for bidi: see the gotchas below.
 
-### 5. Document, publish, report
+### 6. Document, publish, report
 - `README.md`: a `ref/<page>.html` bullet (contents, what is full and what condensed, the differences, the
   interpretations), and add the module to the files line that names the Gazetteer modules.
 - `AGENTS.md`: a row for `data/gaz_<land>.py` in the files table (next to the other Gazetteers).
 - Commit ("Add a Hebrew summary page of the Gazetteer GAZn, <Land>"), push to `main`, wait for
   `gh api repos/itaiag/rc-sheets/pages/builds/latest --jq '.status+" "+.commit[0:7]'` to say `built <sha>`, and
   curl the page's `<h1>`.
-- Report to the owner: what the page holds, the disagreements, the interpretations for the referee.
+- Report to the owner: what the page holds, the adventures added to the adventures page, the disagreements, the
+  interpretations for the referee.
 - Offer the follow-up where the book feeds another page: the country's holidays on `ref/calendar.html`
   (`data/thyatian_calendar.py` `HOLIDAYS`; keep the existing dates, give the Gazetteer's in the text, add its
   missing festivals, update the sources paragraph and the README calendar bullet; holiday text may carry
-  `«label|key»` links through `reference.CAL_LINKS`), or an adventure in `data/adventures.py`.
+  `«label|key»` links through `reference.CAL_LINKS`). (The adventures are not a follow-up: step 4 does them.)
 
 ## Gotchas met so far
 - **Bidi**: Latin after a number in Hebrew reorders ("802 AC" → write just "802" or "שנת 802"); "X / Y" pairs of
