@@ -188,7 +188,11 @@ PNGs are committed. The same icon is the browser tab's favicon.
   linked to the Minrothad page), placed by assuming the Minrothad year (11 months of 30 days and the 6-day Mitwok) starts
   on Nuwmont 1, which puts the Silver Purge (Tomun 8) exactly on the almanac's Vatermont 10: Merchant-Princes' Day
   Flaurmont 10, Minrothad Day Yarthmont 27, the tax assessment and All's Reckless Day Felmont 26-27, Bask Day
-  Ambyrmont 27, Midwinter (the Mitwok) Kaldmont 23-28; each holiday gives the book's date in its text.
+  Ambyrmont 27, Midwinter (the Mitwok) Kaldmont 23-28; each holiday gives the book's date in its text. The Darokin holidays
+  have GAZ11's descriptions (DM p. 31, linked to the Darokin page; its dates and seasons match ours), and GAZ11 adds
+  the income tax (Thaumont 1), the Great Reckoning (starts Sviftmont 15, counting done by Eirmont 28, worth tax due
+  Kaldmont 28, in years ending in 3 and 8) and the contract month (Kaldmont); its local holidays and the dwarves'
+  First of Hralin have no date and are only mentioned in the sources.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
   order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
