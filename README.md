@@ -219,7 +219,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -285,7 +285,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
   the armored fireship and the twelve-entry chance table), the breakwater, the Safari Island licences and both
   adventure-park arenas, the Whitenight druids, the ether weird and birch dove, the Makai magics Doze and Mau-mau
   Bane, and the Honor Island patrols. Condensed: history and the true history, geography, economy, society, religion,
-  the Hall of Fame, the city and every island, about twenty-five adventures and the players' travel brochure. DM-only
+  the Hall of Fame, the city and every island, the twenty-six boxed adventures and the players' travel brochure. DM-only
   parts are marked "למנחה". The page lists where GAZ4 and the RC disagree (the coral palace is orange, not white;
   the lizard men and the Nithians) and where GAZ4 contradicts itself (the first settlement in 500 or 570, the
   Kikianu eruption in 2000 BC or the second century BC with four or three islands, the timeline's 1700 and 1720 BC
