@@ -43,6 +43,7 @@ import gaz_rockhome as GR
 import gaz_northern as GN
 import gaz_shires as GS
 import gaz_minrothad as GM
+import gaz_darokin as GD
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1518,7 +1519,8 @@ def world_sections():
         f'על בית־סלע (GAZ6) – <a href="rockhome.html">{GR_TITLE}</a>; '
         f'על המרחבים הצפוניים (GAZ7) – <a href="northern-reaches.html">{GN_TITLE}</a>; '
         f'על חמשת המחוזות (GAZ8) – <a href="five-shires.html">{GS_TITLE}</a>; '
-        f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>.'))
+        f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>; '
+        f'על דרוקין (GAZ11) – <a href="darokin.html">{GD_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1787,6 +1789,34 @@ def gm_sections():
 
 def gm_rows():
     return prose_rows(GM.SECTIONS, GM_PAGE, GM_TITLE)
+
+
+GD_PAGE, GD_TITLE = "ref/darokin.html", "רפובליקת דרוקין"
+GD_LINKS = ProseLinks(calendar="calendar.html", world="world.html#republic-of-darokin", adventures="adventures.html",
+                      war="war-machine.html", skills="skills.html", equipment="equipment.html",
+                      karameikos="karameikos.html", alfheim="alfheim.html", minrothad="minrothad.html",
+                      **{"karameikos-doom": "karameikos.html#t-fort-doom", "minrothad-trade": "minrothad.html#speculative",
+                         "minrothad-supply": "minrothad.html#supply", "indenture": "#courts", "rapier": "#military",
+                         "travel": "#road"},
+                      **{k: "#" + k for k in (
+                          "about", "economy", "society", "climate", "merchant-spells", "guild-hall", "itheldown",
+                          "orcland", "akorros-thieves", "ckag", "grukk", "xorg", "dast", "darokin-city")})
+
+
+def gd_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GD_LINKS
+    try:
+        return prose_sections(GD.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ11, <span lang=\"en\" dir=\"ltr\">The Republic of "
+            "Darokin</span> (TSR 9250, Scott Haring and William W. Connors, 1989). הטבלאות והחוקים מתורגמים, השאר "
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gd_rows():
+    return prose_rows(GD.SECTIONS, GD_PAGE, GD_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4656,7 +4686,7 @@ TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים ל
 # The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
 GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE),
               (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE), (GS_PAGE, GS_TITLE),
-              (GM_PAGE, GM_TITLE)]
+              (GM_PAGE, GM_TITLE), (GD_PAGE, GD_TITLE)]
 GAZ_HEAD = "רשומונים"
 FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
 MENU = [
@@ -4898,6 +4928,7 @@ def search_index(pages, extra):
     rows += gn_rows()
     rows += gs_rows()
     rows += gm_rows()
+    rows += gd_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -5126,7 +5157,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "מי שאינו הין · מפלצות · הרפתקאות", "דף אחד"),
                 (GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GM.LEAD,
                  "מדריך להרפתקן · לוח השנה · הגזעים · הגילדות · האמת · השודדים המורשים · נסיכי־הסוחר · "
-                 "סחר הגילדות · מסחר ספקולטיבי · שיט · סודות האלפים · ערים · אישים · הרפתקאות", "דף אחד")])),
+                 "סחר הגילדות · מסחר ספקולטיבי · שיט · סודות האלפים · ערים · אישים · הרפתקאות", "דף אחד"),
+                (GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GD.LEAD,
+                 "מה כולם יודעים · היסטוריה · השלטון · הצבא · החוק · הכלכלה · החברה · ערים ומבצרים · מקומות · "
+                 "דמויות מדרוקין · סוחרי דרוקין · סחר בשיירות · על הדרך · הרפתקאות · דמויות לדוגמה", "דף אחד")])),
     ]
 
 
@@ -5199,6 +5233,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GN_PAGE, GN_TITLE, "GAZ7 The Northern Reaches", GAZ_HEAD, GN.LEAD, gn_sections()))
     pages.append((GS_PAGE, GS_TITLE, "GAZ8 The Five Shires", GAZ_HEAD, GS.LEAD, gs_sections()))
     pages.append((GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GAZ_HEAD, GM.LEAD, gm_sections()))
+    pages.append((GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GAZ_HEAD, GD.LEAD, gd_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

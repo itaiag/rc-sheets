@@ -223,7 +223,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -423,6 +423,34 @@ PNGs are committed. The same icon is the browser tab's favicon.
   below 10; yards are metres; the galley's two speeds (oars or sail) as printed; "1d1" is 1d10; the Silver Purge keeps
   our date and the book's is given; Hamilvar (not Harnilvar) Kasan; the adventures' level groups are the RC's sets (the
   Harbor Inhabitants Basic or Expert); the sailing hexes stay 50 miles (80 km).
+- `ref/darokin.html` (addition, data in `data/gaz_darokin.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ11 *The Republic of Darokin* (TSR 9250, Scott Haring and William W. Connors, 1989), the DM's Book and
+  the Player's Book, built like the other Gazetteer pages (the PDF's text layer is garbled, so text, numbers and
+  tables were read from the page images). In full: the timeline, the table of worth and the Great Reckoning, the five
+  armies with their legions (War Machine figures), crimes and punishments, the great houses with their rank, seat and
+  arms, the holidays, starting money by race and class, the 50 skills with their abilities and the racial skill lists,
+  the Darokin merchant class (a secondary class with its own merchant XP: level table, titles, all 29 merchant spells),
+  and the caravan trade (pack and draft animals, carts and wagons, extras, running costs, appraisal, bargaining,
+  broker points, the six steps, merchants, trade goods, precious goods, animals, supply and demand for 29 cities,
+  price adjustment, terrain, weather and road conditions), and the 12 sample NPCs' stat lines. Condensed: what
+  everyone knows (the four guides), the history, land and climate, government, diplomacy, taxes, courts, economy,
+  houses and guilds, society, every town and fort, the places of interest and the Merchants' Guild Hall, the 7
+  adventures. The trade map's goods symbols are not transcribed (the supply and demand table carries them). DM-only
+  parts are marked "למנחה". Differences: the Chancellor named by a council (timeline) or elected by all voters (p. 10);
+  the Attlesons' 400 or 350 years against 635 in the timeline; "about 25,000" soldiers against 29,732 in the legions;
+  the book's troop classes Fair (BR 73) and Excellent (BR 182) against the RC's Average and Elite; four Mauntea
+  chancellors of the first six against three in the timeline; the canal 30 or 15 miles; the lake islands; the
+  Orclands placed northwest and northeast; the Guild Hall's room numbers (room "19" for 72, 13, 37 and 41 twice) and
+  p. 54 reprinting p. 50; skill slots (3 plus 1-3 by Intelligence against the RC's 4 plus 1-3), new skills for elves
+  and halflings at other XP, Bargaining and Gambling on Intelligence; carts and wagons carrying more than the RC's;
+  "Appraise" in the NPCs' merchant spells though not in the list, and Embezzle at level 3 for one NPC; mishaps (and
+  "Load Shift") promised but no mishap table; Soderfjord with no city class, Akesoli's misprinted tea and salt, and
+  four cities whose modifiers differ from GAZ9's table; the cord of "12-foot" logs. Interpretations: the Magistrate
+  of the Borders is "נציב הגבול" (שופט is the referee); the book's troop class names are kept, the BR decides; room 55
+  teleports to room 72; merchant spells are special abilities used the number of times given, not memorized; the
+  hundredweight is 100 cn; Akesoli's tea −2 and salt +3; Soderfjord's class is the referee's; a lone "tea" or "coffee"
+  in the supply table is the tea, coffee and tobacco row; Kelven is Kelvin; the cord is of 12-inch logs; mishaps are
+  the referee's to invent.
 
 | Class | Pages |
 |---|---|
@@ -865,7 +893,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py` and `data/gaz_minrothad.py` hold the GAZ1 to GAZ9 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py` and `data/gaz_darokin.py` hold the GAZ1 to GAZ11 summaries (GAZ10 is missing) in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

@@ -476,6 +476,21 @@ GAZETTEER = [
      "ראש גילדה מבקש זרדים מהאלון המגולף, ובן אלמוות כלוא בתוכו מבקש חופש."),
     ("GAZ9", "Quest for the Tree of Life", "26–36", 1988, "המסע לעץ החיים", "minrothad.html#tree-of-life",
      "אלפי היער מחפשים שריד קדוש חדש אחרי שהאלון המגולף הושמד."),
+    # GAZ11 gives two adventures for each of Basic, Expert and Companion play and one for Master (DM pp. 55-58).
+    ("GAZ11", "Action on the Athenos", "1–3", 1989, "פעולה על האתנוס", "darokin.html#adv-athenos",
+     "סוחר שוכר את הדמויות לשמור על דוברה עם חרסינה משובחת בתעלת אתנוס."),
+    ("GAZ11", "The Wanderer's Grave", "1–3", 1989, "קבר הנודד", "darokin.html#adv-wanderer",
+     "מפה שנחשפת לאור ירח מלא מובילה לקברו של אלף בהרי קרות'."),
+    ("GAZ11", "Works of Art", "4–14", 1989, "יצירות אמנות", "darokin.html#adv-art",
+     "מסע לקנות את פסלוני הגאגאט של אמנית חדשה שגרה מדרום לאקורוס."),
+    ("GAZ11", "Orclands", "4–14", 1989, "ארץ האורקים", "darokin.html#adv-orclands",
+     "התקפה על מצודות האורקים בצפון־מזרח הרפובליקה, מהמבצרים שבגבול."),
+    ("GAZ11", "The Eagle's Talons", "15–25", 1989, "טופרי הנשר", "darokin.html#adv-talons",
+     "במשימה דיפלומטית במצודת הדין, משרת צעיר מבקש עזרה לברוח לאלפהיים."),
+    ("GAZ11", "The Hand of Thar", "15–25", 1989, "היד של ת'אר", "darokin.html#adv-thar",
+     "שליט האורקים באדמות השבורות השיג שריד רב כוח ומאסף צבא נגד דרוקין."),
+    ("GAZ11", "Itheldown", "26–36", 1989, "איתלדאון", "darokin.html#adv-itheldown",
+     "האי באגם אמסורק שכל יושביו נטבחו לפני 227 שנה, והרוע שעוד שוכן בו."),
 ]
 
 HEBREW = [
