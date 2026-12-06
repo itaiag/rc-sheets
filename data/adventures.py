@@ -452,6 +452,30 @@ GAZETTEER = [
      "מכרה נידח שמוליד מפלצות דרך מערבולת, והגלאורנטים של המעמקים שומרים עליו."),
     ("GAZ8", "The Black Eagle Swoops", "20–30", 1988, "הנשר השחור עט", "five-shires.html#adventures",
      "הברון פון הנדריקס פולש למחוזות; מלחמה גלויה שמשנה את העולם המוכר."),
+    # GAZ9 groups its adventures under Basic, Expert, Companion and Master headings (DM pp. 59-63); The Harbor
+    # Inhabitants is Basic if solved by talk, Expert if fought
+    ("GAZ9", "Immortal's Home", "1–3", 1988, "בית האלמותי", "minrothad.html#immortals-home",
+     "שמירה על כוהן פחדן בטיפוס להר געש כבוי, אל ערפל שבו מסתתר שער לתחום של בן אלמוות."),
+    ("GAZ9", "Purser Pursuit", "1–3", 1988, "מרדף אחרי הארנק", "minrothad.html#purser-pursuit",
+     "להבריח אלף שזוטונים זועמים מחפשים מתוך מאלפטון, יחד עם העור הגנוב שלו."),
+    ("GAZ9", "The Harbor Inhabitants", "1–14", 1988, "דיירי הנמל", "minrothad.html#harbor-inhabitants",
+     "שלושים ניקסי התיישבו בנמל הבירה ומקסימות מלחים; לשכנע אותן לעבור (מתחיל) או לגרש אותן (מתקדם)."),
+    ("GAZ9", "What You Don't Know Won't Hurt You", "4–14", 1988, "מה שלא תדע לא יזיק לך",
+     "minrothad.html#wont-hurt-you", "שוליה נמלטת מחליקה לכיס הדמות מכתב חתום, ופתאום כולם רוצים אותו."),
+    ("GAZ9", "'Ware the Rats!", "4–14", 1988, "היזהרו מהעכברושים!", "minrothad.html#ware-the-rats",
+     "הדמויות רואות עכברוש־אדם חוזר לצורת אדם, ובלילה הוא בא עם חבריו."),
+    ("GAZ9", "If Looks Could Kill", "4–14", 1988, "אילו מבטים יכלו להרוג", "minrothad.html#looks-could-kill",
+     "קוסם שדומה לקוסם הקבוצה מזמין אותו לארוחה, והשלטונות עוצרים אותו במקומו."),
+    ("GAZ9", "Too Hot to Handle", "15–25", 1988, "חם מדי", "minrothad.html#too-hot",
+     "יסודוני אש יוצאים מהלבה במעבדה הסודית של הגמדים בסטרונגהולד."),
+    ("GAZ9", "Welcome Aboard", "15–25", 1988, "ברוכים הבאים לסיפון", "minrothad.html#welcome-aboard",
+     "שודדים מורשים חוטפים את אחת הדמויות לספינתם, והשאר רודפים אחריה בים."),
+    ("GAZ9", "In the Ruling Guild Master's Service", "15–25", 1988, "בשירות ראש הגילדות השליט",
+     "minrothad.html#guild-master-service", "סוכנים סמויים בגילדת קורסר עולים על מתנקש גלאנטרי שמכוון לשליט."),
+    ("GAZ9", "A Simple Wish", "26–36", 1988, "משאלה פשוטה", "minrothad.html#simple-wish",
+     "ראש גילדה מבקש זרדים מהאלון המגולף, ובן אלמוות כלוא בתוכו מבקש חופש."),
+    ("GAZ9", "Quest for the Tree of Life", "26–36", 1988, "המסע לעץ החיים", "minrothad.html#tree-of-life",
+     "אלפי היער מחפשים שריד קדוש חדש אחרי שהאלון המגולף הושמד."),
 ]
 
 HEBREW = [

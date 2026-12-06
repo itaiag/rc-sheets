@@ -42,6 +42,7 @@ import gaz_alfheim as GA
 import gaz_rockhome as GR
 import gaz_northern as GN
 import gaz_shires as GS
+import gaz_minrothad as GM
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1516,7 +1517,8 @@ def world_sections():
         f'על אלפהיים (GAZ5) – <a href="alfheim.html">{GA_TITLE}</a>; '
         f'על בית־סלע (GAZ6) – <a href="rockhome.html">{GR_TITLE}</a>; '
         f'על המרחבים הצפוניים (GAZ7) – <a href="northern-reaches.html">{GN_TITLE}</a>; '
-        f'על חמשת המחוזות (GAZ8) – <a href="five-shires.html">{GS_TITLE}</a>.'))
+        f'על חמשת המחוזות (GAZ8) – <a href="five-shires.html">{GS_TITLE}</a>; '
+        f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1752,6 +1754,39 @@ def gs_sections():
 
 def gs_rows():
     return prose_rows(GS.SECTIONS, GS_PAGE, GS_TITLE)
+
+
+GM_PAGE, GM_TITLE = "ref/minrothad.html", "גילדות מינרותאד"
+GM_LINKS = ProseLinks(calendar="calendar.html", world="world.html#minrothad-guilds", adventures="adventures.html",
+                      war="war-machine.html", skills="skills.html", elf="elf.html", relics="procedures.html#relics",
+                      artifacts="magic-making.html#artifacts", naval="combat.html#naval", ships="equipment.html#water",
+                      equipment="equipment.html", evasion="encounters.html#evasion", karameikos="karameikos.html",
+                      ierendi="ierendi.html", glantri="glantri.html", alfheim="alfheim.html", rockhome="rockhome.html",
+                      shires="five-shires.html", nithia="world.html#kingdom-of-nithia",
+                      **{"shadow-elves": "world.html#caverns-of-the-shadow-elves", "ierendi-naval": "ierendi.html#naval",
+                         "encounter-ships": "encounters.html#ships", "tutorial": "#political-guilds",
+                         "sailors": "#political-guilds", "mercenary": "#political-guilds", "blue-eels": "#thieves",
+                         "trade": "#speculative"},
+                      **{k: "#" + k for k in (
+                          "thieves", "pirates", "merchant-princes", "skills-gaz", "guild-trade", "speculative",
+                          "port-rules", "weather", "sailing", "sea-encounters", "elf-secrets", "pearl",
+                          "immortals-home", "welcome-aboard", "too-hot", "simple-wish", "guild-master-service")})
+
+
+def gm_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GM_LINKS
+    try:
+        return prose_sections(GM.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ9, <span lang=\"en\" dir=\"ltr\">The Minrothad "
+            "Guilds</span> (TSR 9236, Deborah Christian and Kimber Eastland, 1988). הטבלאות והחוקים מתורגמים, השאר "
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gm_rows():
+    return prose_rows(GM.SECTIONS, GM_PAGE, GM_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -4619,7 +4654,8 @@ PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spe
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 # The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
 GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE),
-              (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE), (GS_PAGE, GS_TITLE)]
+              (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE), (GS_PAGE, GS_TITLE),
+              (GM_PAGE, GM_TITLE)]
 GAZ_HEAD = "רשומונים"
 FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
 MENU = [
@@ -4860,6 +4896,7 @@ def search_index(pages, extra):
     rows += gr_rows()
     rows += gn_rows()
     rows += gs_rows()
+    rows += gm_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -5085,7 +5122,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (GS_PAGE, GS_TITLE, "GAZ8 The Five Shires", GS.LEAD,
                  "מה כולם יודעים · ההין · החמולות · השריפים והחוק · שפה ותרבות · המאסטרים · ההיסטוריה · הארץ · "
                  "הצבא והצי · השכנים · לוח השנה והחגים · הלהבה השחורה · אנשים · שודדי הים · מדריך למבקר · "
-                 "מי שאינו הין · מפלצות · הרפתקאות", "דף אחד")])),
+                 "מי שאינו הין · מפלצות · הרפתקאות", "דף אחד"),
+                (GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GM.LEAD,
+                 "מדריך להרפתקן · לוח השנה · הגזעים · הגילדות · האמת · השודדים המורשים · נסיכי־הסוחר · "
+                 "סחר הגילדות · מסחר ספקולטיבי · שיט · סודות האלפים · ערים · אישים · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -5157,6 +5197,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GR_PAGE, GR_TITLE, "GAZ6 The Dwarves of Rockhome", GAZ_HEAD, GR.LEAD, gr_sections()))
     pages.append((GN_PAGE, GN_TITLE, "GAZ7 The Northern Reaches", GAZ_HEAD, GN.LEAD, gn_sections()))
     pages.append((GS_PAGE, GS_TITLE, "GAZ8 The Five Shires", GAZ_HEAD, GS.LEAD, gs_sections()))
+    pages.append((GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GAZ_HEAD, GM.LEAD, gm_sections()))
     for p in pages:
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
     home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",

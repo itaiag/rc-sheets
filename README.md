@@ -219,7 +219,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -393,6 +393,32 @@ PNGs are committed. The same icon is the browser tab's favicon.
   the Fast and the seasons are left to the referee (both readings given); earthgrip damage is "5 to 20"; item-making
   XP "by the formula" (3,000 XP per day of enchanting plus 1d6 × 1,000); the monsters' stats as printed; a map hex is
   13 km.
+- `ref/minrothad.html` (addition, data in `data/gaz_minrothad.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ9 *The Minrothad Guilds* (TSR 9236, Deborah Christian and Kimber Eastland, 1988), the Adventurer's
+  Guide (Player's Booklet) and the DM's Booklet, built like the other Gazetteer pages (the PDF's text layer was read,
+  every number and table checked against the page image). In full: the crimes and sentences, the Minrothad calendar
+  with its holidays, the skill rules (Ship Sailing, Boat Sailing and the rest), the castes, the privateer ranks and
+  shares, the sea battle with the artillery and hull tables, the merchant-prince class (level table, all 41 spells,
+  the three items), the guild ranks, the ships table, speculative trade (ports, fees, merchants, goods, precious goods,
+  animals, supply and demand for 34 ports, price adjustment, passengers), the sailing rules (charts, wind, weather
+  conditions and changes, unusual weather, the damage table, hull damage and movement, wave damage, navigation, sea
+  encounters, the chain of command), the Pearl of Power and the Carven Oak (artifact powers, handicaps and penalties),
+  and the people's stat lines. Condensed: the guide's lands, economy, society and religions, the races, guilds and
+  politics, the DM's history and timeline, the government, factions and Thieves' Guild, the trader's tour of every
+  town, the people and the 11 adventures. DM-only parts are marked "למנחה". Differences: the RC's government of guild
+  masters against GAZ9's ruling guild master; the Silver Purge on Tomun 8 (Minrothad calendar) against Vatermont 10 on
+  our calendar, with no alignment of the two calendars given; skill slots (3 plus 2-4 by Intelligence against the RC's
+  4 plus 1-3), new skills for elves and halflings at other XP, Bargaining and Piloting on Intelligence; Warp Wood
+  called a 1st-level druid spell (2nd in the RC); an Entangle said to differ from the RC's, which already controls
+  ropes; the timeline's Verdier joining in 1720 BC before the 1700 BC flood they came after, and "Cove Haven" in 880;
+  the player's elf history (deliberately) against the DM's; weres purged (PB) yet still breaking out (DM); Verdon or
+  Verdun, Redtop or Mount Thymas; overlapping precious goods and unusual weather ranges; a cord of "12-foot" logs; the
+  supply and demand modifiers called percentile but used on 3d6; "1d1" hull damage (1d10); a one-day penalty listed
+  among the Carven Oak's handicaps; the Tree of Life quest pointing to GAZ4 (it is GAZ5); city walls "400 to 600 feet"
+  high. Interpretations: the calendars are left unaligned; the artillery skill penalty is −1 to the score per AC point
+  below 10; yards are metres; the galley's two speeds (oars or sail) as printed; "1d1" is 1d10; the Silver Purge keeps
+  our date and the book's is given; Hamilvar (not Harnilvar) Kasan; the adventures' level groups are the RC's sets (the
+  Harbor Inhabitants Basic or Expert); the sailing hexes stay 50 miles (80 km).
 
 | Class | Pages |
 |---|---|
@@ -835,7 +861,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py` and `data/gaz_shires.py` hold the GAZ1 to GAZ8 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py` and `data/gaz_minrothad.py` hold the GAZ1 to GAZ9 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.
