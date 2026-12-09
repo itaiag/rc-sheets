@@ -61,6 +61,14 @@ PNGs are committed. The same icon is the browser tab's favicon.
   every row of the Attack Rolls Tables (pp. 106-107), and where the plain sum differs from those tables (the 20 and
   30 plateaus, 2, 1 and extra damage) with two ways to play: as the book (look up the gap) or simple (no table).
   Interpretation: dexterity and shields add to ascending AC; attack roll modifiers are unchanged.
+- `ref/house-rules.html` (addition, text in `data/house_rules.py`, script `houserules.js`): our campaign's house
+  rules, version 0.1, written by the referee: ascending AC, XP tables at a tenth (computed from `data/tables.py`,
+  levels 2-9), XP only for treasure, and only once it is brought to a safe place, flat base encumbrance by armour
+  with the p. 88 movement table, maximum hit points at level 1, death save at 0 hp, an hour's rest to heal one hit
+  die a day, local reputation. Each rule has a checkbox (in the list at the top and at its section); unchecked rules
+  are greyed, can be hidden, and are left out of print. Saved under `rc-sheets:house-rules`; "העתקת קישור" copies a
+  link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
+  only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
 - `ref/thief-options.html` (addition, text in `data/thief_options.py`): the forum complaint that the RC thief is too
   weak (low skills at level 1, the table spread over 36 levels, d4 hit dice, a backstab that never grows) and the
   book's answer (fastest XP, reading languages and scrolls, the referee need not roll, p. 151); common house rules

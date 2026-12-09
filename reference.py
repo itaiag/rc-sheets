@@ -16,6 +16,7 @@ import adventures as ADV
 import titles as TI
 import ascending_ac as AAC
 import thief_options as TO
+import house_rules as HR
 import npc_generator as NG
 import combat as CB
 import creation as CR
@@ -2545,6 +2546,54 @@ def thief_option_rows():
             for oid, name, what, *_ in TO.SKILLS + TO.COMBAT + TO.OTHER]
 
 
+HR_PAGE, HR_TITLE = "ref/house-rules.html", "חוקי הבית"
+HR_LINKS = {"aac": "ascending-ac.html", "xp": "experience.html", "enc": "encumbrance.html", "vr": "variant-rules.html"}
+HR_JS = (HERE / "houserules.js").read_text(encoding="utf-8")
+
+
+def hr_box(rid, label):
+    return f'<label class="hr-pick"><input type="checkbox" data-rule="{rid}" checked> {label}</label>'
+
+
+def house_rule_sections():
+    """data/house_rules.py: the principles, a list of checkboxes, a section per rule (each with its own checkbox),
+    the updates. "XP", "HP" and "MOVE" blocks are tables computed from the book's tables."""
+    xp = table(["מקצוע"] + [f"דרגה {lv}" for lv in HR.XP_LEVELS],
+               [[c] + [f"{getattr(T, k)[lv - 1] // 10:,}" if lv <= len(getattr(T, k)) else "—" for lv in HR.XP_LEVELS]
+                for c, k in HR.XP_CLASSES], "rolltbl", [""] + ["n"] * len(HR.XP_LEVELS))
+    hp = table(["מקצוע", "קוביית פגיעה", "נק״פ בדרגה 1"],
+               [[c, dice(f"1ק{d}"), fix(f"{d} + התאמת הכושר")] for c, d in HR.HP_CLASSES], "rolltbl narrow")
+    move = table(["עומס כולל (מט׳)", "תנועה לתור חקירה", "תנועה לסיבוב קרב"],
+                 [[fix(e.replace("0–400", "עד 400").replace("2,401+", "מעל 2,400")),
+                   f"{a} מ׳" if a else "ללא תנועה", f"{b} מ׳" if b else "ללא תנועה"] for e, a, b, _ in E.MOVEMENT],
+                 "rolltbl narrow", ["", "n", "n"])
+    computed = {"XP": xp, "HP": hp, "MOVE": move}
+    links = ProseLinks(HR_LINKS)
+    global PROSE_LINKS
+    saved, PROSE_LINKS = PROSE_LINKS, links
+    try:
+        bodies = [(rid, title, "".join(computed[b] if isinstance(b, str) and b in computed
+                                       else prose([b]).replace('class="rolltbl"', 'class="rolltbl narrow"') for b in blocks))
+                  for rid, title, blocks in HR.RULES]
+    finally:
+        PROSE_LINKS = saved
+    pick = ('<ol class="hr-list">' + "".join(f'<li>{hr_box(rid, "")}<a href="#{rid}">{t}</a></li>'
+                                             for rid, t, _ in HR.RULES) + "</ol>"
+            + '<div class="npc-ctl hr-ctl"><button type="button" data-hr-all="on">הכול בתוקף</button>'
+              '<button type="button" data-hr-all="off">ניקוי הכול</button>'
+              '<button type="button" id="hr-copy" class="primary">העתקת קישור עם הבחירה</button>'
+              '<label class="tr-check"><input type="checkbox" id="hr-only"> להציג רק את החוקים שבתוקף</label></div>'
+            + '<p class="note"><span id="hr-count"></span>. <span id="hr-status"></span></p>'
+            + note("הבחירה נשמרת בדפדפן הזה. כדי שכל החבורה תראה אותה בחירה, המנחה שולח את הקישור; מי שפותח אותו "
+                   "מקבל את הבחירה שבו. בהדפסה יוצאים רק החוקים שבתוקף."))
+    return ([("principles", "עקרונות", "".join(f"<p>{fix(p)}</p>" for p in HR.PRINCIPLES)
+              + note(f"גרסה {HR.VERSION}. חוקי הבית של המערכה שלנו, לא מתוך אוגדן הכללים.")),
+             ("choose", "אילו חוקים בתוקף", pick)]
+            + [(rid, title, hr_box(rid, "בתוקף אצלנו") + body) for rid, title, body in bodies]
+            + [("updates", "עדכון חוקי הבית", "".join(f"<p>{fix(p)}</p>" for p in HR.UPDATES)
+                + f"<script>{HR_JS}</script>")])
+
+
 def aac_sections(aac_rows=()):
     acs = (range(19, -1, -1), range(-1, -21, -1))
     conv = "".join(table(["דרג״ש"] + [ac(a) for a in r], [["דרג״ש עולה"] + [str(19 - a) for a in r]], "atk")
@@ -4505,6 +4554,17 @@ label.wz-check { display:flex; gap:.4rem; align-items:center; margin:.3rem 0; }
   html.wz-printing #card > h2 { display:none !important; }
   html.wz-printing .wz-card { border:0; padding:0; }
 }
+/* House rules (houserules.js) */
+.hr-list { list-style:none; margin:.3rem 0 .6rem; padding:0; columns:2 16rem; }
+.hr-list li { display:flex; gap:.5rem; align-items:center; padding:.15rem 0; break-inside:avoid; }
+.hr-pick { display:inline-flex; gap:.4rem; align-items:center; font-size:.9rem; color:var(--muted); font-weight:700;
+  cursor:pointer; }
+section > .hr-pick { margin:0 0 .5rem; }
+.hr-pick input, #hr-only { accent-color:var(--accent); width:1.05rem; height:1.05rem; margin:0; }
+section.hr-off > :not(h2):not(.hr-pick) { opacity:.4; }
+section.hr-off > h2 { color:var(--muted); text-decoration:line-through; text-decoration-thickness:1px; }
+body.hr-only section.hr-off, body.hr-only .onpage li.hr-off, body.hr-only .menu li.hr-off { display:none; }
+@media print { #choose, section > .hr-pick, section.hr-off, .onpage li.hr-off { display:none; } }
 /* Treasure roller (treasureroll.js) */
 .tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
 .tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
@@ -4717,7 +4777,7 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
-    ("extras", EXTRAS, [(AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
+    ("extras", EXTRAS, [(HR_PAGE, HR_TITLE), (AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
     ("gazetteers", GAZ_HEAD, GAZETTEERS),
 ]
 
@@ -5119,7 +5179,9 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
          + sheet_list(character_rows, aac_rows) + HOWTO),
         ("extras", EXTRAS,
          note("דברים שאינם חלק מאוגדן הכללים: דרכי משחק שהוספנו לשולחן שלנו, ורשימות על ספרים אחרים.")
-         + lst([(AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
+         + lst([(HR_PAGE, HR_TITLE, "House Rules", HR.LEAD,
+                 " · ".join(t for _, t, _ in HR.RULES), "דף אחד"),
+                (AAC_PAGE, AAC_TITLE, "Ascending Armor Class", AAC.LEAD,
                  "דרג״ש עולה · תוסף התקפה לכל מקצוע ומפלצת · ההבדלים מטבלאות הספר", "דף אחד"),
                 (TO_PAGE, TO_TITLE, "Making the Thief Stronger", TO.LEAD,
                  "הטענה · בונוס זריזות · טבלה אחרת · קוביות 1ק6 · דקירה מאחור · חבילה מוצעת · מקורות", "דף אחד"),
@@ -5218,6 +5280,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((AAC_PAGE, AAC_TITLE, "Ascending Armor Class", EXTRAS, AAC.LEAD, aac_sections(aac_rows)))
     pages.append((BYHD_PAGE, BYHD_TITLE, "Monsters by Hit Dice", "פרק 14 · מפלצות", BYHD_LEAD, byhd_sections()))
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
+    pages.append((HR_PAGE, HR_TITLE, "House Rules", EXTRAS, HR.LEAD, house_rule_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
