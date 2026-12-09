@@ -2557,7 +2557,7 @@ def hr_box(rid, label):
 
 def house_rule_sections():
     """data/house_rules.py: the principles, a list of checkboxes, a section per rule (each with its own checkbox),
-    the updates. "XP", "HP" and "MOVE" blocks are tables computed from the book's tables."""
+    the updates. "XP", "HP", "MOVE" and "SLEEP" blocks are tables computed from the book's tables."""
     xp = table(["מקצוע"] + [f"דרגה {lv}" for lv in HR.XP_LEVELS],
                [[c] + [f"{getattr(T, k)[lv - 1] // 10:,}" if lv <= len(getattr(T, k)) else "—" for lv in HR.XP_LEVELS]
                 for c, k in HR.XP_CLASSES], "rolltbl", [""] + ["n"] * len(HR.XP_LEVELS))
@@ -2567,7 +2567,8 @@ def house_rule_sections():
                  [[fix(e.replace("0–400", "עד 400").replace("2,401+", "מעל 2,400")),
                    f"{a} מ׳" if a else "ללא תנועה", f"{b} מ׳" if b else "ללא תנועה"] for e, a, b, _ in E.MOVEMENT],
                  "rolltbl narrow", ["", "n", "n"])
-    computed = {"XP": xp, "HP": hp, "MOVE": move}
+    sleep = table(["מקצוע", "קובייה לשנת לילה"], [[c, dice(f"1ק{d}")] for c, d in HR.HP_CLASSES], "rolltbl narrow")
+    computed = {"XP": xp, "HP": hp, "MOVE": move, "SLEEP": sleep}
     links = ProseLinks(HR_LINKS)
     global PROSE_LINKS
     saved, PROSE_LINKS = PROSE_LINKS, links

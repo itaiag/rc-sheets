@@ -65,7 +65,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
   rules, version 0.1, written by the referee: ascending AC, XP tables at a tenth (computed from `data/tables.py`,
   levels 2-9), XP for treasure (and, at the referee's choice, for reaching the group's goals), treasure XP only once it is brought to a safe place, flat base encumbrance by armour
   with the p. 88 movement table, maximum hit points at level 1, death save at 0 hp, an hour's rest to heal one hit
-  die a day, local reputation. Each rule has a checkbox (in the list at the top and at its section); unchecked rules
+  die a day, another hit die for a night's sleep, local reputation. Each rule has a checkbox (in the list at the top and at its section); unchecked rules
   are greyed, can be hidden, and are left out of print. Saved under `rc-sheets:house-rules`; "העתקת קישור" copies a
   link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
   only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
