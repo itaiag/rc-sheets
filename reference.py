@@ -2557,7 +2557,7 @@ def hr_box(rid, label):
 
 def house_rule_sections():
     """data/house_rules.py: the principles, a list of checkboxes, a section per rule (each with its own checkbox),
-    the updates. "XP", "HP", "MOVE" and "SLEEP" blocks are tables computed from the book's tables."""
+    the updates. "XP", "HP", "ARMOR", "MOVE" and "SLEEP" blocks are tables computed from the book's tables."""
     xp = table(["מקצוע"] + [f"דרגה {lv}" for lv in HR.XP_LEVELS],
                [[c] + [f"{getattr(T, k)[lv - 1] // 10:,}" if lv <= len(getattr(T, k)) else "—" for lv in HR.XP_LEVELS]
                 for c, k in HR.XP_CLASSES], "rolltbl", [""] + ["n"] * len(HR.XP_LEVELS))
@@ -2568,7 +2568,12 @@ def house_rule_sections():
                    f"{a} מ׳" if a else "ללא תנועה", f"{b} מ׳" if b else "ללא תנועה"] for e, a, b, _ in E.MOVEMENT],
                  "rolltbl narrow", ["", "n", "n"])
     sleep = table(["מקצוע", "קובייה לשנת לילה"], [[c, dice(f"1ק{d}")] for c, d in HR.HP_CLASSES], "rolltbl narrow")
-    computed = {"XP": xp, "HP": hp, "MOVE": move, "SLEEP": sleep}
+    shield = next(w for _, n, _, w, _ in E.ARMOR if n == "מגן")
+    armor = table(["סוג השריון", "משקל השריון", "עומס בסיסי כולל", "כולל מגן"],
+                  [[n, str(w), str(HR.BASE_LOAD + w), f"{HR.BASE_LOAD + w + shield:,}"]
+                   for n, w in [("ללא שריון", 0)] + [(n, w) for _, n, _, w, _ in E.ARMOR if n != "מגן"]],
+                  "rolltbl narrow", ["", "n", "n", "n"])
+    computed = {"XP": xp, "HP": hp, "ARMOR": armor, "MOVE": move, "SLEEP": sleep}
     links = ProseLinks(HR_LINKS)
     global PROSE_LINKS
     saved, PROSE_LINKS = PROSE_LINKS, links
