@@ -63,7 +63,7 @@ PNGs are committed. The same icon is the browser tab's favicon.
   Interpretation: dexterity and shields add to ascending AC; attack roll modifiers are unchanged.
 - `ref/house-rules.html` (addition, text in `data/house_rules.py`, script `houserules.js`): our campaign's house
   rules, version 0.1, written by the referee: ascending AC, XP tables at a tenth (computed from `data/tables.py`,
-  levels 2-9), XP only for treasure, and only once it is brought to a safe place, flat base encumbrance by armour
+  levels 2-9), XP for treasure (and, at the referee's choice, for reaching the group's goals), treasure XP only once it is brought to a safe place, flat base encumbrance by armour
   with the p. 88 movement table, maximum hit points at level 1, death save at 0 hp, an hour's rest to heal one hit
   die a day, local reputation. Each rule has a checkbox (in the list at the top and at its section); unchecked rules
   are greyed, can be hidden, and are left out of print. Saved under `rc-sheets:house-rules`; "העתקת קישור" copies a
