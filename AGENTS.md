@@ -154,9 +154,9 @@ Commit messages: plain English summary line. Then confirm it is live:
 gh api repos/itaiag/rc-sheets/pages/builds/latest --jq '.status+" "+.commit[0:7]'   # wait for "built <sha>"
 curl -s https://itaiag.github.io/rc-sheets/ | grep -o "<h1>[^<]*</h1>"
 ```
-Add every new page to `MENU` in `reference.py` under its book chapter (a calculator, generator or printable aid goes only in
+Every page sits in a menu folder; none at the top level (the owner's choice). Add every new page to `MENU` in `reference.py`: a book page under its chapter in `BOOK`, the "פרקי הספר" folder (chapters are subheadings inside it, not folders of their own) (a calculator, generator or printable aid goes only in
 `TOOLS`, the "כלים למנחה" folder at the top of the menu (`TOOLS_HEAD`; the owner chose this name), and the home page's section of the same name; a tool for players goes in `PLAYER_TOOLS`, the "כלים לשחקן" folder and section, instead) (Hebrew chapter names from the
-Hebrew edition's contents, pp. 2-3), and to `home_sections()`; character sheets go in the "דפי דמות" folder (`CHARACTER_SHEETS`, `SHEETS_HEAD`) and home section; anything else not from the book goes under the last group, "תוספות · לא מתוך הספר" (`reference.EXTRAS`, used as the page eyebrow); Gazetteer summaries go in the "רשומונים" folder (`GAZETTEERS`, `GAZ_HEAD`), a folder at the bottom of the menu after the extras (the owner's choice), and the home section of the same name (their eyebrow is `GAZ_HEAD`; the footer still calls them an addition). Sheets keep
+Hebrew edition's contents, pp. 2-3), and to `home_sections()`; character sheets go in the "דפי דמות" folder (`CHARACTER_SHEETS`, `SHEETS_HEAD`) and home section; anything else not from the book goes in the "תוספות · לא מתוך הספר" folder (`reference.EXTRAS`, used as the page eyebrow); Gazetteer summaries go in the "רשומונים" folder (`GAZETTEERS`, `GAZ_HEAD`), a folder at the bottom of the menu after the extras (the owner's choice), and the home section of the same name (their eyebrow is `GAZ_HEAD`; the footer still calls them an addition). Sheets keep
 a back link `← חזרה לאוגדן הכללים` in their screen note. New searchable things (monsters, magic items) are rows
 added in `search_index()`: `[title, English, kind, path from root, text]`, with an anchor id on the page.
 Update `README.md` too.

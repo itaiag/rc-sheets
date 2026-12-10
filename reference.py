@@ -4247,6 +4247,7 @@ a { color:var(--accent); }
 .toc details.folder summary h2 { margin:0; color:var(--ink); }
 .toc details.folder summary:hover h2, .toc details.folder summary:hover::before { color:var(--accent); border-color:var(--accent); }
 .toc details.folder ol { margin-top:.3rem; }
+.toc details.folder h3 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:.9rem 0 .2rem; }
 .toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
 .toc li a:hover { color:var(--accent); }
 .toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
@@ -4746,8 +4747,6 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
 
-# (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3. A group whose id is in
-# FOLDERS is a folder: closed unless the page shown is in it.
 # The players' tools (also additions, also only here), a folder of their own under the referee's.
 PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
@@ -4756,11 +4755,10 @@ GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI
               (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE), (GS_PAGE, GS_TITLE),
               (GM_PAGE, GM_TITLE), (GD_PAGE, GD_TITLE)]
 GAZ_HEAD = "רשומונים"
-FOLDERS = {"tools", "player-tools", "sheets", "gazetteers"}
-MENU = [
-    ("tools", TOOLS_HEAD, TOOLS),
-    ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
-    ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
+# (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3.
+# The book's chapters, one folder in the menu with the chapters as subheadings (no folders inside folders).
+BOOK_HEAD = "פרקי הספר"
+BOOK = [
     ("ch1", "פרק 1 · צעדים ביצירת דמות", [(CREATE_PAGE, CREATE_TITLE)]),
     ("ch2", "פרק 2 · סוגי דמויות", CLASS_LINKS),
     ("ch3", "פרק 3 · לחשים", [("ref/" + p[0], p[1]) for p in SPELL_PAGES]),
@@ -4783,6 +4781,14 @@ MENU = [
     ("ch19", "פרק 19 · חוקים משתנים", [(VR_PAGE, VR_TITLE)]),
     ("app1", APP1, [(WORLD_PAGE, WORLD_TITLE)]),
     ("app2", APP2, [(AD_PAGE, AD_TITLE)]),
+]
+# Every page sits in a folder (the owner's choice): closed unless the page shown is in it. A folder's items are
+# (path, label) links or, in the book, (id, chapter heading, links) subgroups.
+MENU = [
+    ("tools", TOOLS_HEAD, TOOLS),
+    ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
+    ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
+    ("book", BOOK_HEAD, BOOK),
     ("extras", EXTRAS, [(HR_PAGE, HR_TITLE), (AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
     ("gazetteers", GAZ_HEAD, GAZETTEERS),
 ]
@@ -4801,12 +4807,15 @@ def nav(here, sections):
         if path == here and sections:
             sub = '<ol class="here">' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in sections) + "</ol>"
         return f'<li><a href="{rel(path, here)}"{cur}>{label}</a>{sub}</li>'
-    def group(gid, head, links):
-        ol = f'<ol>{"".join(item(p, l) for p, l in links)}</ol>'
-        if gid not in FOLDERS:
-            return f"<h2>{head}</h2>{ol}"
-        is_open = " open" if any(p == here for p, _ in links) else ""
-        return f'<details class="folder"{is_open}><summary><h2>{head}</h2></summary>{ol}</details>'
+    def group(gid, head, items):
+        if items and len(items[0]) == 3:
+            body = "".join(f'<h3>{h}</h3><ol>{"".join(item(p, l) for p, l in links)}</ol>' for _, h, links in items)
+            paths = [p for _, _, links in items for p, _ in links]
+        else:
+            body = f'<ol>{"".join(item(p, l) for p, l in items)}</ol>'
+            paths = [p for p, _ in items]
+        is_open = " open" if here in paths else ""
+        return f'<details class="folder"{is_open}><summary><h2>{head}</h2></summary>{body}</details>'
     groups = "".join(group(*g) for g in MENU)
     root = "../" if here.startswith("ref/") else ""
     return f"""<nav class="toc" id="toc" aria-label="תוכן">
@@ -5142,7 +5151,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
-    return [
+    chapters = [
         ("ch1", "פרק 1 · צעדים ביצירת דמות", lst([creation])),
         ("ch2", "פרק 2 · סוגי דמויות", lst([classes])),
         ("ch3", "פרק 3 · לחשים והטלת לחשים", lst(spells)),
@@ -5168,6 +5177,12 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                              "העולם המוכר · תשע ארצות ועוד אחת־עשרה · העולם החלול · מקורות", "דף אחד")])),
         ("app2", APP2, lst([(AD_PAGE, AD_TITLE, "AD&D Game Conversions: Race and Class", AD_LEAD,
                              "חד־סוגיים · רב־סוגיים · דו־סוגיים · ננסים · טבלת המרה · קריאה מוצעת", "דף אחד")])),
+    ]
+    # The book is one section, its chapters subheadings, as in the menu's "פרקי הספר" folder.
+    return [
+        ("book", BOOK_HEAD,
+         note("הכללים של אוגדן הכללים בעברית, לפי סדר הפרקים בספר.")
+         + "".join(f'<h3 class="chapter" id="{i}">{t}</h3>{h}' for i, t, h in chapters)),
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
