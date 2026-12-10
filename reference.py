@@ -19,6 +19,7 @@ import thief_options as TO
 import house_rules as HR
 import npc_generator as NG
 import settlement as ST
+import adventure_seeds as AS
 import combat as CB
 import creation as CR
 import mastery as MA
@@ -2853,6 +2854,111 @@ def settle_sections():
     return [("gen", "היישוב", gen), ("saved", "הרשימה השמורה", saved), ("source", "מאיפה זה בא", source)]
 
 
+# ---------------------------------------------------------------- additions: adventure seed generator (advgen.js)
+
+AG_PAGE, AG_TITLE = "ref/adventure-generator.html", "מחולל הרפתקאות"
+AG_LEAD = ("רעיון להרפתקה בלחיצה, לפי צעדי תכנון ההרפתקה בספר: עלילה ואתר, הצעות למפלצות מיוחדות שמתאימות לאתר "
+           "ולדרגת החבורה, מפה, טבלת משוטטים להרפתקה, פטרון, שכר, לחץ זמן וטוויסט.")
+AG_JS = (HERE / "advgen.js").read_text(encoding="utf-8")
+
+
+def advgen_data():
+    assert len(AS.SCENARIO_DETAILS) == len(CA.SCENARIOS)
+    assert len(AS.SITE_TABLE) == len(AS.SITE_DETAILS) == len(CA.SITES)
+    by = {m[0]: m for m in MO.M}
+    monsters, index = [], {}
+
+    def mon(key):
+        """Index into monsters of [Hebrew, link, HD, number appearing, lowest HD as a number, HD and number
+        appearing as bidi-safe HTML (stat_value)]."""
+        if key not in index:
+            link, he = ENC.NAMES[key]
+            if link is None or link.endswith(".html"):
+                row = [plain_name(he), link or "", "", "", 1, "", ""]
+            else:
+                kinds = by[link][4]
+                vals = [[x.strip() for x in k[2].split("|")] for k in kinds]
+                hds = [re.sub(r"\s*\(.*?\)", "", v[1]) for v in vals]
+                nums = [int(m.group(1)) if (m := re.match(r"(\d+)", h)) and "ק" not in h.split()[0] else 1 for h in hds]
+                hds = list(dict.fromkeys(hds))
+                hd = hds[0] if len(hds) == 1 else f"{hds[0]} עד {hds[-1]}"
+                nas = {v[5] for v in vals}
+                na = vals[0][5] if len(nas) == 1 else ""
+                hd_html = (stat_value(1, hds[0]) if len(hds) == 1
+                           else stat_value(1, hds[0]) + " עד " + stat_value(1, hds[-1]))
+                row = [plain_name(he), "monsters.html#" + mslug(link), hd, na, min(nums), hd_html,
+                       stat_value(5, na) if na else ""]
+            index[key] = len(monsters)
+            monsters.append(row)
+        return index[key]
+
+    def keys(key):
+        return EROLL_DRAGONS if key == "Dragon" else [] if key == "Human" else [key]
+
+    dungeon = [[mon(k) for _r, key, *_ in rows for k in keys(key)] for _label, rows in ENC.DUNGEON]
+    terrain = {}
+    for t in sorted({x for x, _ in AS.SITE_TABLE if x != "dungeon"}):
+        cells = []
+        for kind in ENC.WILDERNESS[t]:
+            if kind not in ENC.SUBTABLE_OF:
+                continue                                    # castle and city encounters are people, not monsters
+            n = ENC.SUBTABLE_OF[kind]
+            col = EROLL_COLS.get(n, {}).get(t, 2 if n == 4 else 0)
+            cells += [mon(k) for key in ENC.SUBTABLES[n - 1][3][col] for k in keys(key)]
+        terrain[t] = cells
+    return {
+        "scenarios": CA.SCENARIOS, "details": AS.SCENARIO_DETAILS, "sites": CA.SITES, "siteTable": AS.SITE_TABLE,
+        "siteDetails": AS.SITE_DETAILS, "byLevel": AS.DUNGEON_BY_LEVEL, "typeWeights": AS.DUNGEON_TYPE_WEIGHTS,
+        "dtypes": CA.DUNGEON_TYPES, "dungeon": dungeon, "terrain": terrain, "monsters": monsters,
+        "dungeonNames": [label for label, _ in ENC.DUNGEON], "terrainNames": [t.rstrip("*") for t in ENC.TERRAINS],
+        "specialCount": AS.SPECIAL_COUNT, "wanderCount": AS.WANDER_COUNT,
+        "patrons": AS.PATRONS, "rewards": AS.REWARDS, "twists": AS.TWISTS, "urgency": AS.URGENCY,
+        "races": [[k, he, w] for k, he, w, *_ in NG.RACES], "names": NG.NAMES,
+    }
+
+
+AG_RULES = [
+    ("עלילה ואתר", "עשר העלילות וארבעה־עשר סוגי האתרים – מצעדי תכנון ההרפתקה (עמ׳ 259–260). השורה ״כאן״ מפרטת "
+                   "את העלילה: חלק מהשורות הן הדוגמאות של הספר עצמו, והשאר שלנו."),
+    ("מפלצות מיוחדות", "הספר אומר לבחור אותן, לא לגלגל (עמ׳ 260), ולכן המחולל רק מציע שלוש. הן נלקחות מטבלאות "
+                       "המפלצות המשוטטות (עמ׳ 93–97): באתר תת־קרקעי – טבלת המבוך של הרמה שמתאימה לדרגת החבורה "
+                       "(רמה 1 לדרגה 1, רמות 4–5 לדרגות 4–5 וכן הלאה, ורמות 8–10 מדרגה 8); בחוץ – הטבלה "
+                       "הראשית ותת־הטבלאות של סוג השטח, בלי היתקלויות טירה ועיר, ורק מפלצות שקוביות הפגיעה "
+                       "שלהן בין מחצית דרגת החבורה פחות 1 לדרגה ועוד 3 (שלנו). איזה שטח לכל אתר – שלנו."),
+    ("מפה", "בחוץ – נייר משושים; מתחת לאדמה – נייר משבצות של 3 × 3 מ׳ (עמ׳ 260). סוג המבוך מעמ׳ 261; "
+            "הסיכוי לכל סוג באתר – שלנו (מגדל עולה למעלה, מערות אופקיות)."),
+    ("משוטטים", "הספר מציע טבלת משוטטים להרפתקה של 4–10 מפלצות שמתאימות לעלילה, לאתר ולמפה, ובהן גם המפלצות "
+                "המיוחדות (עמ׳ 260). כאן – שש, הראשונה המפלצת המיוחדת, והשאר מאותה טבלה."),
+    ("השאר", "פרטי האתר, הפטרון, השכר (100 פ״ז × דרגת החבורה × 1ק4 לכל דמות), לחץ הזמן והטוויסט – שלנו."),
+]
+
+
+def advgen_sections():
+    def select(sid, label, opts):
+        return (f'<label>{label} <select id="{sid}">'
+                + "".join(f'<option value="{v}">{t}</option>' for v, t in opts) + "</select></label>")
+    controls = ('<div class="npc-ctl">'
+                + select("ag-scen", "עלילה", [("", "אקראית")] + [(i, n) for i, (n, _) in enumerate(CA.SCENARIOS)])
+                + select("ag-site", "אתר", [("", "אקראי")] + [(i, n) for i, n in enumerate(CA.SITES)])
+                + '<label>דרגת החבורה <input id="ag-level" type="number" min="1" max="36" step="1" value="1" '
+                  'inputmode="numeric"></label>'
+                + '<button type="button" id="ag-new" class="primary">הרפתקה חדשה</button>'
+                + '<button type="button" id="ag-save">שמירה ברשימה</button>'
+                + '<button type="button" id="ag-copy">העתקה כטקסט</button></div>'
+                + note("<b>↻</b> ליד כל שורה מגלגל רק אותה. הטוויסט מוסתר עד שלוחצים עליו. ההרפתקה האחרונה "
+                       "והרשימה נשמרות בדפדפן הזה."))
+    data = json.dumps(advgen_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    gen = controls + '<div id="ag-out" aria-live="polite"></div>' + f"<script>window.AG_DATA={data};</script>"
+    saved = '<ol id="ag-saved" class="npc-list"></ol>' + f"<script>{AG_JS}</script>"
+    plan = (cp_paras(CA.PLANNING)
+            + note(f'הצעדים הבאים – מילוי האתר והפרטים האחרונים – <a href="{CAMP_PAGE[4:]}#adventures">בדף ניהול '
+                   f'המערכה</a>; אוצר – <a href="{TROLL_PAGE[4:]}">{TROLL_TITLE}</a>; היתקלות בזמן המשחק – '
+                   f'<a href="{EROLL_PAGE[4:]}">{EROLL_TITLE}</a>; עיר המוצא – '
+                   f'<a href="{SETTLE_PAGE[4:]}">{SETTLE_TITLE}</a>.'))
+    return [("gen", "ההרפתקה", gen), ("saved", "הרשימה השמורה", saved),
+            ("plan", "לפני שמשחקים", plan), ("source", "מאיפה זה בא", rules(AG_RULES))]
+
+
 # ---------------------------------------------------------------- additions: encumbrance calculator (encumbrance.js)
 
 ENCCALC_PAGE, ENCCALC_TITLE = "ref/encumbrance.html", "מחשבון עומס"
@@ -4815,6 +4921,7 @@ svg.cal-ph path { fill:currentColor; }
 .npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
 .npc-tools { margin:.5rem 0 0; font-size:.9rem; }
 button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+.ag-wander { margin:0; padding-inline-start:1.4rem; }
 /* Settlement generator (settlement.js) */
 .set-ul { margin:0; padding-inline-start:1.1rem; }
 .set-ul li { margin:.1rem 0; }
@@ -4856,7 +4963,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
-         (SETTLE_PAGE, SETTLE_TITLE),
+         (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -5301,6 +5408,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
     settle = (SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", SETTLE_LEAD,
               "גודל · מים וחומות · שלטון ושליט · מקומות · עסקים · דב״שים · שמועות · רשימה שמורה", "מחולל")
+    advgen = (AG_PAGE, AG_TITLE, "Adventure Seed Generator", AG_LEAD,
+              "עלילה · אתר · מפלצות מיוחדות · מפה · טבלת משוטטים · פטרון · שכר · טוויסט", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     chapters = [
@@ -5338,7 +5447,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, settle, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, settle, advgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -5456,6 +5565,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((HR_PAGE, HR_TITLE, "House Rules", EXTRAS, HR.LEAD, house_rule_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", EXTRAS, SETTLE_LEAD, settle_sections()))
+    pages.append((AG_PAGE, AG_TITLE, "Adventure Seed Generator", EXTRAS, AG_LEAD, advgen_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))

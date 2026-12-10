@@ -123,6 +123,17 @@ PNGs are committed. The same icon is the browser tab's favicon.
   (walls, moat, gates, guilds, temples, businesses, languages, specialists), which businesses a village lacks, ruler
   titles per size and ruler levels (name level 9 and up), settlement and tavern names, history events. NPC names,
   traits, wants, secrets and rumours come from the NPC generator's tables.
+- `ref/adventure-generator.html` (addition, tables in `data/adventure_seeds.py`, script `advgen.js`): one click makes an
+  adventure seed after the book's steps for designing adventures: a scenario and a setting (pp. 259-260, with a
+  specific situation, the book's own examples among them), three suggested special monsters to choose from (the book
+  says choose, not roll), the map (hexes outside, 3 m squares underground, p. 260) and dungeon type (p. 261), a 1d6
+  wandering monster table with the special monster first (p. 260), a patron, a reward, urgency and a hidden twist.
+  The party's level can be set; saved under `rc-sheets:adventure-generator`. Monsters come from the Wandering Monster
+  Tables (pp. 93-97): underground sites use the dungeon level table by party level (1, 2, 3, 4-5, 6-7, 8+); outdoor
+  sites the main table and subtables of a terrain (ours: which terrain per site), without castle and city
+  encounters, and only monsters of HD from half the party's level minus 1 to the level plus 3 (ours; all of them
+  if too few fit). Ours: the situations not from the book, the site details, patrons, rewards (100 gp × level ×
+  1d4 each), urgency, twists and the dungeon type weights per site.
 - `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
   `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
   Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values
