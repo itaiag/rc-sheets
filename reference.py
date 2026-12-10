@@ -4452,16 +4452,26 @@ footer .offline { margin:.5rem 0 0; }
 .theme-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
 .theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display:none; }
 :root[data-theme="dark"] .theme-btn .i-sun { display:block; }
-/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
+/* text size (FONT_JS): the root size scales every rem on the page */
+:root[data-font="1"] { font-size:115%; }
+:root[data-font="2"] { font-size:130%; }
+.font-btn span { font-weight:800; font-size:1.15rem; line-height:1; }
+.font-btn small { font-size:.7em; margin-inline-end:.05em; }
+:root[data-font] .font-btn { color:var(--accent); }/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
 @media (max-width:64rem) { .layout { grid-template-columns:12.5rem minmax(0, 1fr); gap:1.75rem; } }
 @media (max-width:46rem) {
-  .layout { grid-template-columns:1fr; gap:1.4rem; padding-top:0; }
+  .layout { grid-template-columns:minmax(0, 1fr); gap:1.4rem; padding-top:0; }
   .toc { position:sticky; top:0; z-index:10; max-height:none; overflow:visible; background:var(--paper);
     margin:0 -1.25rem; padding:.55rem 1.25rem; border-inline-end:0; border-bottom:1px solid var(--line); }
   .bar { align-items:center; }
   .theme-btn { width:2.6rem; height:2.6rem; color:var(--ink); }
   .bar .brand { flex:1; font-size:1.05rem; }
   .bar .brand span { font-size:.74rem; }
+  .bar .brand { white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  :root[data-font] .bar .brand span { display:none; }  /* larger text: no room for the subtitle beside four buttons */
+  :root[data-font="1"] .bar .brand { font-size:calc(1.05rem / 1.15); }  /* the site name keeps its normal size */
+  :root[data-font="2"] .bar .brand { font-size:calc(1.05rem / 1.3); }
+  :root[data-font="2"] .bar .theme-btn, :root[data-font="2"] .bar .icon-btn { width:2.15rem; }
   .icon-btn { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; border:0;
     background:none; color:var(--ink); cursor:pointer; }
   .icon-btn:hover, .icon-btn:focus-visible { color:var(--accent); outline:none; }
@@ -4683,7 +4693,8 @@ svg.cal-ph path { fill:currentColor; }
   #dominion .npc-ctl, #log .npc-ctl, .enc-x { display:none; } }
 /* NPC generator (npcgen.js) */
 .npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
-.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; }
+.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; max-width:100%; min-width:0; }
+.npc-ctl select { max-width:100%; min-width:0; }  /* a long option must not widen a phone page (larger text sizes) */
 .npc-ctl select, .npc-ctl button { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper);
   border:1px solid var(--rule); border-radius:0; padding:.3rem .7rem; }
 .npc-ctl button { cursor:pointer; }
@@ -4833,6 +4844,7 @@ def nav(here, sections):
     return f"""<nav class="toc" id="toc" aria-label="תוכן">
     <div class="bar">
       <a class="brand" href="{rel("index.html", here)}">אוגדן הכללים<span>ספר עזר ודפי רישום בעברית</span></a>
+      <button class="theme-btn font-btn" type="button" aria-label="גודל הטקסט"><span aria-hidden="true"><small>א</small>א</span></button>
       <button class="theme-btn" type="button" aria-label="מעבר בין רקע בהיר לכהה">{ICON_SUN}{ICON_MOON}</button>
       <button class="icon-btn search-btn" type="button" aria-label="חיפוש">{ICON_SEARCH}</button>
       <button class="icon-btn menu-btn" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="drawer">{ICON_MENU}{ICON_CLOSE}</button>
@@ -4862,8 +4874,29 @@ SEARCH_JS = (HERE / "search.js").read_text(encoding="utf-8")
 THEME_HEAD = ('<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} '
               'if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; '
               'document.documentElement.setAttribute("data-theme", t); })();</script>')
+# Text size (reference pages only; the A4 sheets scale with the screen): 0 normal, 1 larger, 2 largest, saved on the
+# device. Everything on these pages is in rem, so the root size scales the whole page. Runs in <head>: no jump.
+FONT_SIZES = ["רגיל", "גדול", "גדול מאוד"]
+FONT_HEAD = ('<script>(function () { var f = null; try { f = localStorage.getItem("rc-sheets:font"); } catch (e) {} '
+             'if (f === "1" || f === "2") document.documentElement.setAttribute("data-font", f); })();</script>')
+FONT_JS = """<script>(function () {
+  var btn = document.querySelector(".font-btn"), root = document.documentElement, names = %s;
+  if (!btn) return;
+  function cur() { return +(root.getAttribute("data-font") || 0); }
+  function label() {
+    btn.setAttribute("aria-label", "גודל הטקסט: " + names[cur()] + ". לחיצה מחליפה");
+    btn.title = "גודל הטקסט: " + names[cur()];
+  }
+  btn.addEventListener("click", function () {
+    var f = (cur() + 1) %% names.length;
+    if (f) root.setAttribute("data-font", f); else root.removeAttribute("data-font");
+    try { if (f) localStorage.setItem("rc-sheets:font", String(f)); else localStorage.removeItem("rc-sheets:font"); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>""" % json.dumps(FONT_SIZES, ensure_ascii=False)
 THEME_JS = """<script>(function () {
-  var btn = document.querySelector(".theme-btn"), root = document.documentElement;
+  var btn = document.querySelector(".theme-btn:not(.font-btn)"), root = document.documentElement;
   if (!btn) return;
   function label() {
     var dark = root.getAttribute("data-theme") === "dark";
@@ -4943,6 +4976,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
 <style>{CSS}</style>
 {THEME_HEAD}
+{FONT_HEAD}
 {offline.head(root)}
 </head>
 <body>
@@ -4968,6 +5002,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
 <script>{SEARCH_JS}</script>
 {NAV_JS}
 {THEME_JS}
+{FONT_JS}
 {ONPAGE_JS if onpage else ""}
 {offline.register(root)}
 </body>

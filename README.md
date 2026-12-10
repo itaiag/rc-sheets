@@ -27,6 +27,13 @@ creation wizard, the encumbrance calculator and the spell cards), then a "דפי
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
 
+Text size: the "אא" button in the top bar, next to the light/dark button, cycles the reference pages through three
+sizes (normal, 115%, 130%), for reading on a phone. Everything on those pages is in rem, so `data-font` on `<html>`
+scales the whole page; the choice is saved per device under `rc-sheets:font` and set in `<head>` (`reference.FONT_HEAD`,
+`FONT_JS`) so the page never jumps. The A4 sheets in `sheets/` don't change (they scale with the screen; pinch-zoom
+there). On phones the site name keeps its normal size and its subtitle hides at the larger sizes, so the bar fits
+360 px. Check a layout change at the largest size too: no page may scroll sideways on a 360 px phone.
+
 Every web page's footer and every sheet's on-screen note carry a disclaimer (`rulers.DISCLAIMER`): an unofficial
 fan aid, not affiliated with Wizards of the Coast or Mitzuv International, © 1991, 1994 TSR Inc. and the Hebrew
 edition's producer as printed on the Hebrew edition's credits page, the trademarks, and that it is meant to be used
