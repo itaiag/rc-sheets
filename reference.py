@@ -21,6 +21,7 @@ import npc_generator as NG
 import settlement as ST
 import adventure_seeds as AS
 import dungeon_stock as DS
+import shops as SHP
 import combat as CB
 import creation as CR
 import mastery as MA
@@ -3045,6 +3046,139 @@ def dg_sections():
             ("source", "מאיפה זה בא", rules(DG_RULES))]
 
 
+# ---------------------------------------------------------------- additions: shop and tavern generators (shops.js)
+
+SH_PAGE, SH_TITLE = "ref/shops.html", "חנויות ומסבאות"
+SH_LEAD = ("חנות או מסבאה בלחיצה, לפי גודל היישוב. בחנות – בעלים, מה יש במלאי ובכמה, לפי מחירי פרק 4. במסבאה – "
+           "בעלים, תפריט ומחירים, מי יושב שם הערב, מה קורה, מי מחפש עבודה כמלווה ומה השמועות.")
+SH_JS = (HERE / "shops.js").read_text(encoding="utf-8")
+
+
+def shop_data():
+    items, index = [], {}
+
+    def add(name, cp, cat, note_=""):
+        index.setdefault(cat, []).append(len(items))
+        items.append([name, cp, cat, note_])
+
+    for group, rows in E.WEAPONS:                                      # p. 62
+        for name, dmg, _rng, cost, enc, _notes, _size in rows:
+            if name in ENC_SKIP or name.startswith("חרב ממזרית, בשתי") or name.startswith("אבן"):
+                continue
+            try:
+                cp = wz_cp(cost)
+            except (AttributeError, TypeError):
+                continue
+            show = ("חרב " + name if group == "חרבות" and not name.startswith("חרב") else name)
+            show = show.replace("חרב ממזרית, ביד אחת", "חרב ממזרית")
+            cat = "bow" if group == "קשתות" else "shield" if group == "מגינים" else "weapon"
+            add(show, cp, cat, dice_in(f"נזק {dmg}") if dmg not in ("אין", None) else "")
+    for w, name, load, cost, _per in E.AMMO:                           # p. 63
+        add(f"{load} {ENC_AMMO_PLURAL[name]}" if load > 1 else name, round(cost * 100), "ammo")
+    for ac, name, cost, _enc, _ in E.ARMOR:                            # p. 67
+        add(name, cost * 100, "shield" if name == "מגן" else "armor", f"דרג״ש {ac}" if name != "מגן" else "")
+    gear = {}
+    for name, desc, cost, _enc in E.GEAR:                              # p. 69
+        gear[name] = len(items)
+        add(name, wz_cp(cost), "gear", html.escape(desc) if desc and len(desc) <= 30 else "")
+    for name, gp in E.RIDING_ANIMALS:                                  # p. 70
+        add(name, gp * 100, "animal")
+    for name, gp, _cap, _n in E.LAND_GEAR:
+        add(name, gp * 100, "land")
+    shops = []
+    assert len(SHP.SHOP_NAME_A) == len(SHP.SHOPS)
+    for key, he, size, sells in SHP.SHOPS:
+        ids = []
+        for rule in sells:
+            if rule == "weapons":
+                ids += index["weapon"] + index["shield"]
+            elif rule == "bows":
+                ids += index["bow"]
+            elif rule == "ammo":
+                ids += index["ammo"]
+            elif rule == "armor":
+                ids += index["armor"] + index["shield"]
+            elif rule == "animals":
+                ids += index["animal"]
+            elif rule == "land":
+                ids += index["land"]
+            elif rule == "gear:*":
+                ids += [i for n, i in gear.items() if n not in SHP.GENERAL_SKIP]
+            else:
+                ids += [gear[n] for n in rule[5:].split("|")]
+        assert ids, key
+        shops.append([key, he, size, list(dict.fromkeys(ids))])
+    return {
+        "sizes": [n for n, _ in CA.TOWN_SIZES], "shops": shops, "items": items, "stock": SHP.STOCK, "dear": SHP.DEAR,
+        "priceLevels": SHP.PRICE_LEVELS, "order": SHP.ORDER, "haggle": fix(SHP.HAGGLE),
+        "secretItem": SHP.SECRET_ITEM, "secretChance": SHP.SECRET_CHANCE, "secretCp": items[gear[SHP.SECRET_ITEM[0]]][1],
+        "shopNameA": SHP.SHOP_NAME_A, "shopNameB": SHP.SHOP_NAME_B, "shopOwner": SHP.SHOP_NAME_OWNER,
+        "curios": SHP.CURIOS,
+        "kinds": SHP.KINDS, "quality": SHP.QUALITY, "menu": SHP.MENU, "dishes": SHP.DISHES, "features": SHP.FEATURES,
+        "featureMonsters": SHP.FEATURE_MONSTERS, "events": SHP.EVENTS, "staff": SHP.TAVERN_STAFF,
+        "patrons": SHP.PATRONS, "patronsShown": SHP.PATRONS_SHOWN, "applicants": SHP.APPLICANTS,
+        "applicantLevel": SHP.APPLICANT_LEVEL_CHANCE, "city": ENC.CITY,
+        "tavA": ST.TAVERN_A, "tavB": ST.TAVERN_B, "tavC": ST.TAVERN_C,
+        "npc": {"races": [{"key": k, "he": he, "w": w} for k, he, w, *_ in NG.RACES], "names": NG.NAMES,
+                "traits": NG.TRAITS, "wants": NG.WANTS, "secrets": NG.SECRETS, "rumours": NG.RUMOURS,
+                "truth": NG.TRUTH, "occupations": NG.OCCUPATIONS, "humanClass": NG.HUMAN_CLASS},
+    }
+
+
+SH_RULES = [
+    ("מחירים", "כל המחירים מפרק 4 (עמ׳ 62–70): כלי נשק, תחמושת, שריון, ציוד, בהמות רכיבה ותחבורה יבשתית. רמת "
+               "המחירים של החנות (זול 90%, רגיל, יקר 120%, יקר מאוד 150%) – שלנו."),
+    ("מה כל חנות מוכרת", "סוגי החנויות משמות העסקים ברשימת עמ׳ 258 (נפח, בונה קשתות, בונה שריונות, חייט, "
+                         "אורוות) וחנות הכל־בו שהספר מזכיר שם. מה כל אחת מוכרת, ומאיזה גודל יישוב יש אותה – "
+                         "שלנו. כלי פריצה לגנב לא מונחים על המדף: לפעמים מתחת לדלפק (שלנו)."),
+    ("מלאי", "הסיכוי שפריט במלאי לפי גודל היישוב: 45%, 65%, 85%, 97%; פריט של 50 פ״ז ומעלה – חצי. הכמות – שלנו. "
+             "פריט שאזל: שריון, מגינים וכלי נשק מזמינים בקצב של שריונאי – חליפה, 3 מגינים או 5 כלי נשק בחודש "
+             "(עמ׳ 133); השאר – כשבוע (שלנו)."),
+    ("מסבאה", "בספר אין מחירי פונדק. המחירים שלנו, לפי מחירי הספר: מנות רגילות לשבוע (21 ארוחות) עולות 5 פ״ז – "
+              "בערך 2 פ״כ לארוחה – וליטר יין 1 פ״ז (עמ׳ 69). מסבאה עלובה – חצי מחיר, טובה – כפול, מפוארת – פי 5."),
+    ("מי בחדר", "עד חמישה מהאנשים בחדר – מטבלת ההיתקלויות העירוניות (עמ׳ 98): 1ק8 לחלק, ואז 1ק20. המספרים "
+                "בסוגריים הם הגלגולים. כמה אנשים בחדר – שלנו."),
+    ("מחפשי עבודה", "את המלווים מחפשים בפונדק המקומי (עמ׳ 132). רובם אנשים רגילים; על כל כמה – אחד בדרגה 1 ומעלה, "
+                    "ולעולם לא יותר ממחצית דרגת החבורה. כאן – 30% עם מקצוע (המקצוע לפי טבלת עמ׳ 155), ומספר "
+                    "המחפשים לפי גודל היישוב (שלנו). השכירה עצמה – בדף הדב״שים."),
+    ("השאר", "שמות, פריטים מוזרים, איכות, מה רואים, מנת הבית, אירועים ומספר העובדים – שלנו. הבעלים, האנשים "
+             "המעניינים והשמועות – מטבלאות מחולל הדב״שים. המיקוח שלנו, בדומה לגלגול תגובה."),
+]
+
+
+def shop_sections():
+    sizes = "".join(f'<option value="{i}">{n}</option>' for i, (n, _) in enumerate(CA.TOWN_SIZES))
+    shop = ('<div class="npc-ctl">'
+            f'<label>גודל היישוב <select id="sh-size">{sizes}</select></label>'
+            '<label>חנות <select id="sh-type"></select></label>'
+            '<button type="button" id="sh-new" class="primary">חנות חדשה</button>'
+            '<button type="button" id="sh-save">שמירה ברשימה</button>'
+            '<button type="button" id="sh-copy">העתקה כטקסט</button></div>'
+            '<div id="sh-out" aria-live="polite"></div>')
+    tavern = ('<div class="npc-ctl">'
+              f'<label>גודל היישוב <select id="tv-size">{sizes}</select></label>'
+              '<label>סוג <select id="tv-kind"><option value="">אקראי</option>'
+              + "".join(f'<option value="{i}">{k}</option>' for i, (k, _) in enumerate(SHP.KINDS)) + "</select></label>"
+              '<label>דרגת החבורה <input id="tv-level" type="number" min="1" max="36" step="1" value="1" '
+              'inputmode="numeric"></label>'
+              '<button type="button" id="tv-new" class="primary">מסבאה חדשה</button>'
+              '<button type="button" id="tv-save">שמירה ברשימה</button>'
+              '<button type="button" id="tv-copy">העתקה כטקסט</button></div>'
+              '<div id="tv-out" aria-live="polite"></div>')
+    data = json.dumps(shop_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    head = note(f"<b>↻</b> ליד כל שורה מגלגל רק אותה. גודל היישוב מתחיל מהיישוב האחרון של "
+                f'<a href="{SETTLE_PAGE[4:]}">{SETTLE_TITLE}</a>. הסודות והאמת על השמועות מוסתרים עד שלוחצים '
+                "עליהם. הכול נשמר בדפדפן הזה.")
+    saved = ('<ol id="sh-saved" class="npc-list"></ol>' + f"<script>window.SH_DATA={data};</script>"
+             + f"<script>{SH_JS}</script>")
+    source = (rules(SH_RULES)
+              + note('המחירים המלאים – <a href="equipment.html">בדף הציוד</a>; שכירת מלווים – '
+                     '<a href="npcs.html#retainers">בדף הדב״שים</a>; מכירת אבני חן ותכשיטים – '
+                     '<a href="treasure.html#cashing">בדף האוצר</a>.'))
+    return [("shop", "חנות", head + shop), ("tavern", "מסבאה", tavern), ("saved", "הרשימה השמורה", saved),
+            ("source", "מאיפה זה בא", source)]
+
+
 # ---------------------------------------------------------------- additions: encumbrance calculator (encumbrance.js)
 
 ENCCALC_PAGE, ENCCALC_TITLE = "ref/encumbrance.html", "מחשבון עומס"
@@ -5008,6 +5142,7 @@ svg.cal-ph path { fill:currentColor; }
 .npc-tools { margin:.5rem 0 0; font-size:.9rem; }
 button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
 .ag-wander { margin:0; padding-inline-start:1.4rem; }
+.sh-items td:nth-child(2), .sh-items td:nth-child(3) { white-space:nowrap; }
 /* Dungeon stocker (dungeon.js) */
 .dg-rooms { list-style:none; margin:0; padding:0; }
 .dg-room { border-bottom:1px solid var(--line); padding:.45rem 0; break-inside:avoid; }
@@ -5062,6 +5197,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
          (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE), (DG_PAGE, DG_TITLE),
+         (SH_PAGE, SH_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -5510,6 +5646,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               "עלילה · אתר · מפלצות מיוחדות · מפה · טבלת משוטטים · פטרון · שכר · טוויסט", "מחולל")
     dgen = (DG_PAGE, DG_TITLE, "Dungeon Stocker", DG_LEAD,
             "חדרים · מפלצות ונתונים · מלכודות · מיוחדים · אוצר לא שמור · משוטטים · הדפסה", "מחולל")
+    shopgen = (SH_PAGE, SH_TITLE, "Shops and Taverns", SH_LEAD,
+               "חנות ומלאי במחירי הספר · מסבאה ותפריט · מי בחדר · מחפשי עבודה · שמועות", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     chapters = [
@@ -5547,7 +5685,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, settle, advgen, dgen, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, settle, shopgen, advgen, dgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -5667,6 +5805,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", EXTRAS, SETTLE_LEAD, settle_sections()))
     pages.append((AG_PAGE, AG_TITLE, "Adventure Seed Generator", EXTRAS, AG_LEAD, advgen_sections()))
     pages.append((DG_PAGE, DG_TITLE, "Dungeon Stocker", EXTRAS, DG_LEAD, dg_sections()))
+    pages.append((SH_PAGE, SH_TITLE, "Shops and Taverns", EXTRAS, SH_LEAD, shop_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))

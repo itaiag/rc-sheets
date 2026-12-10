@@ -146,6 +146,19 @@ PNGs are committed. The same icon is the browser tab's favicon.
   traps before the second level). Plus a room detail per room (ours) and a 1d6 wandering table of six different
   monsters from the level's table (pp. 260-261). Rooms reroll one by one; printing opens every stat block; saved
   under `rc-sheets:dungeon-stocker`.
+- `ref/shops.html` (addition, tables in `data/shops.py`, script `shops.js`): a shop generator and a tavern generator for
+  a settlement size (starting from the settlement generator's current settlement). Shop: one of seven kinds (smith,
+  bowyer, armorer, general store, tailor, stables, temple shop; names from the businesses list, p. 258), a named shop
+  and owner, every item it sells at the book's chapter 4 prices (pp. 62-70) times its price level, what is in stock
+  and how many, a curio, sometimes thieves' tools under the counter. Out of stock armor, shields and weapons are
+  ordered at an armorer's pace (one suit, 3 shields or 5 weapons a month, p. 133). Tavern: tavern or inn, quality,
+  owner, features, house dish, menu with prices, the people in the room from the City Encounters subtable (p. 98),
+  someone interesting, tonight's event, people looking for work as retainers (p. 132: found at the inn, never above
+  half the party's level) and rumours. The RC has no inn prices: ours are scaled from its prices of standard rations
+  (5 gp a week, 21 meals) and wine (1 gp a litre, p. 69). Ours: which shop sells what and from which settlement size,
+  stock chances (45/65/85/97%, half for items of 50 gp or more) and counts, price levels (90-150%), the haggling
+  roll, names, curios, tavern qualities (×½ to ×5), features, events, dishes, staff, patron and applicant counts
+  (30% of applicants with a class). Saved under `rc-sheets:shops`.
 - `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
   `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
   Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values
