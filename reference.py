@@ -20,6 +20,7 @@ import house_rules as HR
 import npc_generator as NG
 import settlement as ST
 import adventure_seeds as AS
+import dungeon_stock as DS
 import combat as CB
 import creation as CR
 import mastery as MA
@@ -2959,6 +2960,91 @@ def advgen_sections():
             ("plan", "לפני שמשחקים", plan), ("source", "מאיפה זה בא", rules(AG_RULES))]
 
 
+# ---------------------------------------------------------------- additions: dungeon stocker (dungeon.js)
+
+DG_PAGE, DG_TITLE = "ref/dungeon-stocker.html", "ממלא מבוכים"
+DG_LEAD = ("ממלאים קומת מבוך לפי טבלת תכולת החדרים של הספר: לכל חדר – ריק, מלכודת, מפלצת או מיוחד, ואם יש בו "
+           "אוצר. המפלצות מטבלת המבוך של הקומה, עם מספר ונתונים; האוצר הלא שמור מהטבלה שלו; ובסוף טבלת משוטטים "
+           "לקומה.")
+DG_JS = (HERE / "dungeon.js").read_text(encoding="utf-8")
+DG_KINDS = {"ריק": "empty", "מלכודת": "trap", "מפלצת": "monster", "מיוחד": "special"}
+
+
+def dg_data():
+    er = eroll_data()
+    used = set()
+
+    def walk(c):
+        if isinstance(c, dict):
+            for x in c.get("pick", []):
+                walk(x)
+        elif c[1]:
+            used.add(c[1])
+
+    human = er["subs"][3]["cols"][5]
+    for rows in er["dungeon"]:
+        for row in rows[1]:
+            walk(row[2])
+    for c in human:
+        walk(c)
+    assert {t for t, _ in CA.TRAPS} >= DS.DEADLY | set(DS.TRAP_FIXED)
+    return {
+        "dungeon": [rows for _label, rows in er["dungeon"]], "human": human,
+        "monsters": {k: v for k, v in er["monsters"].items() if k in used},
+        "contents": [rr(r) + [he, DG_KINDS[he], list(t)] for r, he, t in CA.ROOM_CONTENTS],
+        "kindNames": {v: k for k, v in DG_KINDS.items()},
+        "unguarded": [list(row) for row in CA.UNGUARDED],
+        "traps": [[t, cp(x)] for t, x in CA.TRAPS], "specials": [[t, cp(x)] for t, x in CA.SPECIALS],
+        "trapPlaces": DS.TRAP_PLACES, "trapFixed": DS.TRAP_FIXED, "trapOnTreasure": DS.TRAP_ON_TREASURE, "deadly": sorted(DS.DEADLY),
+        "deadlyNote": DS.DEADLY_NOTE, "hiding": DS.HIDING, "dressing": DS.DRESSING, "wanderCount": DS.WANDER_COUNT,
+        "links": {"gems": "treasure.html#gems", "jewels": "treasure.html#jewelry", "magic": "treasure.html#magic",
+                  "troll": TROLL_PAGE[4:], "traps": CAMP_PAGE[4:] + "#traps", "specials": CAMP_PAGE[4:] + "#specials"},
+    }
+
+
+DG_RULES = [
+    ("החדרים", "לכל חדר שני גלגולי 1ק6 בטבלת תכולת החדרים (עמ׳ 260): הראשון – ריק (1–2), מלכודת (3), מפלצת "
+               "(4–5) או מיוחד (6); השני – אם יש אוצר (בחדר ריק ב־1, במלכודת ב־1–2, במפלצת ב־1–3, במיוחד אף "
+               "פעם). המספרים בסוגריים הם שני הגלגולים."),
+    ("מפלצות", "1ק20 בטבלת המבוך של הקומה (עמ׳ 93–94): קומה 1, 2, 3, 4–5, 6–7, ו־8 ומעלה בטבלת רמות 8–10. המספר "
+               "מגולגל לפי הטבלה, והנתונים מפרק 14. ״בני־אדם״ – מתת־טבלה 3, טור האזור המיושב, כמו במגלגל "
+               "ההיתקלויות."),
+    ("אוצר", "בחדר עם מפלצת – לפי סוג האוצר שלה (פרק 16). בחדר אחר – טבלת האוצר הלא שמור של הקומה (עמ׳ 260), "
+             "כל סוג בגלגול ק% משלו. הספר: האוצר כמעט אף פעם לא מונח על הרצפה – בתיבה נעולה, ברגל שולחן חלולה; "
+             "שאר המחבואים שלנו."),
+    ("מלכודות", "אחת מאחת־עשרה המלכודות של הספר, על דלת, קיר, תקרה, רהיט או האוצר עצמו (עמ׳ 260); כשיש אוצר – "
+                "חצי מהפעמים עליו (שלנו). בקומה הראשונה גז רעיל ומחט מורעלת מסומנים לא קטלניים: הספר לא ממליץ "
+                "על מלכודות קטלניות לפני הקומה השנייה."),
+    ("מיוחדים", "אחד מעשרת המיוחדים של הספר (עמ׳ 260)."),
+    ("משוטטים", "הספר ממליץ על טבלת משוטטים לכל המבוך או לכל קומה (עמ׳ 260–261). כאן – שש מפלצות שונות מטבלת "
+                "המבוך של הקומה."),
+    ("השאר", "הפרט בכל חדר (מה רואים, שומעים או מריחים) – שלנו, לפי העצה להוסיף פרטים אחרי המילוי (עמ׳ 260)."),
+]
+
+
+def dg_sections():
+    controls = ('<div class="npc-ctl">'
+                '<label>קומת המבוך <input id="dg-level" type="number" min="1" max="36" step="1" value="1" '
+                'inputmode="numeric"></label>'
+                '<label>מספר חדרים <input id="dg-rooms" type="number" min="1" max="200" step="1" value="12" '
+                'inputmode="numeric"></label>'
+                '<button type="button" id="dg-new" class="primary">מילוי הקומה</button>'
+                '<button type="button" id="dg-save">שמירה ברשימה</button>'
+                '<button type="button" id="dg-copy">העתקה כטקסט</button>'
+                '<button type="button" id="dg-print">הדפסה</button></div>'
+                + note("<b>↻</b> ליד חדר ממלא רק אותו מחדש. ״נתונים״ פותח את נתוני המפלצת. הקומה האחרונה והרשימה "
+                       "נשמרות בדפדפן הזה. המפלצות המיוחדות של ההרפתקה מוצבות קודם, ביד (עמ׳ 260)."))
+    data = json.dumps(dg_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    gen = controls + '<div id="dg-out" aria-live="polite"></div>' + f"<script>window.DG_DATA={data};</script>"
+    saved = '<ol id="dg-saved" class="npc-list"></ol>' + f"<script>{DG_JS}</script>"
+    advice = (cp_paras(CA.STOCKING[:2])
+              + note(f'הטבלאות המלאות – <a href="{CAMP_PAGE[4:]}#stocking">בדף ניהול המערכה</a>; רעיון להרפתקה ולמפלצות '
+                     f'המיוחדות – <a href="{AG_PAGE[4:]}">{AG_TITLE}</a>; אוצר המפלצות – '
+                     f'<a href="{TROLL_PAGE[4:]}">{TROLL_TITLE}</a>.'))
+    return [("gen", "הקומה", gen), ("saved", "הרשימה השמורה", saved), ("advice", "לפני שממלאים", advice),
+            ("source", "מאיפה זה בא", rules(DG_RULES))]
+
+
 # ---------------------------------------------------------------- additions: encumbrance calculator (encumbrance.js)
 
 ENCCALC_PAGE, ENCCALC_TITLE = "ref/encumbrance.html", "מחשבון עומס"
@@ -4922,6 +5008,18 @@ svg.cal-ph path { fill:currentColor; }
 .npc-tools { margin:.5rem 0 0; font-size:.9rem; }
 button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
 .ag-wander { margin:0; padding-inline-start:1.4rem; }
+/* Dungeon stocker (dungeon.js) */
+.dg-rooms { list-style:none; margin:0; padding:0; }
+.dg-room { border-bottom:1px solid var(--line); padding:.45rem 0; break-inside:avoid; }
+.dg-room p { margin:.1rem 0; }
+.dg-head { font-size:1.05rem; }
+.dg-text { display:block; color:var(--muted); font-size:.9rem; }
+.dg-dress { font-size:.9rem; font-style:italic; }
+.dg-stats { display:inline; margin-inline-start:.4rem; }
+.dg-stats summary { display:inline; cursor:pointer; color:var(--accent); font-size:.85rem; }
+.dg-stats[open] { display:block; margin:.3rem 0; }
+.dg-wh { margin:1.2rem 0 .3rem; }
+@media print { #dg-out .rr, .dg-stats summary { display:none; } .dg-stats { display:block; margin:.3rem 0; } }
 /* Settlement generator (settlement.js) */
 .set-ul { margin:0; padding-inline-start:1.1rem; }
 .set-ul li { margin:.1rem 0; }
@@ -4963,7 +5061,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
-         (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE),
+         (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE), (DG_PAGE, DG_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -5410,6 +5508,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               "גודל · מים וחומות · שלטון ושליט · מקומות · עסקים · דב״שים · שמועות · רשימה שמורה", "מחולל")
     advgen = (AG_PAGE, AG_TITLE, "Adventure Seed Generator", AG_LEAD,
               "עלילה · אתר · מפלצות מיוחדות · מפה · טבלת משוטטים · פטרון · שכר · טוויסט", "מחולל")
+    dgen = (DG_PAGE, DG_TITLE, "Dungeon Stocker", DG_LEAD,
+            "חדרים · מפלצות ונתונים · מלכודות · מיוחדים · אוצר לא שמור · משוטטים · הדפסה", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     chapters = [
@@ -5447,7 +5547,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, settle, advgen, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, settle, advgen, dgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -5566,6 +5666,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
     pages.append((SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", EXTRAS, SETTLE_LEAD, settle_sections()))
     pages.append((AG_PAGE, AG_TITLE, "Adventure Seed Generator", EXTRAS, AG_LEAD, advgen_sections()))
+    pages.append((DG_PAGE, DG_TITLE, "Dungeon Stocker", EXTRAS, DG_LEAD, dg_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))

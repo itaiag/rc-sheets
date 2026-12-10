@@ -134,6 +134,18 @@ PNGs are committed. The same icon is the browser tab's favicon.
   encounters, and only monsters of HD from half the party's level minus 1 to the level plus 3 (ours; all of them
   if too few fit). Ours: the situations not from the book, the site details, patrons, rewards (100 gp × level ×
   1d4 each), urgency, twists and the dungeon type weights per site.
+- `ref/dungeon-stocker.html` (addition, tables in `data/dungeon_stock.py`, script `dungeon.js`): stocks a dungeon level
+  of any number of rooms with the Room Contents Table (two 1d6 per room, p. 260): empty, trap, monster or special,
+  and whether there is treasure. Monsters: 1d20 on the level's dungeon table (pp. 93-94; level 8 and deeper use
+  levels 8-10), number rolled, stat block from chapter 14, "Human" from subtable 3's settled column as in the
+  encounter roller; their treasure is their treasure type. Other treasure: the Unguarded Treasure Table (p. 260),
+  each kind with its own percentile roll, kept in a hiding place (the book's locked chest and hollow table leg,
+  others ours). Traps and specials are the book's lists (p. 260), traps placed on a door, wall, ceiling, floor,
+  furniture or the treasure (ours: pits on the floor, falling objects from the ceiling, half the traps in a room
+  with treasure on it); on the first level poison gas and the poison needle are marked not deadly (p. 260: no deadly
+  traps before the second level). Plus a room detail per room (ours) and a 1d6 wandering table of six different
+  monsters from the level's table (pp. 260-261). Rooms reroll one by one; printing opens every stat block; saved
+  under `rc-sheets:dungeon-stocker`.
 - `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
   `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
   Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values
