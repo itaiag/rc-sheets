@@ -22,7 +22,8 @@ monster cards, referee screen, turn tracker, and the army and dominion sheets. T
 folder, not under their chapter (the owner's choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
 creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
-`reference.CHARACTER_SHEETS`, also a menu folder), before the additions.
+`reference.CHARACTER_SHEETS`, also a menu folder, with two subheadings like the chapters in "פרקי הספר":
+"THAC0 · כמו בספר" and "דרג״ש עולה", the `-aac` copies), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
 marks the one being read; on narrower screens those sections stay nested under the page in the right-hand menu.
 

@@ -4796,7 +4796,10 @@ BOOK = [
 MENU = [
     ("tools", TOOLS_HEAD, TOOLS),
     ("player-tools", PLAYER_TOOLS_HEAD, PLAYER_TOOLS),
-    ("sheets", SHEETS_HEAD, CHARACTER_SHEETS),
+    # Two subheadings, as the chapters in the book folder: the book version and the ascending AC copies.
+    ("sheets", SHEETS_HEAD, [("sheets-thac0", "THAC0 · כמו בספר", CHARACTER_SHEETS),
+                             ("sheets-aac", "דרג״ש עולה",
+                              [(p.replace(".html", "-aac.html"), n) for p, n in CHARACTER_SHEETS])]),
     ("book", BOOK_HEAD, BOOK),
     ("extras", EXTRAS, [(HR_PAGE, HR_TITLE), (AAC_PAGE, AAC_TITLE), (TO_PAGE, TO_TITLE), (ADV_PAGE, ADV_TITLE), (TI_PAGE, TI_TITLE)]),
     ("gazetteers", GAZ_HEAD, GAZETTEERS),
