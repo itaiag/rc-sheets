@@ -16,7 +16,7 @@ general skills), 6 movement,
 specialists, 12 strongholds and dominions (building strongholds), 13 DM procedures (checks, special conditions), 14 monsters (how to read an entry, the monster list), 16 treasure (treasure types, magical items), 17 campaigning, 19 variant rules. After it comes the "תוספות · לא מתוך הספר" folder
 (additions, not from the book): the ascending armor class page, making the thief stronger and the adventure modules. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
-footer to say the page is an addition. Below it, the "רשומונים" folder (`reference.GAZETTEERS`, closed unless a Gazetteer page is shown) holds the Gazetteer summaries, whose eyebrow is "רשומונים"; the home page has a section of the same name. On phones the menu folds under "תוכן העניינים".
+footer to say the page is an addition. Below it, the "רשומונים" folder (`reference.GAZETTEERS`, closed unless a Gazetteer page is shown) holds the Gazetteer summaries, each labelled with its number ("GAZ1 · …", from `reference.GAZ_LIST`), whose eyebrow is "רשומונים · GAZn"; the home page has a section of the same name. On phones the menu folds under "תוכן העניינים".
 The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
 monster cards, referee screen, turn tracker, and the army and dominion sheets. Tools are listed only in their tools
 folder, not under their chapter (the owner's choice); the home page has a

@@ -4751,10 +4751,19 @@ TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TI
 PLAYER_TOOLS = [(WZ_PAGE, WZ_TITLE), (ENCCALC_PAGE, ENCCALC_TITLE), ("sheets/spell-cards.html", "קלפי לחשים")]
 TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים לשחקן", "דפי דמות"
 # The Gazetteer summaries (additions), a folder at the bottom of the menu, after the extras (the owner's choice).
-GAZETTEERS = [(GK_PAGE, GK_TITLE), (GY_PAGE, GY_TITLE), (GL_PAGE, GL_TITLE), (GI_PAGE, GI_TITLE), (GA_PAGE, GA_TITLE),
-              (GR_PAGE, GR_TITLE), (GN_PAGE, GN_TITLE), (GS_PAGE, GS_TITLE),
-              (GM_PAGE, GM_TITLE), (GD_PAGE, GD_TITLE)]
+# (page, title, GAZ number); the number leads the menu label and the page eyebrow.
+GAZ_LIST = [(GK_PAGE, GK_TITLE, 1), (GY_PAGE, GY_TITLE, 2), (GL_PAGE, GL_TITLE, 3), (GI_PAGE, GI_TITLE, 4),
+            (GA_PAGE, GA_TITLE, 5), (GR_PAGE, GR_TITLE, 6), (GN_PAGE, GN_TITLE, 7), (GS_PAGE, GS_TITLE, 8),
+            (GM_PAGE, GM_TITLE, 9), (GD_PAGE, GD_TITLE, 11)]
 GAZ_HEAD = "רשומונים"
+
+
+def gaz_code(n):
+    return f'<span class="num-ltr" lang="en">GAZ{n}</span>'
+
+
+GAZETTEERS = [(p, f"{gaz_code(n)} · {t}") for p, t, n in GAZ_LIST]
+GAZ_EYEBROW = {p: f"{GAZ_HEAD} · {gaz_code(n)}" for p, _, n in GAZ_LIST}
 # (id, heading, [(path, label)]); chapter names from the Hebrew edition's contents, pp. 2-3.
 # The book's chapters, one folder in the menu with the chapters as subheadings (no folders inside folders).
 BOOK_HEAD = "פרקי הספר"
@@ -4944,7 +4953,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     </header>
     {body}
     <footer>{"תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·"
-             if eyebrow in (EXTRAS, GAZ_HEAD) else
+             if eyebrow == EXTRAS or eyebrow.startswith(GAZ_HEAD) else
              "מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·"}
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
       {OFFLINE_LINE if here == "index.html" else ""}
@@ -5321,8 +5330,10 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GAZ_HEAD, GM.LEAD, gm_sections()))
     pages.append((GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GAZ_HEAD, GD.LEAD, gd_sections()))
     for p in pages:
+        if p[0] in GAZ_EYEBROW:  # "רשומונים · GAZ1"
+            p = p[:3] + (GAZ_EYEBROW[p[0]],) + p[4:]
         (HERE / p[0]).write_text(document(*p), encoding="utf-8", newline="\n")
-    home = ("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
+    home =("index.html", "אוגדן הכללים", "Rules Cyclopedia", "חוקי המבוכים והדרקונים · ספר עזר בעברית",
             "הטבלאות החשובות של אוגדן הכללים בעברית, לפי סדר הפרקים בספר, ודפי רישום להדפסה. "
             "החיפוש מוצא כל לחש, מפלצת, חפץ קסם, מקצוע ופריט ציוד; המקש / קופץ אליו.", home_sections(character_rows, ruler_rows, aac_rows))
     (HERE / "index.html").write_text(document(*home, menu_sections=False), encoding="utf-8", newline="\n")
