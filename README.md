@@ -110,6 +110,19 @@ PNGs are committed. The same icon is the browser tab's favicon.
   (p. 6) with adjustments (p. 9), hit dice + Constitution (p. 7), height/weight rows (p. 12), the reaction bands
   (p. 92). Ours: names, looks, marks, habits, secrets, rumours, age bands (scaled to the maximum ages, p. 143),
   race weights (70% human), 25% adventurers, adventurer level 1d6, pocket money. Gendered Hebrew is "{m|f}".
+- `ref/settlement-generator.html` (addition, tables in `data/settlement.py`, script `settlement.js`): one click makes a
+  village, town or city: size and population, water and site, age and buildings, walls, government and ruler, places,
+  people and businesses (with a named tavern), languages, history, notable NPCs with hidden secrets, specialists for
+  hire, rumours and three people on the street. Size, wilderness/settled and trade route can be chosen; every line can
+  be rerolled; current and saved settlements in localStorage (`rc-sheets:settlement-generator`). From the book: sizes
+  and populations (p. 257), water, buildings, walls of 3-10 m with at least two gates (p. 258), market, general store,
+  trade market, guilds, caravans of 1-100 wagons and the treasury's 10% (p. 258), the businesses and languages lists
+  (p. 258), history topics (p. 257), the NPC roles to prepare (p. 258), governments (p. 259), noble titles (p. 135),
+  Thieves' Guild branches (none in villages and small towns, one per 1,000 residents, p. 134), specialists and pay
+  (p. 133), City Encounters (p. 98). Ours: the city's upper bound of 50,000, size weights, all chances and counts
+  (walls, moat, gates, guilds, temples, businesses, languages, specialists), which businesses a village lacks, ruler
+  titles per size and ruler levels (name level 9 and up), settlement and tavern names, history events. NPC names,
+  traits, wants, secrets and rumours come from the NPC generator's tables.
 - `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
   `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
   Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values

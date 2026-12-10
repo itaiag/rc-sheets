@@ -18,6 +18,7 @@ import ascending_ac as AAC
 import thief_options as TO
 import house_rules as HR
 import npc_generator as NG
+import settlement as ST
 import combat as CB
 import creation as CR
 import mastery as MA
@@ -1919,6 +1920,8 @@ def campaign_sections():
     towns = (cp_paras(C.TOWNS) + cp_rules(C.TOWN_PLACES) + f"<p>{cp(C.TOWN_MORE)}</p>"
              + '<ul class="cols">' + "".join(f"<li>{b}</li>" for b in C.BUSINESSES) + "</ul>"
              + f"<p>{cp(C.TOWN_END)}</p>"
+             + note(f'תוספת שלנו: <a href="{SETTLE_PAGE[4:]}">{SETTLE_TITLE}</a> בונה כפר, עיירה או עיר לפי '
+                    'העצות שלמעלה, בלחיצה.')
              + h3("history", "היסטוריה") + cp_paras(C.HISTORY)
              + h3("languages", "שפות") + cp_paras(C.LANGUAGES)
              + h3("common-languages", "רשימת שפות נפוצות")
@@ -2755,6 +2758,99 @@ def npcgen_sections():
                  "לכל שמועה מגולגל גם אם היא נכונה; זה מוסתר יחד עם הסוד."),
     ])
     return [("gen", "הדמות", gen), ("saved", "הרשימה השמורה", saved), ("source", "מאיפה זה בא", source)]
+
+
+# ---------------------------------------------------------------- additions: settlement generator (settlement.js)
+
+SETTLE_PAGE, SETTLE_TITLE = "ref/settlement-generator.html", "מחולל יישובים"
+SETTLE_LEAD = ("כפר, עיירה או עיר בלחיצה: גודל ואוכלוסייה, מקור מים, חומות, שלטון ושליט, מקומות, עסקים, שפות, "
+               "תולדות, דב״שים חשובים, מומחים לשכירה, שמועות ומי עובר ברחוב. מה שיש לו טבלה או עצה בספר "
+               "(פרק 17 ועוד) – לפי הספר.")
+SETTLE_JS = (HERE / "settlement.js").read_text(encoding="utf-8")
+
+
+def settle_data():
+    assert len(ST.GOV_WEIGHTS) == len(CA.GOVERNMENTS) and set(ST.RULERS) == {"feudal", *range(len(CA.GOVERNMENTS))}
+    assert set(ST.LANGUAGE_WEIGHTS) <= set(CA.COMMON_LANGUAGES)
+    assert ST.WATER_ONLY | set(ST.ALWAYS) | ST.NOT_IN_VILLAGE <= set(CA.BUSINESSES)
+    pay = {name: gp for name, gp, *_ in NPC.SPECIALISTS}
+    assert all(name in pay for name, *_ in ST.SPECIALIST_CHANCE)
+    return {
+        "sizes": [name for name, _ in CA.TOWN_SIZES], "sizeWeight": ST.SIZE_WEIGHT, "population": ST.POPULATION,
+        "nameHead": ST.NAME_HEAD, "nameTail": ST.NAME_TAIL, "nameForeign": ST.NAME_FOREIGN,
+        "water": ST.WATER, "farms": ST.FARMS, "age": ST.AGE, "buildNew": ST.BUILDINGS_NEW, "buildOld": ST.BUILDINGS_OLD,
+        "streets": ST.STREETS, "quarters": ST.QUARTERS,
+        "wallChance": ST.WALL_CHANCE, "walls": ST.WALLS, "siege": ST.SIEGE, "extraGates": ST.EXTRA_GATES,
+        "moat": ST.MOAT_CHANCE,
+        "feudal": ST.FEUDAL, "feudalWeight": ST.FEUDAL_WEIGHT, "govs": CA.GOVERNMENTS, "govWeights": ST.GOV_WEIGHTS,
+        "rulers": {str(k): v for k, v in ST.RULERS.items()},
+        "guilds": ST.GUILDS, "temples": ST.TEMPLES, "mageGuild": ST.MAGE_GUILD, "caravanWeeks": ST.CARAVAN_WEEKS,
+        "businesses": CA.BUSINESSES, "bizCount": ST.BUSINESS_COUNT, "waterOnly": sorted(ST.WATER_ONLY),
+        "notInVillage": sorted(ST.NOT_IN_VILLAGE), "always": ST.ALWAYS,
+        "tavernA": ST.TAVERN_A, "tavernB": ST.TAVERN_B, "tavernC": ST.TAVERN_C,
+        "langCount": ST.LANGUAGE_COUNT, "langWeights": ST.LANGUAGE_WEIGHTS, "langNames": ST.LANGUAGE_NAMES,
+        "wars": ST.WARS, "recent": ST.RECENT, "notableCount": ST.NOTABLE_COUNT, "roles": ST.ROLES,
+        "specialists": ST.SPECIALIST_CHANCE, "specPay": pay,
+        "rumourCount": ST.RUMOUR_COUNT, "streetCount": ST.STREET_COUNT, "city": ENC.CITY,
+        "npc": {"races": [{"key": k, "he": he, "w": w} for k, he, w, *_ in NG.RACES],
+                "names": NG.NAMES, "ages": [{"he": he, "w": w} for he, w, _ in NG.AGES],
+                "traits": NG.TRAITS, "wants": NG.WANTS, "secrets": NG.SECRETS,
+                "rumours": NG.RUMOURS, "truth": NG.TRUTH},
+    }
+
+
+SETTLE_RULES = [
+    ("גודל ואוכלוסייה", "טבלת סוגי היישובים (עמ׳ 257): כפר 50–999, עיירה קטנה 1,000–4,999, עיירה גדולה "
+                        "5,000–14,999, עיר 15,000 ומעלה. הגבול העליון של עיר, 50,000, שלנו. גודל אקראי – שלנו: "
+                        "חצי מהיישובים כפרים, רבע עיירות קטנות."),
+    ("מים, בנייה וחומות", "לפי העצות בעמ׳ 258: כל יישוב ליד מקור מים, עם חוות מסביב; ביישוב חדש רוב הבניינים מעץ "
+                          "ודרכי עפר, בגדול גם רחובות מרוצפים; ליד שטח פראי מסוכן – חומה בגובה 3–10 מ׳ עם שני "
+                          "שערים לפחות וצריח לכל שער, ואולי ציוד מצור וחפיר. הסיכויים לחומה, לחפיר ולשערים נוספים, "
+                          "וגיל היישוב – שלנו."),
+    ("שלטון", "צורות השלטון מעמ׳ 259; פיאודלי ברוב המקרים, כמו במערכה הרגילה. השליט ותוארו לפי גודל היישוב – שלנו, "
+              "בשמות התארים של עמ׳ 135. דרגת שליט קוסם, לוחם או כוהן: 9 ומעלה, דרגת השם (עמ׳ 134)."),
+    ("מקומות", "כיכר השוק, חנות כל־בו, שוק מסחרי, גילדות, שיירות של 1–100 עגלות ואוצר שגובה עשירית מהערך – עמ׳ 258. "
+               "גילדת הגנבים: בכפר ובעיירה קטנה אין מחבוא, ביישוב גדול שלוחה לכל 1,000 תושבים (עמ׳ 134). מספר "
+               "הגילדות והמקדשים – שלנו."),
+    ("אנשים ועסקים", "מרשימת עמ׳ 258. כמה מהם יש ביישוב, ושבכפר אין למשל עורך דין או תכשיטן ושמזח רק ליד מים "
+                     "פתוחים – שלנו. בכל יישוב יש איכרים ומסבאה, כי בה אוספים שמועות (עמ׳ 258)."),
+    ("שפות", "מרשימת השפות הנפוצות (עמ׳ 258); לשפה הנפוצה של האזור יש שם לפי העם שמדבר בה. כמה שפות – שלנו."),
+    ("תולדות", "הספר מבקש מתי היישוב יושב, מלחמות והיסטוריה קרובה – נבלים, שליטים רעים, פושטים (עמ׳ 257). "
+               "האירועים עצמם שלנו."),
+    ("דב״שים", "התפקידים מרשימת הדב״שים שכדאי להכין (עמ׳ 258). השמות, האופי, הרצונות והסודות – מטבלאות "
+               "מחולל הדב״שים (שלנו)."),
+    ("מומחים", "המומחים והשכר מטבלת המומחים (עמ׳ 133); הספר אומר שזה תלוי בגודל האוכלוסייה. הסיכויים – שלנו."),
+    ("ברחוב", "שלושה גלגולים בטבלת ההיתקלויות העירוניות (עמ׳ 98): 1ק8 לחלק, ואז 1ק20. המספרים בסוגריים הם "
+              "הגלגולים."),
+    ("שמועות", "מטבלת השמועות של מחולל הדב״שים (שלנו), עם גלגול אם היא נכונה."),
+]
+
+
+def settle_sections():
+    def select(sid, label, opts):
+        return (f'<label>{label} <select id="{sid}">'
+                + "".join(f'<option value="{v}">{t}</option>' for v, t in opts) + "</select></label>")
+    controls = ('<div class="npc-ctl">'
+                + select("set-size", "גודל", [("", "אקראי")] + [(i, n) for i, (n, _) in enumerate(CA.TOWN_SIZES)])
+                + select("set-where", "איפה", [("", "אקראי"), ("wild", "ליד שטח פראי מסוכן"),
+                                               ("settled", "באזור מיושב")])
+                + select("set-trade", "דרך מסחר", [("", "אקראי"), ("yes", "כן"), ("no", "לא")])
+                + '<button type="button" id="set-new" class="primary">יישוב חדש</button>'
+                + '<button type="button" id="set-save">שמירה ברשימה</button>'
+                + '<button type="button" id="set-copy">העתקה כטקסט</button></div>'
+                + note("<b>↻</b> ליד כל שורה מגלגל רק אותה. הסודות והאמת על השמועות מוסתרים עד שלוחצים עליהם. "
+                       "היישוב האחרון והרשימה נשמרים בדפדפן הזה."))
+    data = json.dumps(settle_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    gen = (controls + '<div id="set-out" aria-live="polite"></div>'
+           + f"<script>window.SET_DATA={data};</script>")
+    saved = '<ol id="set-saved" class="npc-list"></ol>' + f"<script>{SETTLE_JS}</script>"
+    source = (rules(SETTLE_RULES)
+              + note(f'העצות המלאות – <a href="{CAMP_PAGE[4:]}#towns">בדף ניהול המערכה</a>; שכר המומחים – '
+                     f'<a href="npcs.html#specialists">בדף הדב״שים</a>; טבלת בני העיר – '
+                     f'<a href="encounters.html#city">בדף ההיתקלויות</a>; חומות ושערים ומחירם – '
+                     f'<a href="strongholds.html#fortifications-table">בטבלת הביצורים</a>; דב״ש מלא – '
+                     f'<a href="{NPCGEN_PAGE[4:]}">{NPCGEN_TITLE}</a>.'))
+    return [("gen", "היישוב", gen), ("saved", "הרשימה השמורה", saved), ("source", "מאיפה זה בא", source)]
 
 
 # ---------------------------------------------------------------- additions: encumbrance calculator (encumbrance.js)
@@ -4719,6 +4815,12 @@ svg.cal-ph path { fill:currentColor; }
 .npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
 .npc-tools { margin:.5rem 0 0; font-size:.9rem; }
 button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+/* Settlement generator (settlement.js) */
+.set-ul { margin:0; padding-inline-start:1.1rem; }
+.set-ul li { margin:.1rem 0; }
+.npc-secret.set-inline { display:inline; }
+.npc-secret.set-inline summary { display:inline; font-size:.85rem; }
+.npc-secret.set-inline[open] p { display:inline; margin-inline-start:.4rem; }
 @media print {
   .npc-ctl, .npc-ctl + .note, .rr, .npc-tools { display:none; }
   .npc-secret summary { display:none; }
@@ -4754,6 +4856,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
+         (SETTLE_PAGE, SETTLE_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -5196,6 +5299,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
              "רמת מבוך או סוג שטח · מפלצת · מספר · מרחק · הפתעה · תגובה · נתונים וקישור", "מחולל")
     npcgen = (NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", NPCGEN_LEAD,
               "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
+    settle = (SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", SETTLE_LEAD,
+              "גודל · מים וחומות · שלטון ושליט · מקומות · עסקים · דב״שים · שמועות · רשימה שמורה", "מחולל")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     chapters = [
@@ -5233,7 +5338,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, settle, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -5350,6 +5455,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((TO_PAGE, TO_TITLE, "Making the Thief Stronger", EXTRAS, TO.LEAD, thief_option_sections()))
     pages.append((HR_PAGE, HR_TITLE, "House Rules", EXTRAS, HR.LEAD, house_rule_sections()))
     pages.append((NPCGEN_PAGE, NPCGEN_TITLE, "NPC Generator", EXTRAS, NPCGEN_LEAD, npcgen_sections()))
+    pages.append((SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", EXTRAS, SETTLE_LEAD, settle_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))
