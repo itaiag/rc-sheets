@@ -64,6 +64,19 @@ names it אוגדן הכללים and opens it full-screen at the home page. On A
 over a thin rule, on paper) is in `icons/`, drawn by `tools/make_icons.py`; run that only to change the design, the
 PNGs are committed. The same icon is the browser tab's favicon.
 
+## Search engines and analytics
+
+`seo.py` gives every page a canonical address, a description, Open Graph tags (the preview card when a link is
+shared in WhatsApp, Discord and the like, with the site icon) and, on the home page, schema.org `WebSite` data. The
+sheets are built by `make_sheets.document()` without their file name, so it leaves `<!--seo-->` in their `<head>`
+and `seo.finish()` fills it in, with the home page row's description. `seo.finish()` also writes `sitemap.xml` (every
+page). There is no `robots.txt`: crawlers read it only at `itaiag.github.io/robots.txt`, never under `/rc-sheets/`,
+so the sitemap is submitted in Google Search Console instead.
+
+Analytics are off until IDs are set in `seo.py`: `GA_ID` (Google Analytics 4, `G-…`) adds the tag to every page,
+counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN` adds Search Console's
+`google-site-verification` meta tag to the home page.
+
 ## Pages
 
 - `ref/ascending-ac.html` (addition, text in `data/ascending_ac.py`): ascending AC = 19 − AC, attack bonus = 19 − THAC0
@@ -941,6 +954,7 @@ and "ניקוי הדף" clears it.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
   the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
   `icons/*.png`.
+- `seo.py` writes the canonical, description and Open Graph tags, the optional analytics tag and `sitemap.xml`.
 - `data/tables.py` holds XP, hit dice, THAC0, saving throws, spells per day, turn undead and thief abilities,
   transcribed from the book (page numbers in the comments).
 - `data/war_machine.py` holds the War Machine (pp. 117-122); the tables the army sheet uses stay in `rulers.py`.

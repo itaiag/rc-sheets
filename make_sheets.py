@@ -29,6 +29,7 @@ import monstercards as MC  # noqa: E402
 import screen as SCR  # noqa: E402
 import turntracker as TT  # noqa: E402
 import offline  # noqa: E402
+import seo  # noqa: E402
 from bidi import dice, dice_in, fix, ltr  # noqa: E402,F401
 
 OUT = HERE / "sheets"
@@ -990,7 +991,8 @@ def document(title, body, note, script=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
+<title>{title} · אוגדן הכללים</title>
+{seo.MARK}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
@@ -1086,6 +1088,7 @@ def main():
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in SCR.write_pages(OUT, document)]
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in TT.write_page(OUT, document)]
     REF.write_pages(links, rulers, aac_links)
+    seo.finish(links + rulers + aac_links)  # the sheets' tags and sitemap.xml
     offline.write_worker()  # last: it hashes every page written above
 
 

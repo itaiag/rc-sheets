@@ -12,6 +12,7 @@ import pathlib
 import re
 
 import offline
+import seo
 import adventures as ADV
 import titles as TI
 import ascending_ac as AAC
@@ -5408,13 +5409,16 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
                   + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t, _ in sections) + "</ol></aside>")
     en_html = f' <span class="en" lang="en">{html.escape(en)}</span>' if en else ""
     root = "../" if here.startswith("ref/") else ""
+    full_title = (f"{title} · Rules Cyclopedia בעברית: מבוכים ודרקונים" if here == "index.html"
+                  else f"{title} · אוגדן הכללים")
     return f"""<!doctype html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · אוגדן הכללים</title>
-<meta name="description" content="{html.escape(re.sub("<[^>]+>", "", lead))}">
+<title>{full_title}</title>
+<meta name="description" content="{html.escape(seo.plain(lead))}">
+{seo.head(here, full_title, lead)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
