@@ -21,7 +21,7 @@ IMAGE = "icons/icon-512.png"
 MARK = "<!--seo-->"   # left in a sheet's <head> by make_sheets.document(), replaced by finish()
 
 GA_ID = ""        # Google Analytics 4 measurement ID, e.g. "G-ABC123XYZ"; empty = no analytics
-GSC_TOKEN = ""    # Google Search Console verification token; empty = no tag
+GSC_TOKEN = "ML8ktQFFgv8Kx_rxIlQ2h6-WRVoWgb5MCzliiCsnUTU"    # Google Search Console verification token; empty = no tag
 
 
 def url(path):
