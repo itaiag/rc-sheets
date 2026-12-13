@@ -93,6 +93,24 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   are greyed, can be hidden, and are left out of print. Saved under `rc-sheets:house-rules`; "העתקת קישור" copies a
   link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
   only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
+  Two proposed rules (`PROPOSED`, not yet approved by the referee; their checkboxes start off and are marked "הצעה")
+  are ours, translated from Shadowdark RPG (The Arcane Library), not from the RC or the referee:
+  - **הילולה (carousing, Shadowdark pp. 91-93)**: seven events (30-1,800 gp, bonus +0 to +6), 1d8 + bonus on the
+    outcome table. Our changes and interpretations: XP is a share of the cost each character paid (Shadowdark's flat
+    2/3/4/5/6 XP become 50/75/100/125/150%, rounded down), because Shadowdark needs only 10 × level XP per level and
+    the RC gives 1 XP per gp; this keeps the ratio to treasure XP with or without the tenth rule. Each participant
+    pays the full cost from their own money ("each participant pitches in" read that way). It is an explicit exception
+    to "treasure already awarded gives no XP". One carousing between adventures, in a safe place; the RC maximum rate
+    (p. 129, one level at a time) applies. Smallest settlement per event (ours, from the event wording and the p. 257
+    sizes): village for +0/+1, small town +2/+3, large town +4/+5, city +6. "Total wealth" = coins, gems and jewelry,
+    not land, strongholds, gear or magic items. The magic item: one roll on the RC Magic Items main table on 13, two
+    rolls keeping one on 14+ (Shadowdark's 80-100 / 90-100 on its own treasure table). Results 8 and 10 give a luck
+    token, or one XP step higher (125% / 150%) when the luck token rule is off. The thieves' guild is the local one.
+    The Wizards and Thieves gambling game (p. 94) is left out.
+  - **אסימון מזל (luck token, Shadowdark p. 79)**: as written (one at a time, reroll a roll you just made and keep
+    the new result, may be given to a companion, 2-3 per player per session in a heroic game). Ours: only the
+    player's own rolls during play (not ability scores, level-up hit points or the referee's rolls), no second
+    reroll of the same roll; Shadowdark's Bless source is not imported (the RC Bless differs).
 - `ref/thief-options.html` (addition, text in `data/thief_options.py`): the forum complaint that the RC thief is too
   weak (low skills at level 1, the table spread over 36 levels, d4 hit dice, a backstab that never grows) and the
   book's answer (fastest XP, reading languages and scrolls, the referee need not roll, p. 151); common house rules

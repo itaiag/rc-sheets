@@ -2555,12 +2555,14 @@ def thief_option_rows():
 
 
 HR_PAGE, HR_TITLE = "ref/house-rules.html", "חוקי הבית"
-HR_LINKS = {"aac": "ascending-ac.html", "xp": "experience.html", "xpgoals": "experience.html#goals", "enc": "encumbrance.html", "vr": "variant-rules.html", "saves": "combat.html#magic"}
+HR_LINKS = {"aac": "ascending-ac.html", "xp": "experience.html", "xpgoals": "experience.html#goals", "enc": "encumbrance.html", "vr": "variant-rules.html", "saves": "combat.html#magic", "rate": "experience.html#rate", "magic": "treasure.html#magic", "troll": "treasure-roller.html", "npc": "npc-generator.html", "shops": "shops.html", "gk": "karameikos.html#guilds", "luck": "#luck", "carousing": "#carousing", "death": "#death", "reputation": "#reputation", "xp-treasure": "#xp-treasure", "xp-tenth": "#xp-tenth"}
 HR_JS = (HERE / "houserules.js").read_text(encoding="utf-8")
 
 
 def hr_box(rid, label):
-    return f'<label class="hr-pick"><input type="checkbox" data-rule="{rid}" checked> {label}</label>'
+    """A rule's checkbox; a rule in HR.PROPOSED (not yet approved) starts off and is marked data-proposed."""
+    on = ' data-proposed=""' if rid in HR.PROPOSED else " checked"
+    return f'<label class="hr-pick"><input type="checkbox" data-rule="{rid}"{on}> {label}</label>'
 
 
 def house_rule_sections():
@@ -2591,7 +2593,7 @@ def house_rule_sections():
                   for rid, title, blocks in HR.RULES]
     finally:
         PROSE_LINKS = saved
-    pick = ('<ol class="hr-list">' + "".join(f'<li>{hr_box(rid, "")}<a href="#{rid}">{t}</a></li>'
+    pick = ('<ol class="hr-list">' + "".join(f'<li>{hr_box(rid, "")}<a href="#{rid}">{t}</a>{" (הצעה)" if rid in HR.PROPOSED else ""}</li>'
                                              for rid, t, _ in HR.RULES) + "</ol>"
             + '<div class="npc-ctl hr-ctl"><button type="button" data-hr-all="on">הכול בתוקף</button>'
               '<button type="button" data-hr-all="off">ניקוי הכול</button>'
@@ -2603,7 +2605,9 @@ def house_rule_sections():
     return ([("principles", "עקרונות", "".join(f"<p>{fix(p)}</p>" for p in HR.PRINCIPLES)
               + note(f"גרסה {HR.VERSION}. חוקי הבית של המערכה שלנו, לא מתוך אוגדן הכללים.")),
              ("choose", "אילו חוקים בתוקף", pick)]
-            + [(rid, title, hr_box(rid, "בתוקף אצלנו") + body) for rid, title, body in bodies]
+            + [(rid, title, hr_box(rid, "בתוקף אצלנו")
+                + (note("הצעה, עוד לא אושרה: החוק כבוי עד שהמנחה יחליט להפעיל אותו.") if rid in HR.PROPOSED else "")
+                + body) for rid, title, body in bodies]
             + [("updates", "עדכון חוקי הבית", "".join(f"<p>{fix(p)}</p>" for p in HR.UPDATES)
                 + f"<script>{HR_JS}</script>")])
 
