@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחולל מלווים · אוגדן הכללים</title>
+<meta name="description" content="בוחרים מקצוע ודרגה, והמחולל נותן מלווה שלם: שם, מין, גזע, גיל ומראה, אופי, תכונות, נקודות פגיעה, דירוג שריון, גלגולי הצלה ויכולות לפי הדרגה, לחשים, שריון ונשק, שפות, מוראל, תגובה להצעה והשכר שיבקש. הכרטיס מודפס, ואפשר לשמור מלווים ברשימה ולמלא בעזרתם את דף הדמות.">
+<link rel="canonical" href="https://itaiag.github.io/rc-sheets/ref/retainer-generator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="אוגדן הכללים">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="מחולל מלווים · אוגדן הכללים">
+<meta property="og:description" content="בוחרים מקצוע ודרגה, והמחולל נותן מלווה שלם: שם, מין, גזע, גיל ומראה, אופי, תכונות, נקודות פגיעה, דירוג שריון, גלגולי הצלה ויכולות לפי הדרגה, לחשים, שריון ונשק, שפות, מוראל, תגובה להצעה והשכר שיבקש. הכרטיס מודפס, ואפשר לשמור מלווים ברשימה ולמלא בעזרתם את דף הדמות.">
+<meta property="og:url" content="https://itaiag.github.io/rc-sheets/ref/retainer-generator.html">
+<meta property="og:image" content="https://itaiag.github.io/rc-sheets/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script>(function () {
+  if (location.hostname !== "itaiag.github.io") return;
+  var s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=G-3YTMEJ1TJV";
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", "G-3YTMEJ1TJV");
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap">
+<style>
+:root { color-scheme:light; --ink:#1b1b1b; --muted:#5f5f5f; --paper:#fdfdfb; --line:#dcdcd6; --rule:#1b1b1b; --accent:#7b2a1c; --hover:#f3f2ee; --band:#f6f5f1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19;
+} }
+:root[data-theme="dark"] { color-scheme:dark; --ink:#ececea; --muted:#a3a3a0; --paper:#141414; --line:#323230; --rule:#8a8a86; --accent:#e0937c; --hover:#1d1d1c; --band:#1a1a19; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1rem; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Assistant, "Segoe UI", Arial, sans-serif; line-height:1.55; font-size:1.02rem; }
+a { color:var(--accent); }
+.num-ltr { direction:ltr; unicode-bidi:isolate; }
+.dice { direction:rtl; unicode-bidi:isolate; white-space:nowrap; }
+.layout { display:grid; grid-template-columns:15rem minmax(0, 1fr); gap:3rem; max-width:76rem; margin:0 auto; padding:2.6rem 1.25rem 4rem; }
+.toc { position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto; font-size:.95rem;
+  padding-inline-end:1.4rem; border-inline-end:1px solid var(--line);
+  scrollbar-width:thin; scrollbar-color:transparent transparent; scrollbar-gutter:stable; }
+.toc:hover, .toc:focus-within { scrollbar-color:var(--line) transparent; }
+.toc::-webkit-scrollbar { width:6px; }
+.toc::-webkit-scrollbar-thumb { background:transparent; border-radius:3px; }
+.toc:hover::-webkit-scrollbar-thumb { background:var(--line); }
+.toc .back { display:inline-block; font-weight:700; text-decoration:none; margin-bottom:1.4rem; }
+.toc .back:hover { text-decoration:underline; }
+.toc h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:1.1rem 0 .35rem; }
+.toc ol { list-style:none; margin:0; padding:0; }
+.toc details.folder { margin:1.1rem 0 0; border-bottom:1px solid var(--line); padding-bottom:.35rem; }
+.toc details.folder summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:.45rem; }
+.toc details.folder summary::-webkit-details-marker { display:none; }
+.toc details.folder summary::before { content:""; width:.42rem; height:.42rem; border:solid var(--muted);
+  border-width:0 0 1.5px 1.5px; transform:rotate(45deg); transition:transform .15s; margin-top:-.1rem; }
+.toc details.folder[open] summary::before { transform:rotate(-45deg); margin-top:-.3rem; }
+.toc details.folder summary h2 { margin:0; color:var(--ink); }
+.toc details.folder summary:hover h2, .toc details.folder summary:hover::before { color:var(--accent); border-color:var(--accent); }
+.toc details.folder ol { margin-top:.3rem; }
+.toc details.folder h3 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:.9rem 0 .2rem; }
+.toc li a { display:block; color:var(--ink); text-decoration:none; padding:.16rem 0; }
+.toc li a:hover { color:var(--accent); }
+.toc li a[aria-current="page"] { color:var(--accent); font-weight:800; }
+.toc ol.here { margin:.1rem 0 .4rem; padding-inline-start:.8rem; border-inline-start:1.5px solid var(--line); }
+.toc ol.here a { color:var(--muted); font-size:.9rem; padding:.1rem 0; }
+.toc ol.here a:hover { color:var(--accent); }
+main { min-width:0; max-width:56rem; }
+/* "In this page": the page's sections on the left, only where the screen has room for a third column */
+.onpage { display:none; }
+@media (min-width:84rem) {
+  .layout.has-onpage { grid-template-columns:15rem minmax(0, 1fr) 11rem; gap:2.5rem; max-width:92rem; }
+  .onpage { display:block; position:sticky; top:1.4rem; align-self:start; max-height:calc(100vh - 2.8rem); overflow:auto;
+    font-size:.9rem; padding-inline-start:1.2rem; border-inline-start:1px solid var(--line); scrollbar-width:thin; }
+  .onpage h2 { font-size:.78rem; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:0 0 .45rem; }
+  .onpage ol { list-style:none; margin:0; padding:0; }
+  .onpage a { display:block; color:var(--muted); text-decoration:none; padding:.18rem 0; line-height:1.35; }
+  .onpage a:hover { color:var(--accent); }
+  .onpage a.on { color:var(--accent); font-weight:700; }
+  .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
+}
+header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+.eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
+h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
+h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+.lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
+section { margin-top:2.4rem; }
+section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
+h3 { font-size:1.1rem; font-weight:800; margin:1.3rem 0 .2rem; }
+h3 .sub { font-weight:400; color:var(--muted); font-size:.92rem; margin-inline-start:.4rem; }
+.facts { display:grid; grid-template-columns:minmax(8rem, 11rem) 1fr; margin:0; }
+.facts dt, .facts dd { margin:0; padding:.42rem 0; border-bottom:1px solid var(--line); }
+.facts dt { font-weight:700; padding-inline-end:1rem; }
+.facts dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.85rem; }
+.bullets { margin:0; padding-inline-start:1.1rem; display:grid; gap:.4rem; }
+.bullets li::marker { color:var(--accent); }
+.note { color:var(--muted); font-size:.92rem; margin:.6rem 0 0; max-width:48rem; }
+dl.rules dd p.more { margin:.5rem 0 0; }
+.note b { color:var(--ink); }
+.cap { color:var(--muted); font-size:.88rem; margin:0 0 .2rem; }
+.tbl { overflow-x:auto; margin:.3rem 0 0; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem; }
+th { text-align:start; font-weight:700; vertical-align:bottom; padding:.35rem .45rem; border-bottom:1.5px solid var(--rule); line-height:1.2; }
+td { padding:.24rem .45rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th.n, td.n { text-align:center; white-space:nowrap; }
+tbody tr:hover td { background:var(--hover); }
+tr.group th { font-weight:800; font-size:1rem; color:var(--accent); padding-top:1rem; border-bottom:1px solid var(--line); }
+tr.rank td { color:var(--muted); }
+tr.rank td:nth-child(2) { color:var(--ink); font-weight:700; }
+.sp { display:inline-block; min-width:1.2em; }
+table.levels td.n:first-child { font-weight:700; }
+table.narrow { width:auto; min-width:22rem; }
+table.wide { min-width:44rem; }
+table.turn td, table.turn th { padding-inline:.3rem; }
+table.compare td:first-child a { font-weight:800; font-size:1.05rem; text-decoration:none; }
+table.compare td:first-child a:hover { text-decoration:underline; }
+table.weapons td:last-child { white-space:nowrap; }
+.sub { font-weight:400; color:var(--muted); font-size:.85em; }
+.nw { white-space:nowrap; }
+.legend { display:grid; grid-template-columns:2.2rem 1fr; gap:.15rem .4rem; margin:.8rem 0 0; font-size:.92rem; color:var(--muted); max-width:48rem; }
+.legend dt { font-weight:800; color:var(--ink); margin:0; }
+.legend dd { margin:0; }
+.spell-index { display:grid; grid-template-columns:repeat(auto-fill, minmax(11.5rem, 1fr)); gap:.2rem 1.6rem; margin-top:.4rem; }
+.spell-index h3 { font-size:.95rem; margin:.9rem 0 .25rem; padding-bottom:.15rem; border-bottom:1px solid var(--line); }
+.spell-index h3 a { color:var(--accent); text-decoration:none; }
+.spell-index ol { list-style:none; margin:0; padding:0; font-size:.95rem; }
+.spell-index li a { color:var(--ink); text-decoration:none; }
+.spell-index li a:hover { color:var(--accent); text-decoration:underline; }
+.spell { padding:.75rem 0 .8rem; border-bottom:1px solid var(--line); max-width:48rem; }
+.spell h3 { margin:0; font-size:1.12rem; }
+.spell h3 .sub { margin-inline-start:.35rem; }
+.spell .rev { font-size:.8rem; font-weight:700; color:var(--accent); margin-inline-start:.5rem; }
+.spell .meta { display:flex; flex-wrap:wrap; gap:.1rem 1.4rem; color:var(--muted); font-size:.9rem; margin:.1rem 0 .3rem; }
+.spell p { margin:0 0 .35rem; }
+.spell p:last-child { margin-bottom:0; }
+.spell .reverse b { color:var(--accent); margin-inline-end:.3rem; }
+.spell .tbl { margin:.2rem 0 .5rem; }
+.spell-tbl { width:auto; min-width:16rem; }
+.spell:target h3 { color:var(--accent); }
+.monster { padding:.9rem 0 1rem; border-bottom:1px solid var(--line); max-width:52rem; }
+.monster h3 { margin:0 0 .35rem; font-size:1.15rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .4rem; }
+.monster h3 .pg { margin-inline-start:auto; font-weight:400; font-size:.82rem; color:var(--muted); }
+.monster:target h3 { color:var(--accent); }
+.monster p { margin:.45rem 0 0; }
+.stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:0 1.4rem; margin:0; font-size:.93rem; }
+.stats div { display:flex; gap:.6rem; border-bottom:1px solid var(--line); padding:.14rem 0; }
+.stats dt { color:var(--muted); min-width:6.6rem; flex:none; }
+.stats dd { margin:0; }
+table.mstats { font-size:.9rem; }
+table.mstats th:not(:first-child) { color:var(--accent); }
+table.mstats td:first-child { white-space:nowrap; width:7rem; }
+table.mstats td:first-child b { font-weight:400; color:var(--muted); }
+table.mstats + .tbl, .tbl + .tbl { margin-top:.6rem; }
+@media (max-width:38rem) { table.mstats td:not(:first-child) { min-width:7.5rem; } }
+.rules { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:.4rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.rules dt { font-weight:700; margin:0; }
+.rules dd { margin:0; }
+.rolls { list-style:none; margin:.3rem 0 1rem; padding:0; columns:13rem; column-gap:1.6rem; font-size:.93rem; }
+.cols { list-style:none; margin:.3rem 0 1rem; padding:0; columns:10rem; column-gap:1.6rem; font-size:.93rem; }
+.cols li { break-inside:avoid; padding:.08rem 0; }
+.rolls li { break-inside:avoid; display:flex; gap:.6rem; padding:.08rem 0; }
+.rolls .roll { color:var(--muted); min-width:3.2rem; flex:none; font-variant-numeric:tabular-nums; }
+.rolls a { color:var(--ink); text-decoration:none; }
+.rolls a:hover { color:var(--accent); text-decoration:underline; }
+.rolls .code { color:var(--muted); }
+.gen { display:grid; grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr)); gap:0 1.6rem; align-items:start; }
+table.rolltbl, table.desc { font-size:.92rem; }
+table.byhd { font-size:.88rem; }
+table.byhd td:nth-child(2), table.byhd td:nth-child(3), table.byhd td:nth-child(7) { white-space:nowrap; }
+table.byhd td:first-child { min-width:9rem; }
+table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
+.hd-index { line-height:1.9; }
+table.rolltbl td .num-ltr { white-space:nowrap; }
+table.ttypes td { white-space:nowrap; }
+table.ttypes td:last-child { white-space:normal; min-width:9rem; }
+table.ttypes .nil { color:var(--muted); }
+table.desc td.r { white-space:nowrap; color:var(--muted); width:3.6rem; }
+table.desc td.pg { color:var(--muted); width:2.4rem; }
+table.desc .sub { display:block; font-size:.8rem; color:var(--muted); font-weight:400; }
+table.desc tr:target td { background:var(--band); }
+table.desc tr:target b { color:var(--accent); }
+.formula { margin:.4rem 0 .2rem; padding:.55rem .9rem; border-inline-start:3px solid var(--accent); background:var(--band); font-weight:700; max-width:48rem; }
+.example { margin:.7rem 0 1rem; max-width:52rem; font-size:.95rem; }
+.example b { color:var(--accent); }
+table.tactics td.c { white-space:nowrap; }
+.tac { display:inline-flex; gap:.3em; }
+.tac i { font-style:normal; color:var(--muted, #888); }
+.pair { display:flex; flex-wrap:wrap; gap:0 2rem; align-items:flex-start; }
+.steps { margin:.4rem 0 1rem; padding-inline-start:1.4rem; display:grid; gap:.35rem; max-width:52rem; font-size:.95rem; }
+.steps li::marker { color:var(--accent); font-weight:700; }
+table.wild { font-size:.88rem; }
+table.wild th:not(:first-child), table.wild td:not(:first-child) { min-width:4.6rem; }
+table.wild td:first-child, table.atk td:first-child { color:var(--muted); white-space:nowrap; }
+table.wild a, #dungeon table a { color:var(--ink); text-decoration:none; }
+table.wild a:hover, #dungeon table a:hover { color:var(--accent); text-decoration:underline; }
+table.atk { font-size:.84rem; }
+table.atk th, table.atk td { padding:.2rem .3rem; text-align:center; white-space:nowrap; }
+table.atk th:first-child, table.atk td:first-child { text-align:start; position:sticky; inset-inline-start:0; background:var(--paper); }
+table.atk + .tbl, .tbl + .tbl { margin-top:.6rem; }
+table.mastery { font-size:.9rem; }
+table.mastery tr.group th { text-align:start; font-weight:400; padding-top:.9rem; }
+table.mastery tr.group th b { font-size:1.02rem; }
+table.mastery td:first-child { color:var(--muted); width:2.6rem; }
+table.mastery .ps { display:block; white-space:nowrap; }
+table.mastery .def { white-space:nowrap; }
+.star { color:var(--accent); font-size:.8em; }
+ul.skills { list-style:none; margin:.2rem 0 0; padding:0; columns:2; column-gap:1rem; }
+ul.skills li { padding:.1rem 0; break-inside:avoid; }
+.rules dt .lv { display:block; font-weight:400; color:var(--muted); font-size:.82rem; }
+.rules dt .en-name { direction:ltr; unicode-bidi:isolate; }
+h3[id^="sub"] { scroll-margin-top:1rem; }
+@media (max-width:38rem) { .rules { grid-template-columns:1fr; gap:0 0; } .rules dd { margin-bottom:.4rem; }
+  table.desc td:nth-child(3) { min-width:13rem; } }
+.toc .brand { display:block; color:var(--ink); text-decoration:none; font-weight:800; font-size:1.15rem; line-height:1.15; }
+.toc .brand span { display:block; color:var(--muted); font-weight:400; font-size:.8rem; }
+.toc .brand:hover { color:var(--accent); }
+.search { margin:1rem 0 .4rem; }
+.search input { width:100%; font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:0;
+  border-bottom:1.5px solid var(--rule); padding:.35rem .1rem; border-radius:0; }
+.search input:focus { outline:none; border-bottom-color:var(--accent); }
+.search input::placeholder { color:var(--muted); }
+.results { list-style:none; margin:.4rem 0 0; padding:0; }
+.results li a { display:block; padding:.4rem .3rem; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.results li a:hover, .results li a.on { background:var(--hover); }
+.results .t { font-weight:700; }
+.results .k { display:block; color:var(--muted); font-size:.78rem; }
+.results .x { display:block; color:var(--muted); font-size:.84rem; line-height:1.35; margin-top:.1rem; }
+.results mark { background:none; color:var(--accent); font-weight:700; }
+.results .none { color:var(--muted); font-size:.9rem; padding:.4rem 0; }
+.searching .menu { display:none; }
+section:target > h2, h3:target { color:var(--accent); }
+.list { list-style:none; margin:0; padding:0; }
+.item { display:grid; grid-template-columns:10rem 1fr auto; gap:.25rem 1.4rem; align-items:baseline;
+  padding:.9rem .2rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none; }
+.item:hover, .item:focus-visible { background:var(--hover); outline:none; }
+.item:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+/* a character sheet row holds two links (book THAC0 and ascending AC), so the row itself is not a link */
+.item.sheet:hover { background:none; }
+.item.sheet a.name { color:inherit; text-decoration:none; }
+.item.sheet .go { display:flex; flex-wrap:wrap; gap:.3rem 1.3rem; justify-content:flex-end; }
+.item.sheet .go a { color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; }
+.item.sheet a:hover, .item.sheet a:focus-visible { border-bottom-color:var(--accent); outline:none; }
+.item .name { font-weight:800; font-size:1.3rem; line-height:1.15; }
+.item .name .en { display:block; font-weight:400; font-size:.78rem; color:var(--muted); direction:ltr; unicode-bidi:isolate; text-align:right; }
+.item .desc { margin:0; }
+.item .meta { grid-column:2; margin:0; color:var(--muted); font-size:.88rem; }
+.item .meta b { color:var(--ink); font-weight:600; }
+.item .go { grid-row:1 / span 2; grid-column:3; align-self:center; color:var(--accent); font-weight:700; white-space:nowrap; font-size:.92rem; }
+.howto { margin-top:1.2rem; }
+.howto h3 { margin-top:0; }
+.howto ol { margin:0; padding-inline-start:1.2rem; color:var(--muted); display:grid; gap:.2rem; }
+.howto b { color:var(--ink); }
+footer { color:var(--muted); font-size:.85rem; margin-top:3rem; border-top:1px solid var(--line); padding-top:.8rem; }
+footer a { color:var(--accent); }
+footer .disclaimer { margin:.5rem 0 0; font-size:.8rem; }
+footer .offline { margin:.5rem 0 0; }
+.icon-btn { display:none; }
+.bar { display:flex; align-items:flex-start; gap:.2rem; }
+.bar .brand { flex:1; }
+.theme-btn { display:inline-grid; place-items:center; width:2.2rem; height:2.2rem; padding:0; border:0; background:none;
+  color:var(--muted); cursor:pointer; flex:none; }
+.theme-btn:hover, .theme-btn:focus-visible { color:var(--accent); outline:none; }
+.theme-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+.theme-btn .i-sun, :root[data-theme="dark"] .theme-btn .i-moon { display:none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display:block; }
+/* text size (FONT_JS): the root size scales every rem on the page */
+:root[data-font="1"] { font-size:115%; }
+:root[data-font="2"] { font-size:130%; }
+.font-btn span { font-weight:800; font-size:1.15rem; line-height:1; }
+.font-btn small { font-size:.7em; margin-inline-end:.05em; }
+:root[data-font] .font-btn { color:var(--accent); }/* laptops (often 800-1000 CSS px wide with display scaling): keep the sidebar, a little narrower */
+@media (max-width:64rem) { .layout { grid-template-columns:12.5rem minmax(0, 1fr); gap:1.75rem; } }
+@media (max-width:46rem) {
+  .layout { grid-template-columns:minmax(0, 1fr); gap:1.4rem; padding-top:0; }
+  .toc { position:sticky; top:0; z-index:10; max-height:none; overflow:visible; background:var(--paper);
+    margin:0 -1.25rem; padding:.55rem 1.25rem; border-inline-end:0; border-bottom:1px solid var(--line); }
+  .bar { align-items:center; }
+  .theme-btn { width:2.6rem; height:2.6rem; color:var(--ink); }
+  .bar .brand { flex:1; font-size:1.05rem; }
+  .bar .brand span { font-size:.74rem; }
+  .bar .brand { white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  :root[data-font] .bar .brand span { display:none; }  /* larger text: no room for the subtitle beside four buttons */
+  :root[data-font="1"] .bar .brand { font-size:calc(1.05rem / 1.15); }  /* the site name keeps its normal size */
+  :root[data-font="2"] .bar .brand { font-size:calc(1.05rem / 1.3); }
+  :root[data-font="2"] .bar .theme-btn, :root[data-font="2"] .bar .icon-btn { width:2.15rem; }
+  .icon-btn { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; padding:0; border:0;
+    background:none; color:var(--ink); cursor:pointer; }
+  .icon-btn:hover, .icon-btn:focus-visible { color:var(--accent); outline:none; }
+  .icon-btn:focus-visible { box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .menu-btn .i-close, .toc.open .menu-btn .i-menu { display:none; }
+  .toc.open .menu-btn .i-close { display:block; }
+  .toc.open .search-btn { visibility:hidden; }
+  .drawer { display:none; }
+  /* align-self:start (from the grid) would size a fixed grid child to its content, so set the height outright */
+  .toc.open { position:fixed; inset:0; align-self:stretch; height:100vh; height:100dvh; margin:0; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; border:0; overscroll-behavior:contain; }
+  .toc.open .bar { border-bottom:1.5px solid var(--rule); padding-bottom:.55rem; }
+  .toc.open .drawer { display:block; padding-bottom:3rem; }
+  .toc li a { padding:.42rem 0; font-size:1.05rem; }
+  .toc ol.here a { font-size:.95rem; padding:.3rem 0; }
+  .toc h2 { margin-top:1.3rem; }
+  body.locked { overflow:hidden; }
+  header { padding-top:.4rem; }
+}
+@media (max-width:38rem) {
+  .item { grid-template-columns:1fr auto; gap:.2rem 1rem; }
+  .item .name { grid-column:1; }
+  .item .go { grid-row:1; grid-column:2; align-self:baseline; }
+  .item .desc, .item .meta { grid-column:1 / -1; }
+  .item.sheet .go { grid-row:auto; grid-column:1 / -1; justify-content:flex-start; }
+}
+@media (max-width:34rem) {
+  .facts { grid-template-columns:1fr; }
+  .facts dt { border-bottom:0; padding-bottom:0; }
+  table.narrow { min-width:0; width:100%; }
+}
+/* thief skill points (thiefpoints.js) */
+table.tp-alloc { border-collapse:collapse; font-size:.9rem; }
+table.tp-alloc th, table.tp-alloc td { border-bottom:1px solid var(--line); padding:.2rem .25rem; text-align:center; }
+table.tp-alloc thead th { font-size:.78rem; line-height:1.2; vertical-align:bottom; }
+table.tp-alloc input { width:3.2em; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:0; padding:.1rem .2rem; text-align:center; }
+table.tp-alloc input:focus { outline:none; border-color:var(--accent); }
+#tp .bad { color:var(--accent); border-color:var(--accent); font-weight:800; }
+#tp .muted { color:var(--muted); }
+/* Encumbrance calculator (encumbrance.js) */
+.enc-wide { flex:1 1 16rem; }
+.enc-wide select, .enc-wide input { width:100%; }
+.npc-ctl input { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .5rem; }
+.npc-ctl input[type=number] { width:5.5em; }
+.npc-ctl input:focus, .npc-ctl select:focus { outline:none; border-color:var(--accent); }
+table.enc-items input, table.enc-coins input { font:inherit; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:0; padding:.1rem .3rem; width:5em; }
+table.enc-items input.enc-n { width:100%; min-width:10rem; }
+table.enc-items input:focus, table.enc-coins input:focus { outline:none; border-color:var(--accent); }
+table.enc-items .enc-note { display:block; color:var(--muted); font-size:.82rem; }
+table.enc-items td.enc-cn, table.enc-coins td:last-child { font-weight:700; }
+table.enc-items tr.worn td.enc-cn { color:var(--muted); font-weight:400; text-decoration:line-through; }
+button.enc-x { font:inherit; color:var(--muted); background:none; border:0; cursor:pointer; padding:.1rem .4rem; }
+button.enc-x:hover, button.enc-x:focus-visible { color:var(--accent); }
+.enc-big { font-size:1.5rem; color:var(--accent); }
+.enc-sum .muted, #enc-t-next .muted { color:var(--muted); }
+#enc-bands tr.on td { background:var(--hover); font-weight:800; box-shadow:inset 0 -1.5px 0 var(--accent); }
+#enc-msg:empty { display:none; }
+@media (max-width:560px) {
+  table.enc-items th, table.enc-items td { padding-inline:.15rem; }
+  table.enc-items input { width:3.4em; padding-inline:.15rem; }
+  table.enc-items input.enc-n { min-width:6.5rem; }
+  table.enc-items th { font-size:.78rem; }
+}
+@media print { .enc-lists, .enc-lists + .note, #add, button.enc-x { display:none; } }
+/* Character creation wizard (wizard.js) */
+.wz-dice { letter-spacing:.15em; }
+.wz-dice s { color:var(--muted); }
+td.wz-move { white-space:nowrap; }
+td.wz-move button, table.wz-cls button, table.wz-adj button { font:inherit; font-size:.9rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; padding:.15rem .55rem; cursor:pointer; }
+td.wz-move button:disabled, table.wz-adj button:disabled { color:var(--muted); border-color:var(--line); cursor:default; }
+table.wz-cls button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+table.wz-cls tr.on td { background:var(--hover); box-shadow:inset 0 -1.5px 0 var(--accent); }
+table.wz-cls tr.off td, .muted { color:var(--muted); }
+table.wz-adj tr.prime td:first-child { font-weight:700; }
+.wz-warn, tr.bad td { color:var(--accent); font-weight:700; }
+.wz-big { font-size:1.6rem; font-weight:800; margin:.1rem 0; }
+.wz-big .muted { font-size:1rem; font-weight:400; }
+label.wz-check { display:flex; gap:.4rem; align-items:center; margin:.3rem 0; }
+#wz-shop-msg:empty, #wz-done:empty { display:none; }
+.wz-card { border:1.5px solid var(--rule); padding:.8rem 1rem; }
+.wz-card header h3 { margin:0; font-size:1.4rem; }
+.wz-card header p { margin:.1rem 0 .5rem; color:var(--muted); }
+.wz-cols { display:grid; grid-template-columns:auto 1fr; gap:1.2rem; align-items:start; }
+.wz-cols table { margin-bottom:.5rem; }
+.wz-card h4 { margin:.6rem 0 .2rem; }
+.wz-gear { columns:2; margin:0; padding-inline-start:1.2rem; }
+.wz-card p { margin:.3rem 0; }
+.wz-log { margin:0; padding-inline-start:1.4rem; font-size:.9rem; }
+.wz-log li { padding:.15rem 0; border-bottom:1px solid var(--line); }
+@media (max-width:640px) { .wz-cols { grid-template-columns:1fr; } .wz-gear { columns:1; } }
+@media print {
+  html.wz-printing body > :not(.layout), html.wz-printing .layout > :not(main), html.wz-printing main > :not(#card),
+  html.wz-printing #card > h2 { display:none !important; }
+  html.wz-printing .wz-card { border:0; padding:0; }
+}
+/* Retainer generator (retainers.js) */
+button.rt-re { font:inherit; font-size:.9rem; color:var(--muted); background:none; border:0; padding:0 .2rem;
+  cursor:pointer; vertical-align:baseline; }
+button.rt-re:hover, button.rt-re:focus-visible { color:var(--accent); }
+.wz-card header h3 button.rt-re { font-size:1rem; }
+ul.rt-notes { margin:.3rem 0; padding-inline-start:1.2rem; font-size:.92rem; }
+#rt-msg:empty { display:none; }
+#rt-offer p { margin:.3rem 0; }
+@media print {
+  html.rt-printing body > :not(.layout), html.rt-printing .layout > :not(main), html.rt-printing main > :not(#card),
+  html.rt-printing #card > h2, button.rt-re { display:none !important; }
+  html.rt-printing .wz-card { border:0; padding:0; }
+}
+/* House rules (houserules.js) */
+.hr-list { list-style:none; margin:.3rem 0 .6rem; padding:0; columns:2 16rem; }
+.hr-list li { display:flex; gap:.5rem; align-items:center; padding:.15rem 0; break-inside:avoid; }
+.hr-pick { display:inline-flex; gap:.4rem; align-items:center; font-size:.9rem; color:var(--muted); font-weight:700;
+  cursor:pointer; }
+section > .hr-pick { margin:0 0 .5rem; }
+.hr-pick input, #hr-only { accent-color:var(--accent); width:1.05rem; height:1.05rem; margin:0; }
+section.hr-off > :not(h2):not(.hr-pick) { opacity:.4; }
+section.hr-off > h2 { color:var(--muted); text-decoration:line-through; text-decoration-thickness:1px; }
+body.hr-only section.hr-off, body.hr-only .onpage li.hr-off, body.hr-only .menu li.hr-off { display:none; }
+@media print { #choose, section > .hr-pick, section.hr-off, .onpage li.hr-off { display:none; } }
+/* Treasure roller (treasureroll.js) */
+.tr-letters { margin:.4rem 0 .8rem; display:grid; gap:.35rem; }
+.tr-row { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.tr-letters .tr-lab { font-size:.85rem; color:var(--muted); font-weight:700; width:3.6rem; }
+.tr-letters button { font:inherit; font-weight:700; min-width:2.3rem; padding:.3rem .5rem; color:var(--ink);
+  background:var(--paper); border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.tr-letters button:hover { background:var(--hover); }
+.tr-letters button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label.tr-check { display:flex; gap:.4rem; align-items:center; font-weight:400; color:var(--ink); }
+.tr-res { margin-top:1rem; }
+.tr-head { font-size:1.4rem; margin:0; }
+.tr-sub { color:var(--muted); font-weight:400; font-size:.9rem; }
+.tr-total { margin:.2rem 0 .6rem; }
+.tr-res h4 { margin:1.1rem 0 .3rem; font-size:1rem; }
+.tr-nil { color:var(--muted); }
+.tr-magic { margin:0; padding-inline-start:1.4rem; }
+.tr-magic li { padding:.3rem 0; border-bottom:1px solid var(--line); }
+.tr-magic li.cursed { box-shadow:inset 2px 0 0 var(--accent); }
+.tr-kind { color:var(--muted); }
+.tr-notes { display:block; color:var(--muted); font-size:.9rem; }
+@media print { .tr-letters, .tr-letters + .npc-ctl, .tr-letters + .npc-ctl + .note, #history { display:none; } }
+/* Encounter roller (encounterroll.js) */
+.er-where { display:flex; gap:0; margin:.4rem 0 .6rem; }
+.er-where button { font:inherit; font-weight:700; padding:.3rem 1rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; cursor:pointer; }
+.er-where button + button { border-inline-start:0; }
+.er-where button:hover { background:var(--hover); }
+.er-where button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.npc-ctl label[hidden] { display:none; }
+.er-res .tr-total { color:var(--muted); font-size:.9rem; }
+.er-res .facts { margin-bottom:.8rem; }
+.er-react { margin:0; padding-inline-start:1.2rem; }
+.er-end { margin:.2rem 0 0; font-weight:700; }
+.er-again { margin-top:.4rem; }
+.er-sum { margin-top:.5rem; }
+.er-sum summary { cursor:pointer; color:var(--accent); }
+.er-sum p { margin:.3rem 0 0; }
+@media print { .er-where, .er-where + .npc-ctl, .er-where + .npc-ctl + .note, .er-again, #history { display:none; } }
+/* Known World calendar (calendar.js) */
+.cal-date { font-size:1.6rem; font-weight:800; margin:.2rem 0 0; }
+.cal-sub { color:var(--muted); margin:.1rem 0 .4rem; }
+.cal-w:empty, .cal-eff:empty, .cal-warn:empty, .cal-notices:empty { display:none; }
+.cal-notices { margin:.4rem 0; padding:.4rem 1.2rem; border-inline-start:2px solid var(--accent); background:var(--band); }
+.cal-notices li { margin:.15rem 0; }
+.cal-mhead { display:flex; justify-content:space-between; align-items:center; gap:.6rem; margin-top:.4rem; }
+.cal-mhead h3 { margin:0; text-align:center; }
+.cal-mhead > div { text-align:center; }
+.cal-mhead button { font:inherit; font-size:.9rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .6rem; cursor:pointer; }
+.cal-mhead button:hover { background:var(--hover); }
+.cal-en { color:var(--muted); font-weight:400; font-size:.85rem; }
+table.cal-grid { width:100%; table-layout:fixed; border-collapse:collapse; }
+table.cal-grid th { font-size:.78rem; color:var(--muted); font-weight:700; padding:.2rem .1rem; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; }
+table.cal-grid td { padding:0; border:1px solid var(--line); }
+table.cal-grid button { display:grid; align-content:start; gap:.05rem; width:100%; min-height:4.2rem; font:inherit;
+  text-align:start; color:var(--ink); background:var(--paper); border:0; padding:.25rem .3rem; cursor:pointer; }
+table.cal-grid button:hover { background:var(--hover); }
+table.cal-grid button.today { box-shadow:inset 0 0 0 2px var(--accent); }
+table.cal-grid button[aria-pressed="true"] { background:var(--hover); box-shadow:inset 0 -3px 0 var(--accent); }
+table.cal-grid button.today[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--accent), inset 0 -3px 0 var(--accent); }
+.cal-n { font-weight:800; }
+button.hol .cal-n { color:var(--accent); }
+.cal-wx { font-size:.78rem; }
+.cal-mk { font-size:.7rem; color:var(--accent); }
+.cal-day { margin-top:.6rem; padding-top:.4rem; border-top:1.5px solid var(--rule); }
+.cal-day h3 { margin:.2rem 0; }
+.cal-how { display:block; color:var(--muted); font-size:.85rem; }
+.cal-note-l { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; margin-top:.5rem; }
+.cal-note-l textarea { font:inherit; font-size:1rem; font-weight:400; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.35rem .5rem; resize:vertical; }
+label.cal-hol { margin-top:.4rem; }
+.cal-when { border-inline-start:2px solid transparent; padding-inline-start:.7rem; }
+.cal-when.now { border-color:var(--accent); background:var(--band); }
+.cal-events, .cal-log { list-style:none; margin:0; padding:0; }
+.cal-events li, .cal-log li { padding:.35rem 0; border-bottom:1px solid var(--line); }
+.cal-events li.now { box-shadow:inset 2px 0 0 var(--accent); padding-inline-start:.5rem; font-weight:700; }
+.cal-events li.past { color:var(--muted); }
+.cal-events .cal-none { color:var(--muted); }
+.cal-em { display:inline-block; min-width:6.5rem; font-weight:700; }
+.cal-events .cal-how { display:inline; margin-inline-start:.4rem; }
+.cal-moon:empty, .cal-hday:empty { display:none; }
+.cal-hday { margin:.2rem 0 .5rem; padding-inline-start:.6rem; border-inline-start:2px solid var(--accent); }
+.cal-hday p { margin:.15rem 0; }
+button.kh .cal-n { color:var(--accent); }
+.cal-nat { margin:.2rem 0 .6rem; }
+.cal-nat summary { cursor:pointer; color:var(--accent); font-weight:700; font-size:.9rem; }
+#cal-nat-sum { color:var(--muted); font-weight:400; }
+.cal-nats { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin-top:.4rem; }
+.cal-hn { font-size:.7rem; font-weight:700; color:var(--accent); line-height:1.15; }
+.cal-moon { margin:.2rem 0 .5rem; }
+.cal-moon ul { margin:.2rem 0 0; padding-inline-start:1.2rem; }
+svg.cal-ph { width:.85em; height:.85em; vertical-align:-.08em; margin-inline-end:.3em; }
+svg.cal-ph circle { fill:none; stroke:currentColor; stroke-width:1.2; }
+svg.cal-ph path { fill:currentColor; }
+.cal-dis { color:var(--accent); font-weight:700; font-size:.85rem; }
+.cal-kind { color:var(--muted); font-size:.85rem; }
+.cal-warn { color:var(--accent); font-weight:700; }
+.cal-text { display:block; white-space:pre-wrap; }
+.cal-two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+@media (max-width:560px) {
+  .cal-two { grid-template-columns:1fr; }
+  table.cal-grid th { font-size:.62rem; }
+  table.cal-grid button { min-height:3.6rem; padding:.2rem .15rem; }
+  .cal-wx { font-size:.66rem; }
+  .cal-mk { font-size:.6rem; }
+}
+@media print { .cal-steps, .cal-steps ~ .npc-ctl, .cal-mhead button, #month .npc-tools, .cal-day .npc-ctl,
+  #dominion .npc-ctl, #log .npc-ctl, .enc-x { display:none; } }
+/* NPC generator (npcgen.js) */
+.npc-ctl { display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:end; margin:.4rem 0 .2rem; }
+.npc-ctl label { display:grid; gap:.15rem; font-size:.85rem; color:var(--muted); font-weight:700; max-width:100%; min-width:0; }
+.npc-ctl select { max-width:100%; min-width:0; }  /* a long option must not widen a phone page (larger text sizes) */
+.npc-ctl select, .npc-ctl button { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--rule); border-radius:0; padding:.3rem .7rem; }
+.npc-ctl button { cursor:pointer; }
+.npc-ctl button:hover { background:var(--hover); }
+.npc-ctl button.primary { background:var(--accent); border-color:var(--accent); color:var(--paper); font-weight:700; }
+.npc { margin-top:1.4rem; }
+.npc-name { font-size:1.6rem; margin:0; }
+.npc-line { color:var(--muted); margin:.1rem 0 .6rem; }
+.npc .facts { border-top:1.5px solid var(--rule); }
+.npc-abil { display:inline-flex; flex-wrap:wrap; gap:.1rem 1rem; }
+.rr { font:inherit; font-size:.9rem; line-height:1; color:var(--muted); background:none; border:0; padding:.1rem .35rem;
+  margin-inline-start:.3rem; cursor:pointer; vertical-align:baseline; }
+.rr:hover, .rr:focus-visible { color:var(--accent); }
+.npc-secret summary { cursor:pointer; color:var(--accent); }
+.npc-secret[open] summary { color:var(--muted); font-size:.85rem; }
+.npc-secret p { margin:.2rem 0 0; }
+.npc-list { list-style:none; margin:0; padding:0; }
+.npc-list > li { border-bottom:1px solid var(--line); padding:.5rem 0; }
+.npc-list summary { cursor:pointer; }
+.npc-list summary .npc-line { display:inline; margin-inline-start:.5rem; font-size:.92rem; }
+.npc-list .npc { margin-top:.4rem; }
+.npc-list .npc > .npc-name, .npc-list .npc > .npc-line { display:none; }
+.npc-tools { margin:.5rem 0 0; font-size:.9rem; }
+button.link { font:inherit; color:var(--accent); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
+.ag-wander { margin:0; padding-inline-start:1.4rem; }
+.sh-items td:nth-child(2), .sh-items td:nth-child(3) { white-space:nowrap; }
+/* Dungeon stocker (dungeon.js) */
+.dg-rooms { list-style:none; margin:0; padding:0; }
+.dg-room { border-bottom:1px solid var(--line); padding:.45rem 0; break-inside:avoid; }
+.dg-room p { margin:.1rem 0; }
+.dg-head { font-size:1.05rem; }
+.dg-text { display:block; color:var(--muted); font-size:.9rem; }
+.dg-dress { font-size:.9rem; font-style:italic; }
+.dg-stats { display:inline; margin-inline-start:.4rem; }
+.dg-stats summary { display:inline; cursor:pointer; color:var(--accent); font-size:.85rem; }
+.dg-stats[open] { display:block; margin:.3rem 0; }
+.dg-wh { margin:1.2rem 0 .3rem; }
+@media print { #dg-out .rr, .dg-stats summary { display:none; } .dg-stats { display:block; margin:.3rem 0; } }
+/* Settlement generator (settlement.js) */
+.set-ul { margin:0; padding-inline-start:1.1rem; }
+.set-ul li { margin:.1rem 0; }
+.npc-secret.set-inline { display:inline; }
+.npc-secret.set-inline summary { display:inline; font-size:.85rem; }
+.npc-secret.set-inline[open] p { display:inline; margin-inline-start:.4rem; }
+@media print {
+  .npc-ctl, .npc-ctl + .note, .rr, .npc-tools { display:none; }
+  .npc-secret summary { display:none; }
+}
+@media print {
+  :root, :root[data-theme="dark"] { --ink:#000; --muted:#444; --paper:#fff; --line:#bbb; --rule:#000; --accent:#7b2a1c; --hover:transparent; }
+  @page { size:A4; margin:14mm 12mm; }
+  body { font-size:10pt; }
+  .toc, .onpage, footer { display:none; }
+  .layout { display:block; padding:0; max-width:none; }
+  main { max-width:none; }
+  .tbl { overflow:visible; }
+  table { font-size:8.5pt; }
+  td { padding:.1rem .3rem; }
+  tr, .facts dd, .facts dt { break-inside:avoid; }
+  section > h2, h3 { break-after:avoid; }
+  a { color:inherit; text-decoration:none; }
+}
+</style>
+<script>(function () { var t = null; try { t = localStorage.getItem("rc-sheets:theme"); } catch (e) {} if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.setAttribute("data-theme", t); })();</script>
+<script>(function () { var f = null; try { f = localStorage.getItem("rc-sheets:font"); } catch (e) {} if (f === "1" || f === "2") document.documentElement.setAttribute("data-font", f); })();</script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="אוגדן הכללים">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">
+</head>
+<body>
+<div class="layout has-onpage">
+  <nav class="toc" id="toc" aria-label="תוכן">
+    <div class="bar">
+      <a class="brand" href="../index.html">אוגדן הכללים<span>ספר עזר ודפי רישום בעברית</span></a>
+      <button class="theme-btn font-btn" type="button" aria-label="גודל הטקסט"><span aria-hidden="true"><small>א</small>א</span></button>
+      <button class="theme-btn" type="button" aria-label="מעבר בין רקע בהיר לכהה"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-moon"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg></button>
+      <button class="icon-btn search-btn" type="button" aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-search"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+      <button class="icon-btn menu-btn" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-menu"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="i-close"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="drawer" id="drawer">
+      <div class="search" role="search">
+        <input id="q" type="search" data-root="../" placeholder="חיפוש: לחש, מפלצת, נשק…" aria-label="חיפוש באתר" autocomplete="off" spellcheck="false">
+        <ol id="results" class="results" hidden></ol>
+      </div>
+      <div class="menu"><details class="folder" open><summary><h2>כלים למנחה</h2></summary><ol><li><a href="calendar.html">לוח השנה של העולם המוכר</a></li><li><a href="encounter-roller.html">מגלגל היתקלויות</a></li><li><a href="treasure-roller.html">מגלגל אוצר</a></li><li><a href="npc-generator.html">מחולל דב״שים</a></li><li><a href="settlement-generator.html">מחולל יישובים</a></li><li><a href="adventure-generator.html">מחולל הרפתקאות</a></li><li><a href="dungeon-stocker.html">ממלא מבוכים</a></li><li><a href="shops.html">חנויות ומסבאות</a></li><li><a href="retainer-generator.html" aria-current="page">מחולל מלווים</a><ol class="here"><li><a href="#gen">המלווה</a></li><li><a href="#card">הכרטיס</a></li><li><a href="#saved">הרשימה השמורה</a></li><li><a href="#source">מאיפה זה בא</a></li></ol></li><li><a href="../sheets/monster-cards.html">קלפי מפלצות</a></li><li><a href="../sheets/referee-screen.html">מסך שליט המבוך</a></li><li><a href="../sheets/turn-tracker.html">מעקב זמן במבוך</a></li><li><a href="../sheets/army.html">דף הצבא</a></li><li><a href="../sheets/dominion.html">דומיניון</a></li></ol></details><details class="folder"><summary><h2>כלים לשחקן</h2></summary><ol><li><a href="character-wizard.html">אשף יצירת דמות</a></li><li><a href="encumbrance.html">מחשבון עומס</a></li><li><a href="../sheets/spell-cards.html">קלפי לחשים</a></li></ol></details><details class="folder"><summary><h2>דפי דמות</h2></summary><h3>THAC0 · כמו בספר</h3><ol><li><a href="../sheets/cleric.html">כוהן</a></li><li><a href="../sheets/fighter.html">לוחם</a></li><li><a href="../sheets/magic-user.html">קוסם</a></li><li><a href="../sheets/thief.html">גנב</a></li><li><a href="../sheets/dwarf.html">גמד</a></li><li><a href="../sheets/elf.html">אלף</a></li><li><a href="../sheets/halfling.html">זוטון</a></li><li><a href="../sheets/druid.html">דרואיד</a></li><li><a href="../sheets/mystic.html">מיסטיקן</a></li></ol><h3>דרג״ש עולה</h3><ol><li><a href="../sheets/cleric-aac.html">כוהן</a></li><li><a href="../sheets/fighter-aac.html">לוחם</a></li><li><a href="../sheets/magic-user-aac.html">קוסם</a></li><li><a href="../sheets/thief-aac.html">גנב</a></li><li><a href="../sheets/dwarf-aac.html">גמד</a></li><li><a href="../sheets/elf-aac.html">אלף</a></li><li><a href="../sheets/halfling-aac.html">זוטון</a></li><li><a href="../sheets/druid-aac.html">דרואיד</a></li><li><a href="../sheets/mystic-aac.html">מיסטיקן</a></li></ol></details><details class="folder"><summary><h2>פרקי הספר</h2></summary><h3>פרק 1 · צעדים ביצירת דמות</h3><ol><li><a href="creation.html">יצירת דמות</a></li></ol><h3>פרק 2 · סוגי דמויות</h3><ol><li><a href="classes.html">במבט אחד</a></li><li><a href="cleric.html">כוהן</a></li><li><a href="fighter.html">לוחם</a></li><li><a href="magic-user.html">קוסם</a></li><li><a href="thief.html">גנב</a></li><li><a href="dwarf.html">גמד</a></li><li><a href="elf.html">אלף</a></li><li><a href="halfling.html">זוטון</a></li><li><a href="cleric.html#druid">דרואיד</a></li><li><a href="mystic.html">מיסטיקן</a></li></ol><h3>פרק 3 · לחשים</h3><ol><li><a href="spells-cleric.html">לחשי כוהנים</a></li><li><a href="spells-druid.html">לחשי דרואידים</a></li><li><a href="spells-magic-user.html">לחשי קוסמים</a></li></ol><h3>פרק 4 · ציוד</h3><ol><li><a href="equipment.html">ציוד ומחירים</a></li><li><a href="weapons-armor.html">תיאורי נשק ושריון</a></li></ol><h3>פרק 5 · יכולות נוספות לדמויות</h3><ol><li><a href="mastery.html">מומחיות בנשק</a></li><li><a href="skills.html">מיומנויות כלליות</a></li></ol><h3>פרק 6 · תנועה</h3><ol><li><a href="movement.html">תנועה</a></li></ol><h3>פרק 7 · היתקלות והתחמקות</h3><ol><li><a href="encounters.html">היתקלויות והתחמקות</a></li></ol><h3>פרק 8 · קרב</h3><ol><li><a href="combat.html">קרב</a></li></ol><h3>פרק 9 · קרב המוני</h3><ol><li><a href="war-machine.html">חוקי מכונת המלחמה</a></li><li><a href="siege.html">מצור ומכונת המצור</a></li></ol><h3>פרק 10 · ניסיון</h3><ol><li><a href="experience.html">ניסיון</a></li></ol><h3>פרק 11 · דמויות בלא שחקן</h3><ol><li><a href="npcs.html">מלווים, שכירי חרב ומומחים</a></li></ol><h3>פרק 12 · מבצרים ושליטה</h3><ol><li><a href="strongholds.html">בניית מבצרים</a></li></ol><h3>פרק 13 · הוראות לשליט המבוך</h3><ol><li><a href="procedures.html">בדיקות, מצבים מיוחדים ונהלים</a></li></ol><h3>פרק 14 · מפלצות</h3><ol><li><a href="monster-rules.html">קריאת תיאורי המפלצות</a></li><li><a href="monsters.html">מפלצות</a></li><li><a href="monsters-by-hd.html">מפלצות לפי קוביות פגיעה</a></li><li><a href="monster-variants.html">שינוי מפלצות, שאמאנים ואל־מתים</a></li></ol><h3>פרק 16 · אוצר</h3><ol><li><a href="treasure.html">סוגי אוצר וערכים</a></li><li><a href="magic-items.html">חפצי קסם</a></li><li><a href="magic-weapons.html">נשק ושריון קסומים</a></li><li><a href="magic-making.html">עתקים ויצירת קסם</a></li></ol><h3>פרק 17 · ניהול מערכה</h3><ol><li><a href="campaign.html">ניהול מערכה</a></li></ol><h3>פרק 18 · מישורי הקיום</h3><ol><li><a href="planes.html">מישורי הקיום</a></li></ol><h3>פרק 19 · חוקים משתנים</h3><ol><li><a href="variant-rules.html">חוקים משתנים</a></li></ol><h3>נספח 1 · עולם המשחק של מו״ד</h3><ol><li><a href="world.html">עולם המשחק של מו״ד</a></li></ol><h3>נספח 2 · המרה למשחק מו״ד מורחב</h3><ol><li><a href="race-class.html">גזע ומקצוע בנפרד</a></li></ol></details><details class="folder"><summary><h2>תוספות · לא מתוך הספר</h2></summary><ol><li><a href="house-rules.html">חוקי הבית</a></li><li><a href="ascending-ac.html">דרג״ש עולה</a></li><li><a href="thief-options.html">חיזוק הגנב</a></li><li><a href="adventures.html">הרפתקאות קלסיות</a></li><li><a href="titles.html">תארי דרגות</a></li></ol></details><details class="folder"><summary><h2>רשומונים</h2></summary><ol><li><a href="karameikos.html"><span class="num-ltr" lang="en">GAZ1</span> · הדוכסות הגדולה של קרמאיקוס</a></li><li><a href="ylaruam.html"><span class="num-ltr" lang="en">GAZ2</span> · אמירויות ילארום</a></li><li><a href="glantri.html"><span class="num-ltr" lang="en">GAZ3</span> · נסיכויות גלאנטרי</a></li><li><a href="ierendi.html"><span class="num-ltr" lang="en">GAZ4</span> · ממלכת אירנדי</a></li><li><a href="alfheim.html"><span class="num-ltr" lang="en">GAZ5</span> · האלפים של אלפהיים</a></li><li><a href="rockhome.html"><span class="num-ltr" lang="en">GAZ6</span> · הגמדים של בית־סלע</a></li><li><a href="northern-reaches.html"><span class="num-ltr" lang="en">GAZ7</span> · המרחבים הצפוניים</a></li><li><a href="five-shires.html"><span class="num-ltr" lang="en">GAZ8</span> · חמשת המחוזות</a></li><li><a href="minrothad.html"><span class="num-ltr" lang="en">GAZ9</span> · גילדות מינרותאד</a></li><li><a href="darokin.html"><span class="num-ltr" lang="en">GAZ11</span> · רפובליקת דרוקין</a></li></ol></details></div>
+    </div>
+  </nav>
+  <main>
+    <header>
+      <p class="eyebrow">תוספות · לא מתוך הספר</p>
+      <h1>מחולל מלווים <span class="en" lang="en">Retainer Generator</span></h1>
+      <p class="lead">בוחרים מקצוע ודרגה, והמחולל נותן מלווה שלם: שם, מין, גזע, גיל ומראה, אופי, תכונות, נקודות פגיעה, דירוג שריון, גלגולי הצלה ויכולות לפי הדרגה, לחשים, שריון ונשק, שפות, מוראל, תגובה להצעה והשכר שיבקש. הכרטיס מודפס, ואפשר לשמור מלווים ברשימה ולמלא בעזרתם את דף הדמות.</p>
+    </header>
+    <section id="gen"><h2>המלווה</h2><div class="npc-ctl"><label>מקצוע <select id="rt-class"><option value="">אקראי</option><option value="cleric">כוהן</option><option value="fighter">לוחם</option><option value="mu">קוסם</option><option value="thief">גנב</option><option value="dwarf">גמד</option><option value="elf">אלף</option><option value="halfling">זוטון</option><option value="mystic">מיסטיקן</option></select></label><label>דרגה <input type="number" id="rt-level" min="1" max="36" value="1"></label><label>מין <select id="rt-sex"><option value="">אקראי</option><option value="m">זכר</option><option value="f">נקבה</option></select></label></div><div class="npc-ctl"><label>כריזמת המעסיק <input type="number" id="rt-cha" min="3" max="18" placeholder="—"></label><label>דרגת המעסיק <input type="number" id="rt-emp" min="1" max="36" placeholder="—"></label></div><div class="npc-ctl"><button type="button" id="rt-new" class="primary">מלווה חדש</button><button type="button" id="rt-save">שמירה ברשימה</button><button type="button" id="rt-fill">מילוי דף הדמות</button><button type="button" id="rt-print">הדפסת הכרטיס</button></div><p class="note" id="rt-msg" aria-live="polite"></p><p class="note">כריזמת המעסיק – בשביל המוראל והתגובה להצעה; דרגת המעסיק – כדי לבדוק שהמלווה לא בדרגה גבוהה מדי. שניהם לא חובה. <b>↻</b> ליד שורה מגלגל רק אותה. המלווה האחרון והרשימה נשמרים בדפדפן הזה.</p><div id="rt-offer" aria-live="polite"></div></section><section id="card"><h2>הכרטיס</h2><div id="rt-card"></div></section><section id="saved"><h2>הרשימה השמורה</h2><ol id="rt-saved" class="npc-list"></ol><script>window.RT_DATA={"abilities":["כוח","תבונה","חוכמה","זריזות","כושר","כריזמה"],"short":["כח","תב","חכ","זר","כש","כר"],"saveNames":["קרן מוות / רעל","בדידי קסם","שיתוק / התאבנות","נשיפת דרקון","קנה / מטה / לחש"],"classes":[{"key":"cleric","he":"{כוהן|כוהנת}","name":"כוהן","file":"cleric.html","aac":"cleric-aac.html","page":14,"race":"human","hd":6,"after9":1,"max":36,"prime":[2],"need":{},"xp":"one","armor":"any","langs":[],"note":"נשק קהה בלבד: בלי להב ובלי חוד.","xpTable":[0,1500,3000,6000,12000,25000,50000,100000,200000,300000,400000,500000,600000,700000,800000,900000,1000000,1100000,1200000,1300000,1400000,1500000,1600000,1700000,1800000,1900000,2000000,2100000,2200000,2300000,2400000,2500000,2600000,2700000,2800000,2900000,null],"saves":[[11,12,14,16,15],[11,12,14,16,15],[11,12,14,16,15],[11,12,14,16,15],[9,10,12,14,13],[9,10,12,14,13],[9,10,12,14,13],[9,10,12,14,13],[7,8,10,12,11],[7,8,10,12,11],[7,8,10,12,11],[7,8,10,12,11],[6,7,8,10,9],[6,7,8,10,9],[6,7,8,10,9],[6,7,8,10,9],[5,6,6,8,7],[5,6,6,8,7],[5,6,6,8,7],[5,6,6,8,7],[4,5,5,6,5],[4,5,5,6,5],[4,5,5,6,5],[4,5,5,6,5],[3,4,4,4,4],[3,4,4,4,4],[3,4,4,4,4],[3,4,4,4,4],[2,3,3,3,3],[2,3,3,3,3],[2,3,3,3,3],[2,3,3,3,3],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2]],"thac0":[19,19,19,19,17,17,17,17,15,15,15,15,13,13,13,13,11,11,11,11,9,9,9,9,7,7,7,7,5,5,5,5,3,3,3,2],"spells":[[],[1],[2],[2,1],[2,2],[2,2,1],[3,2,2],[3,3,2,1],[3,3,3,2],[4,4,3,2,1],[4,4,3,3,2],[4,4,4,3,2,1],[5,5,4,3,2,2],[5,5,5,3,3,2],[6,5,5,3,3,3],[6,5,5,4,4,3],[6,6,5,4,4,3,1],[6,6,5,4,4,3,2],[7,6,5,4,4,4,2],[7,6,5,4,4,4,3],[7,6,5,5,5,4,3],[7,6,5,5,5,4,4],[7,7,6,6,5,4,4],[8,7,6,6,5,5,4],[8,7,6,6,5,5,5],[8,7,7,6,6,5,5],[8,8,7,6,6,6,5],[8,8,7,7,7,6,5],[8,8,7,7,7,6,6],[8,8,8,7,7,7,6],[8,8,8,8,8,7,6],[9,8,8,8,8,7,7],[9,9,8,8,8,8,7],[9,9,9,8,8,8,8],[9,9,9,9,9,8,8],[9,9,9,9,9,9,9]],"main":[["אלת-ברזל",5],["פטיש קרב",4],["אלת-עץ (נבוט)",1],["מטה",1]],"second":[["קלע",2],["פטיש הטלה",1]],"secondChance":0.5,"levelNotes":[]},{"key":"fighter","he":"{לוחם|לוחמת}","name":"לוחם","file":"fighter.html","aac":"fighter-aac.html","page":16,"race":"human","hd":8,"after9":2,"max":36,"prime":[0],"need":{},"xp":"one","armor":"any","langs":[],"note":"","xpTable":[0,2000,4000,8000,16000,32000,64000,120000,240000,360000,480000,600000,720000,840000,960000,1080000,1200000,1320000,1440000,1560000,1680000,1800000,1920000,2040000,2160000,2280000,2400000,2520000,2640000,2760000,2880000,3000000,3120000,3240000,3360000,3480000,null],"saves":[[12,13,14,15,16],[12,13,14,15,16],[12,13,14,15,16],[10,11,12,13,14],[10,11,12,13,14],[10,11,12,13,14],[8,9,10,11,12],[8,9,10,11,12],[8,9,10,11,12],[6,7,8,9,10],[6,7,8,9,10],[6,7,8,9,10],[6,6,7,8,9],[6,6,7,8,9],[6,6,7,8,9],[5,6,6,7,8],[5,6,6,7,8],[5,6,6,7,8],[5,5,6,6,7],[5,5,6,6,7],[5,5,6,6,7],[4,5,5,5,6],[4,5,5,5,6],[4,5,5,5,6],[4,4,5,4,5],[4,4,5,4,5],[4,4,5,4,5],[3,4,4,3,4],[3,4,4,3,4],[3,4,4,3,4],[3,3,3,2,3],[3,3,3,2,3],[3,3,3,2,3],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2]],"thac0":[19,19,19,17,17,17,15,15,15,13,13,13,11,11,11,9,9,9,7,7,7,5,5,5,3,3,3,2,2,2,2,2,2,1,1,1],"spells":null,"main":[["חרב רגילה",6],["גרזן מלחמה",1],["חרב ממזרית",1],["חרב דו-ידנית",1],["פטיש קרב",1],["חנית",1]],"second":[["קשת קצרה",2],["קשת ארוכה",2],["רובה-קשת קל",1],["פגיון רגיל",2],["גרזן יד",1]],"secondChance":0.8,"levelNotes":[[1,36,"תמרוני לוחם: התקפת רומח ונעיצת חנית מול הסתערות (עמ׳ 16)."],[9,36,"אפשרויות הלוחם: ניפוץ, הדיפה ופירוק נשק (עמ׳ 104)."],[12,23,"התקפות מרובות: 2 בסיבוב, אם פוגע במטרה בגלגול 2 (עמ׳ 104)."],[24,35,"התקפות מרובות: 3 בסיבוב, אם פוגע במטרה בגלגול 2 (עמ׳ 104)."],[36,36,"התקפות מרובות: 4 בסיבוב, אם פוגע במטרה בגלגול 2 (עמ׳ 104)."]]},{"key":"mu","he":"{קוסם|קוסמת}","name":"קוסם","file":"magic-user.html","aac":"magic-user-aac.html","page":18,"race":"human","hd":4,"after9":1,"max":36,"prime":[1],"need":{},"xp":"one","armor":"none","langs":[],"note":"פגיון בלבד. באישור שה״מ גם הכלים המסומנים ל (מטה, קלע, שוט ועוד).","xpTable":[0,2500,5000,10000,20000,40000,80000,150000,300000,450000,600000,750000,900000,1050000,1200000,1350000,1500000,1650000,1800000,1950000,2100000,2250000,2400000,2550000,2700000,2850000,3000000,3150000,3300000,3450000,3600000,3750000,3900000,4050000,4200000,4350000,null],"saves":[[13,14,13,16,15],[13,14,13,16,15],[13,14,13,16,15],[13,14,13,16,15],[13,14,13,16,15],[11,12,11,14,12],[11,12,11,14,12],[11,12,11,14,12],[11,12,11,14,12],[11,12,11,14,12],[9,10,9,12,9],[9,10,9,12,9],[9,10,9,12,9],[9,10,9,12,9],[9,10,9,12,9],[7,8,7,10,6],[7,8,7,10,6],[7,8,7,10,6],[7,8,7,10,6],[7,8,7,10,6],[5,6,5,8,4],[5,6,5,8,4],[5,6,5,8,4],[5,6,5,8,4],[4,4,4,6,3],[4,4,4,6,3],[4,4,4,6,3],[4,4,4,6,3],[3,3,3,4,2],[3,3,3,4,2],[3,3,3,4,2],[3,3,3,4,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2]],"thac0":[19,19,19,19,19,17,17,17,17,17,15,15,15,15,15,13,13,13,13,13,11,11,11,11,11,9,9,9,9,9,7,7,7,7,7,5],"spells":[[1],[2],[2,1],[2,2],[2,2,1],[2,2,2],[3,2,2,1],[3,3,2,2],[3,3,3,2,1],[3,3,3,3,2],[4,3,3,3,2,1],[4,4,4,3,2,1],[4,4,4,3,2,2],[4,4,4,4,3,2],[5,4,4,4,3,2,1],[5,5,5,4,3,2,2],[6,5,5,4,4,3,2],[6,5,5,4,4,3,2,1],[6,5,5,5,4,3,2,2],[6,5,5,5,4,4,3,2],[6,5,5,5,4,4,3,2,1],[6,6,5,5,5,4,3,2,2],[6,6,6,6,5,4,3,3,2],[7,7,6,6,5,5,4,3,2],[7,7,6,6,5,5,4,4,3],[7,7,7,6,6,5,5,4,3],[7,7,7,6,6,5,5,5,4],[8,8,7,6,6,6,6,5,4],[8,8,7,7,7,6,6,5,5],[8,8,8,7,7,7,6,6,5],[8,8,8,7,7,7,7,6,6],[9,8,8,8,8,7,7,7,6],[9,9,9,8,8,8,7,7,7],[9,9,9,9,8,8,8,8,7],[9,9,9,9,9,9,8,8,8],[9,9,9,9,9,9,9,9,9]],"main":[["פגיון רגיל",1]],"second":[["פגיון רגיל",1]],"secondChance":0.3,"levelNotes":[]},{"key":"thief","he":"{גנב|גנבת}","name":"גנב","file":"thief.html","aac":"thief-aac.html","page":19,"race":"human","hd":4,"after9":2,"max":36,"prime":[3],"need":{},"xp":"one","armor":"leather","langs":[],"note":"שריון עור בלבד, בלי מגן. כל נשק ביד אחת וכל כלי ירייה.","xpTable":[0,1200,2400,4800,9600,20000,40000,80000,160000,280000,400000,520000,640000,760000,880000,1000000,1120000,1240000,1360000,1480000,1600000,1720000,1840000,1960000,2080000,2200000,2320000,2440000,2560000,2680000,2800000,2920000,3040000,3160000,3280000,3400000,null],"saves":[[13,14,13,16,15],[13,14,13,16,15],[13,14,13,16,15],[13,14,13,16,15],[11,12,11,14,13],[11,12,11,14,13],[11,12,11,14,13],[11,12,11,14,13],[9,10,9,12,11],[9,10,9,12,11],[9,10,9,12,11],[9,10,9,12,11],[7,8,7,10,9],[7,8,7,10,9],[7,8,7,10,9],[7,8,7,10,9],[5,6,5,8,7],[5,6,5,8,7],[5,6,5,8,7],[5,6,5,8,7],[4,5,4,6,5],[4,5,4,6,5],[4,5,4,6,5],[4,5,4,6,5],[3,4,3,4,4],[3,4,3,4,4],[3,4,3,4,4],[3,4,3,4,4],[2,3,2,3,3],[2,3,2,3,3],[2,3,2,3,3],[2,3,2,3,3],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2],[2,2,2,2,2]],"thac0":[19,19,19,19,17,17,17,17,15,15,15,15,13,13,13,13,11,11,11,11,9,9,9,9,7,7,7,7,5,5,5,5,3,3,3,2],"spells":null,"main":[["חרב רגילה",3],["חרב קצרה",3],["פגיון רגיל",1]],"second":[["פגיון רגיל",3],["קשת קצרה",2],["רובה-קשת קל",1]],"secondChance":0.7,"levelNotes":[[1,36,"דקירה בגב: <span class=\"num-ltr\"><span class=\"num-ltr\">+4<\/span><\/span> להתקפה ונזק כפול, מאחור ובלי שהמטרה מבחינה (עמ׳ 22)."],[4,36,"קריאת שפות: 80% לקרוא כל כתב רגיל, קוד פשוט או מפה – לא כתב קסום (עמ׳ 22)."],[10,36,"הטלת לחשי קוסם ממגילות, עם 10% שהלחש ישתבש (עמ׳ 22)."]]},{"key":"dwarf","he":"{גמד|גמדה}","name":"גמד","file":"dwarf.html","aac":"dwarf-aac.html","page":22,"race":"dwarf","hd":8,"after9":3,"max":12,"prime":[0],"need":{"4":9},"xp":"one","armor":"any","langs":["גמדית","נומית","גובלינית","קובולדית"],"note":"רואה חום בחושך (זיוונות); מגלה מלכודות ובנייה חדשה.","xpTable":[0,2200,4400,8800,17000,35000,70000,140000,270000,400000,530000,660000,null],"saves":[[8,9,10,13,12],[8,9,10,13,12],[8,9,10,13,12],[6,7,8,10,9],[6,7,8,10,9],[6,7,8,10,9],[4,5,6,7,6],[4,5,6,7,6],[4,5,6,7,6],[2,3,4,4,3],[2,3,4,4,3],[2,3,4,4,3]],"thac0":[19,19,19,17,17,17,15,15,15,13,13,13],"spells":null,"main":[["פטיש קרב",3],["גרזן מלחמה",3],["חרב רגילה",2],["אלת-ברזל",1]],"second":[["רובה-קשת קל",2],["גרזן יד",2],["רובה-קשת כבד",1],["קשת קצרה",1]],"secondChance":0.7,"levelNotes":[[1,12,"תמרוני לוחם: התקפת רומח ונעיצת חנית מול הסתערות (עמ׳ 22)."],[12,12,"אפשרויות הלוחם (660,000 נק״נ): ניפוץ, הדיפה ופירוק נשק; 2 התקפות בסיבוב (עמ׳ 22)."]]},{"key":"elf","he":"{אלף|אלפית}","name":"אלף","file":"elf.html","aac":"elf-aac.html","page":24,"race":"elf","hd":6,"after9":2,"max":10,"prime":[0,1],"need":{"1":9},"xp":"elf","armor":"any","langs":["אלפית","נולית","הובגובלינית","אורקית"],"note":"רואה חום בחושך (זיוונות); מוצא דלתות סודיות; חסין לשיתוק של גועל.","xpTable":[0,4000,8000,16000,32000,64000,120000,250000,400000,600000,null],"saves":[[12,13,13,15,15],[12,13,13,15,15],[12,13,13,15,15],[8,10,10,11,11],[8,10,10,11,11],[8,10,10,11,11],[4,7,7,7,7],[4,7,7,7,7],[4,7,7,7,7],[2,4,4,3,3]],"thac0":[19,19,19,17,17,17,15,15,15,13],"spells":[[1],[2],[2,1],[2,2],[2,2,1],[2,2,2],[3,2,2,1],[3,3,2,2],[3,3,3,2,1],[3,3,3,3,2]],"main":[["חרב רגילה",5],["חנית",1],["חרב ממזרית",1]],"second":[["קשת ארוכה",4],["קשת קצרה",2],["פגיון רגיל",1]],"secondChance":0.8,"levelNotes":[[1,10,"תמרוני לוחם: התקפת רומח ונעיצת חנית מול הסתערות (עמ׳ 24)."]]},{"key":"halfling","he":"{זוטון|זוטונית}","name":"זוטון","file":"halfling.html","aac":"halfling-aac.html","page":26,"race":"halfling","hd":6,"after9":0,"max":8,"prime":[0,3],"need":{"3":9,"4":9},"xp":"halfling","armor":"any","langs":[],"note":"שריון ומגן בגודל של זוטון. <span class=\"num-ltr\">−2<\/span> לדרג״ש מול גדולים מאדם, <span class=\"num-ltr\">+1<\/span> להתקפה בכלי קליעים, <span class=\"num-ltr\">+1<\/span> ליוזמה.","xpTable":[0,2000,4000,8000,16000,32000,64000,120000,null],"saves":[[8,9,10,13,12],[8,9,10,13,12],[8,9,10,13,12],[5,6,7,9,8],[5,6,7,9,8],[5,6,7,9,8],[2,3,4,5,4],[2,3,4,5,4]],"thac0":[19,19,19,17,17,17,15,15],"spells":null,"main":[["חרב קצרה",4],["גרזן יד",1],["פגיון רגיל",1]],"second":[["קשת קצרה",3],["רובה-קשת קל",1]],"secondChance":0.8,"levelNotes":[[1,8,"נעיצת חנית מול הסתערות. מסתתר בלי לזוז: 90% ביער, 33% בבניין באור עמום (עמ׳ 25)."]]},{"key":"mystic","he":"{מיסטיקן|מיסטיקנית}","name":"מיסטיקן","file":"mystic.html","aac":"mystic-aac.html","page":29,"race":"human","hd":6,"after9":2,"max":16,"prime":[0,3],"need":{"2":13,"3":13},"xp":"mystic","armor":"none","langs":[],"note":"שה״מ מחליט אם יש מיסטיקנים במערכה. בלי שריון ובלי מגן; דירוג השריון מטבלת המיסטיקן.","xpTable":[0,2000,4000,8000,16000,32000,64000,120000,240000,360000,480000,600000,720000,840000,960000,1080000,null],"saves":[[12,13,14,15,16],[12,13,14,15,16],[12,13,14,15,16],[10,11,12,13,14],[10,11,12,13,14],[10,11,12,13,14],[8,9,10,11,12],[8,9,10,11,12],[8,9,10,11,12],[6,7,8,9,10],[6,7,8,9,10],[6,7,8,9,10],[6,6,7,8,9],[6,6,7,8,9],[6,6,7,8,9],[5,6,6,7,8]],"thac0":[19,19,19,17,17,17,15,15,15,13,13,13,11,11,11,9],"spells":null,"main":[],"second":[["מטה",1]],"secondChance":0.3,"levelNotes":[[1,16,"נעיצת חנית מול הסתערות (עמ׳ 29)."],[9,16,"אפשרויות הלוחם: ניפוץ, הדיפה ופירוק נשק, גם בידיים ריקות – בלי התקפות מרובות (עמ׳ 29)."]]}],"shop":{"גרזן מלחמה":[700,60,"נזק 1ק8"],"גרזן יד":[400,30,"נזק 1ק6"],"קשת קצרה":[2500,20,"נזק 1ק6"],"קשת ארוכה":[4000,30,"נזק 1ק6"],"רובה-קשת קל":[3000,50,"נזק 1ק6"],"רובה-קשת כבד":[5000,80,"נזק 2ק4"],"בלקג׳ק":[500,5,"נזק 1ק2"],"אלת-עץ (נבוט)":[300,50,"נזק 1ק4"],"פטיש הטלה":[400,25,"נזק 1ק4"],"פטיש קרב":[500,50,"נזק 1ק6"],"אלת-ברזל":[500,30,"נזק 1ק6"],"מטה":[500,40,"נזק 1ק6"],"פגיון רגיל":[300,10,"נזק 1ק4"],"פגיון כסף":[3000,10,"נזק 1ק4"],"הלמן":[700,150,"נזק 1ק10"],"כידון":[100,20,"נזק 1ק6"],"רומח":[1000,180,"נזק 1ק10"],"דקר":[300,80,"נזק 1ק10"],"נשק-מוט":[700,150,"נזק 1ק10"],"גרזן מוט":[500,120,"נזק 1ק10"],"חנית":[300,30,"נזק 1ק6"],"קלשון":[500,25,"נזק 1ק6"],"מגן מקורנן":[1500,20,"נזק 1ק2"],"מגן סכינים":[6500,70,"נזק 1ק4+1"],"מגן חרבות":[20000,185,"נזק 1ק4+2"],"מגן קרני שנהב":[20000,275,"נזק 1ק4+1"],"חרב קצרה":[700,30,"נזק 1ק6"],"חרב רגילה":[1000,60,"נזק 1ק8"],"חרב ממזרית":[1500,80,"נזק 1ק6+1"],"חרב דו-ידנית":[1500,100,"נזק 1ק10"],"קנה נשיפה, עד 60 ס״מ":[300,6,""],"קנה נשיפה, 60 ס״מ ויותר":[600,15,""],"בולה":[500,5,"נזק 1ק2"],"אגרופן":[500,10,"נזק 1ק3"],"קלע":[200,20,"נזק 1ק4"],"רשת בינונית (2×2 מ׳)":[360,36,""],"שוט (3 מ׳)":[100,10,"נזק 1ק2"],"20 חיצים":[500,10.0,"לקשת"],"חץ מוכסף":[500,0.5,"לקשת"],"30 קליעים":[1000,10.0,"לרובה-קשת"],"קליע כסף":[500,0.3333333333333333,"לרובה-קשת"],"30 אבני קלע":[100,6.0,"לקלע"],"כדור מוכסף":[500,0.2,"לקלע"],"5 חיצי מעוף":[100,1.0,"לקנה נשיפה"],"שריון עור":[2000,200,"דרג״ש 7"],"שריון קשקשים":[3000,300,"דרג״ש 6"],"שריון שרשראות":[4000,400,"דרג״ש 5"],"שריון רצועות":[5000,450,"דרג״ש 4"],"שריון לוחות":[6000,500,"דרג״ש 3"],"חליפת שריון":[25000,750,"דרג״ש 0"],"מגן":[1000,100,"דרג״ש −1"]},"armor":[[1,2,[["שריון עור",3],["שריון קשקשים",2],["שריון שרשראות",5]]],[3,5,[["שריון שרשראות",4],["שריון רצועות",3],["שריון לוחות",3]]],[6,36,[["שריון רצועות",2],["שריון לוחות",8]]]],"shield":0.6666666666666666,"twoHanded":["גרזן מלחמה","חרב דו-ידנית","מטה","קשת ארוכה","קשת קצרה","רובה-קשת כבד","רובה-קשת קל"],"acOf":{"שריון עור":7,"שריון קשקשים":6,"שריון שרשראות":5,"שריון רצועות":4,"שריון לוחות":3,"חליפת שריון":0,"מגן":-1},"thiefNames":["פתיחת מנעולים","מציאת מלכודות","פירוק מלכודות","טיפוס על קירות","תנועה חרישית","התחבאות בצללים","כיוס","שמיעת רחשים"],"thief":[[15,10,10,87,20,10,20,30],[20,15,15,88,25,15,25,35],[25,20,20,89,30,20,30,40],[30,25,25,90,35,24,35,45],[35,30,30,91,40,28,40,50],[40,35,34,92,44,32,45,54],[45,40,38,93,48,35,50,58],[50,45,42,94,52,38,55,62],[54,50,46,95,55,41,60,66],[58,54,50,96,58,44,65,70],[62,58,54,97,61,47,70,74],[66,62,58,98,64,50,75,78],[69,66,61,99,66,53,80,81],[72,70,64,100,68,56,85,84],[75,73,67,101,70,58,90,87],[78,76,70,102,72,60,95,90],[81,80,73,103,74,62,100,92],[84,83,76,104,76,64,105,94],[86,86,79,105,78,66,110,96],[88,89,82,106,80,68,115,98],[90,92,85,107,82,70,120,100],[92,94,88,108,84,72,125,102],[94,96,91,109,86,74,130,104],[96,98,94,110,88,76,135,106],[98,99,97,111,89,78,140,108],[100,100,100,112,90,80,145,110],[102,101,103,113,91,82,150,112],[104,102,106,114,92,84,155,114],[106,103,109,115,93,86,160,116],[108,104,112,116,94,88,165,118],[110,105,115,117,95,90,170,120],[112,106,118,118,96,92,175,122],[114,107,121,118,97,94,180,124],[116,108,124,119,98,96,185,126],[118,109,127,119,99,98,190,128],[120,110,130,120,100,100,195,130]],"mystic":[[9,40,1,"1ק4",""],[8,43,1,"1ק4+1","מודעות"],[7,46,1,"1ק6",""],[6,50,1,"1ק6+1","ריפוי עצמי"],[5,53,2,"1ק8",""],[4,56,2,"1ק8+1","דיבור עם חיות"],[3,60,2,"1ק10",""],[2,63,2,"1ק12","עמידות"],[1,66,3,"2ק8",""],[0,70,3,"2ק10","דיבור עם כל אחד"],[-1,75,3,"2ק12",""],[-2,80,3,"3ק8+1","מחסום מוח"],[-3,85,4,"4ק6+2",""],[-4,95,4,"5ק6","היעלמות"],[-5,100,4,"4ק8",""],[-6,105,4,"3ק12","מגע עדין"]],"turnUndead":["שלד","זומבי","גועל","נקזן","רפא","מומיה","רוח","ערפד","פנטום","דיבוק","שד","צל ליל","ליץ׳","מיוחד"],"turnCols":[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[9,10],[11,12],[13,14],[15,16],[17,20],[21,24],[25,28],[29,32],[33,36]],"turn":[["7","T","T","D","D","D","D","D","D","D+","D+","D+","D+","D+","D#","D#","D#"],["9","7","T","T","D","D","D","D","D","D","D+","D+","D+","D+","D+","D#","D#"],["11","9","7","T","T","D","D","D","D","D","D","D+","D+","D+","D+","D+","D#"],["–","11","9","7","T","T","D","D","D","D","D","D","D+","D+","D+","D+","D+"],["–","–","11","9","7","T","T","D","D","D","D","D","D","D+","D+","D+","D+"],["–","–","–","11","9","7","T","T","D","D","D","D","D","D","D+","D+","D+"],["–","–","–","–","11","9","7","T","T","D","D","D","D","D","D","D+","D+"],["–","–","–","–","–","11","9","7","T","T","D","D","D","D","D","D","D+"],["–","–","–","–","–","–","11","9","7","T","T","D","D","D","D","D","D"],["–","–","–","–","–","–","–","11","9","7","T","T","D","D","D","D","D"],["–","–","–","–","–","–","–","–","11","9","7","T","T","D","D","D","D"],["–","–","–","–","–","–","–","–","–","11","9","7","T","T","D","D","D"],["–","–","–","–","–","–","–","–","–","–","11","9","7","T","T","T","T"],["–","–","–","–","–","–","–","–","–","–","–","11","9","7","T","T","T"]],"muSpells":{"1":[["ניתוח חפץ","s-analyze"],["הקסמת איש","s-charm-person"],["גילוי קסם","s-detect-magic"],["דיסקית מעופפת","s-floating-disc"],["עצירת פתח","s-hold-portal"],["אור","s-light"],["קליע קסם","s-magic-missile"],["הגנה מרוע","s-protection-from-evil"],["קריאת שפות","s-read-languages"],["קריאת קסם","s-read-magic"],["מגן","s-shield"],["הרדמה","s-sleep"],["פיתומות","s-ventriloquism"]],"2":[["אור תמידי","s-continual-light"],["גילוי רוע","s-detect-evil"],["גילוי נעלם מעין","s-detect-invisible"],["הסתבכות","s-entangle"],["תע\"ח","s-esp"],["היעלמות מעין","s-invisibility"],["פריצה","s-knock"],["ריחוף","s-levitate"],["איתור עצם","s-locate-object"],["בבואת ראי","s-mirror-image"],["חזיון תעתועים","s-phantasmal-force"],["קורים","s-web"],["מנעול מכשפים","s-wizard-lock"]],"3":[["ראייה על-חושית","s-clairvoyance"],["יצירת אוויר","s-create-air"],["ביטול קסם","s-dispel-magic"],["כדור אש","s-fireball"],["מעוף","s-fly"],["האצה","s-haste"],["עצירת איש","s-hold-person"],["זיוונות","s-infravision"],["היעלמות מעין ברדיוס 3 מ׳","s-invisibility-10-radius"],["ברק","s-lightning-bolt"],["הגנה מרוע ברדיוס 3 מ׳","s-protection-from-evil-10-radius"],["הגנה מקליעים רגילים","s-protection-from-normal-missiles"],["נשימת מים","s-water-breathing"]],"4":[["הקסמת מפלצת","s-charm-monster"],["יצירת בד","s-clothform"],["בלבול","s-confusion"],["דלת מימדית","s-dimension-door"],["גדילת צמחים","s-growth-of-plants"],["שטח דמיוני","s-hallucinatory-terrain"],["סופת קרח / קיר קרח","s-ice-storm-wall-of-ice"],["שינוי המוני","s-massmorph"],["שינוי אחר","s-polymorph-other"],["שינוי עצמי","s-polymorph-self"],["הסרת קללה","s-remove-curse"],["קיר אש","s-wall-of-fire"],["עין המכשף","s-wizard-eye"]],"5":[["הנפשת מתים","s-animate-dead"],["ענן מוות","s-cloudkill"],["זימון יסודן","s-conjure-elemental"],["תקשור עם מישור חיצוני","s-contact-outer-plane"],["המסה","s-dissolve"],["רפיסות מוח","s-feeblemind"],["עצירת מפלצת","s-hold-monster"],["בקבוק קסם","s-magic-jar"],["מעבר קיר","s-passwall"],["טלקינזיס","s-telekinesis"],["שיעתוק","s-teleport"],["קיר אבן","s-wall-of-stone"],["יצירת עץ","s-woodform"]],"6":[["קליפה נגד קסם","s-anti-magic-shell"],["לחש מוות","s-death-spell"],["התפוררות","s-disintegrate"],["פיקוד","s-geas"],["מהלך בלתי-נראה","s-invisible-stalker"],["הנמכת מים","s-lower-water"],["הזזת קרקע","s-move-earth"],["דמות מוקרנת","s-projected-image"],["גלגול נשמות","s-reincarnation"],["אבן לבשר","s-stone-to-flesh"],["יצירת אבן","s-stoneform"],["קיר ברזל","s-wall-of-iron"],["שליטה במזג האוויר","s-weather-control"]],"7":[["הקסמת צמח","s-charm-plant"],["יצירת מפלצת רגילה","s-create-normal-monsters"],["כדור אש מושהה","s-delayed-blast-fireball"],["יצירת ברזל","s-ironform"],["קניית ידע","s-lore"],["דלת קסם","s-magic-door"],["היעלמות המונית","s-mass-invisibility"],["מילת עוצמה מהממת","s-power-word-stun"],["היפוך כוח המשיכה","s-reverse-gravity"],["פסל","s-statue"],["זימון חפץ","s-summon-object"],["חרב","s-sword"],["שיעתוק כל עצם","s-teleport-any-object"]],"8":[["כפיל","s-clone"],["יצירת מפלצות קסומות","s-create-magical-monsters"],["ריקוד","s-dance"],["ענן מתפוצץ","s-explosive-cloud"],["שדה כוח","s-force-field"],["הקסמה המונית","s-mass-charm"],["מחסום מוח","s-mind-barrier"],["קביעות","s-permanence"],["שינוי כל עצם","s-polymorph-any-object"],["מילת עוצמה מעוורת","s-power-word-blind"],["יצירת פלדה","s-steelform"],["סמל","s-symbol"],["מסע","s-travel"]],"9":[["הדק","s-contingency"],["יצירת כל מפלצת","s-create-any-monster"],["שער","s-gate"],["ריפוי","s-heal"],["חסינות","s-immunity"],["מבוך","s-maze"],["זרם מטאורים","s-meteor-swarm"],["מילת עוצמה הורגת","s-power-word-kill"],["קיר פריזמטי","s-prismatic-wall"],["שינוי צורה","s-shapechange"],["הישרדות","s-survival"],["עצירת זמן","s-timestop"],["משאלה","s-wish"]]},"alignment":[[1,3,"סדר"],[4,5,"נייטרלי"],[6,6,"תוהו"]],"races":{"human":{"he":"{אדם|אישה}","heights":[["1.45 מ׳","1,100","1,050"],["1.50 מ׳","1,200","1,100"],["1.55 מ׳","1,300","1,200"],["1.60 מ׳","1,400","1,250"],["1.65 מ׳","1,500","1,300"],["1.70 מ׳","1,550","1,400"],["1.75 מ׳","1,650","1,500"],["1.80 מ׳","1,750","1,550"],["1.85 מ׳","1,850","1,650"],["1.90 מ׳","2,000","1,750"]],"max":[95,2,12]},"dwarf":{"he":"{גמד|גמדה}","heights":[["1.10 מ׳","1,300","1,250"],["1.15 מ׳","1,400","1,350"],["1.20 מ׳","1,500","1,450"],["1.25 מ׳","1,550","1,500"],["1.30 מ׳","1,650","1,600"]],"max":[375,1,100]},"elf":{"he":"{אלף|אלפית}","heights":[["1.40 מ׳","900","750"],["1.50 מ׳","1,000","800"],["1.55 מ׳","1,100","900"],["1.60 מ׳","1,200","1,000"],["1.65 מ׳","1,300","1,100"],["1.70 מ׳","1,400","1,200"]],"max":[750,2,100]},"halfling":{"he":"{זוטון|זוטונית}","heights":[["85 ס״מ","580","580"],["90 ס״מ","600","600"],["95 ס״מ","620","620"]],"max":[190,2,20]}},"ages":[{"he":"{צעיר|צעירה}","w":25,"years":{"human":[16,24],"dwarf":[50,90],"elf":[100,180],"halfling":[30,45]}},{"he":"{בוגר|בוגרת}","w":40,"years":{"human":[25,44],"dwarf":[91,200],"elf":[181,400],"halfling":[46,90]}},{"he":"בגיל העמידה","w":22,"years":{"human":[45,64],"dwarf":[201,300],"elf":[401,600],"halfling":[91,140]}},{"he":"{זקן|זקנה}","w":13,"years":{"human":[65,95],"dwarf":[301,390],"elf":[601,780],"halfling":[141,195]}}],"names":{"human":{"m":["אלדריק","בוגדן","קורווין","דמטריוס","אמריק","פליקס","גארת","הלוורד","איוון","יוריק","קסיאן","לוקאן","מרטן","נוריק","אוסוולד","פאבל","רודריק","סטפן","תדאוס","ולרין","אנטון","מרקוס","אדראגן","בראם","קונרד","דוראן","גרגור","הקטור","לאופולד","מתיאס","טוביאס","וידור"],"f":["אליסה","בריאנה","קטרינה","דריה","אלנה","פרייה","גרטה","הלנה","אירינה","יוליה","קירה","לידיה","מרינה","נדיה","אוליביה","פטרה","רוזלינד","סבינה","תאודורה","ורה","ילנה","זויה","מגדה","אניקה","קלאודיה","לוצ׳יה","מירנה","אודטה","סילביה","טטיאנה","ויולטה","אגנס"],"family":["וורוביק","קרלוב","ראדו","סטגר","בלקוול","מרש","האולי","טורן","אנטונסקו","דראגוש","פטרוביץ׳","מרקיאן","קוסטה","ולדק","הארלו","גרימסבי","אשפורד","לנקוב","טורסקי","{בן|בת} הנפח","מן הנהר","מהכפר הישן","{בן|בת} הטוחן","מעבר להרים"]},"dwarf":{"m":["בלין","דורין","גרים","תורגר","ברוק","קילדור","הרגן","אולף","ראגנר","סקארן","דאגנר","פולגרים","בורק","ת׳ראין","גונדר","האלגר","קורגן","מורדין"],"f":["דיסה","ברינה","הלגה","אינגריד","סיגרון","גונה","ריגה","תורה","האלדיס","בריגה","קטלה","אסדיס","ברונהילד","דאגני"],"family":["{בן|בת} שבט הפטיש האפור","{בן|בת} שבט זקן־הברזל","{בן|בת} שבט האבן העמוקה","{בן|בת} שבט כף־הסלע","{בן|בת} שבט אש־הכבשן","{בן|בת} שבט המכרה הישן","{בן|בת} שבט מגן־הנחושת","{בן|בת} שבט ההר השחור","{בן|בת} שבט הסדן השבור","{בן|בת} שבט עורק־הזהב"]},"elf":{"m":["אילתן","קלינדור","מירתאל","סילבאר","תליון","ארואן","לורין","פנדריל","אלארן","גאליון","ת׳ראנדור","אריאל","ולנדיל","סאריון","אנאוור","קירלאן"],"f":["אלארה","סיליאנה","ניסיה","מיראל","תאלה","ליאנדרה","אנוויה","אילסה","פאלאנה","ארווין","שיאלה","לוראליי","אסרה","ויאנה","קאלית","אינאל"],"family":["צל היער","עלה הכסף","שיר הנחל","ענף הערבה","אור הירח","רוח הסתיו","טל השחר","קול הצפצפה","חץ הערפל","עין הנץ","שורש האלון","כוכב הערב"]},"halfling":{"m":["מילו","טובי","רולו","אוטו","ברטו","קוב","וילם","נד","הוגו","פימבל","דודו","ליטו","פיליבר","גוסטו"],"f":["לילי","רוזי","דייזי","מאב","פופי","טילדה","נלה","ברי","מירה","הולי","פטוניה","ג׳וסי","מרגולי","לינדה"],"family":["חבית־הדבש","גבעת־התלתן","רגל־קלה","סיר־חם","כרם־התפוחים","ערמון","מגפיים־טובים","תחתית־הבאר","עוגת־השזיפים","קש־זהוב","חור־נעים","שמחת־הקציר"]}},"build":["רזה","{שרירי|שרירית}","{רחב|רחבת} כתפיים","{עגלגל|עגלגלה}","{כחוש|כחושה}","{חסון|חסונה}","{גמיש|גמישה} וקל תנועה","{כפוף|כפופה} מעט","{זקוף|זקופה} כמו חנית","{גרמי|גרמית}","{בעל|בעלת} כרס","{מגושם|מגושמת}","{מוצק|מוצקה}","{עדין|עדינת} מבנה"],"hairColor":["שחור","חום כהה","חום","ערמוני","אדמוני","בלונדיני","דבשי","בצבע קש","שחור־כחלחל"],"hairOld":["אפור","לבן","כסוף","מאפיר","אפור־שחור"],"hairStyle":["קצר","ארוך וקלוע","מגולח כמעט לגמרי","מתולתל","פרוע","אסוף בזנב","דליל","חלק ומשומן","בתספורת קערה","ארוך ומוזנח","קלוע בצמות דקות","מוסתר תמיד תחת כובע"],"beard":["זקן מלא","זקן קלוע","זקן קצר ומטופח","שפם עבות","זיפים של כמה ימים","זקן מחודד","זקן קלוע בטבעות ברזל","זקן עד החגורה"],"eyes":["חומות","חומות כהות","כחולות","ירוקות","אפורות","שחורות","בצבע דבש","ירוקות־אפורות","כחולות חיוורות","בצבע ענבר","כל עין בצבע אחר"],"face":["פנים שזופות ומחוספסות","פנים חיוורות","פנים מנומשות","פנים עגולות","אף שבור","לסת רחבה","גבות עבות","שיניים עקומות","חיוך רחב","לחיים אדומות","אף נשרי","פנים צרות וחדות","סנטר כפול","קמטי צחוק","מצח גבוה","שפתיים דקות"],"marks":["צלקת ארוכה מהגבה עד הסנטר","חסרה {לו|לה} האצבע הקטנה ביד שמאל","קעקוע של נחש סביב פרק כף היד","{צולע|צולעת} קלות ברגל ימין","שן זהב שמבריקה בכל חיוך","כתם לידה אדום על הצוואר","אוזן אחת חתוכה","עגיל כסף גדול באוזן אחת","ציפורניים צבועות בשחור","ריח חזק של שום","ריח תמידי של עשן מדורה","בגדים יקרים מדי בשביל העיסוק","כובע עם נוצה ארוכה מדי","קול עמוק מאוד","רעד קל בידיים","עין זכוכית","חתול שיושב {לו|לה} על הכתף","כלב צולע שהולך {אחריו|אחריה} לכל מקום","שרשרת של שיני חיות","מקל הליכה מגולף בראש עורב","טבעת חותם עם סמל של בית אצולה","נעליים מצוחצחות להפליא","כתמי דיו על האצבעות","ידיים מכוסות כוויות ישנות","רטייה על עין אחת – ושתי העיניים בריאות","קעקוע של עוגן על הזרוע","שיער לבן לגמרי, בלי קשר לגיל","{מצפצף|מצפצפת} מעט בכל נשימה","קופסת הרחה מכסף, תמיד ביד","פעמון קטן תפור לשרוול","צעיף אדום שלא יורד אף פעם","משקפיים עגולים עם עדשה סדוקה","מטבע עתיק תלוי על חוט סביב הצוואר","קשת של כינור על הגב, בלי כינור"],"habits":["{מדבר|מדברת} על {עצמו|עצמה} בגוף שלישי","{מתופף|מתופפת} באצבעות על כל משטח","{מצטט|מצטטת} פתגמים – לא תמיד נכון","{לועס|לועסת} גבעול קש","{מגמגם|מגמגמת} כשמתרגשים","לא {מסתכל|מסתכלת} בעיניים","{צוחק|צוחקת} בקול רם מדי","{לוחש|לוחשת} כאילו כל דבר סוד","{סופר|סופרת} את המטבעות {שלו|שלה} שוב ושוב","{קורא|קוראת} לכולם \"ידידי\"","{שורק|שורקת} את אותה מנגינה שוב ושוב","{מתקן|מתקנת} את הדיבור של אחרים","{מזכיר|מזכירה} כל הזמן את אמא","{אוכל|אוכלת} כל הזמן משהו","{מתלונן|מתלוננת} על מזג האוויר","{מתפלל|מתפללת} חרש לפני כל החלטה","{מגזים|מגזימה} בכל סיפור","{עונה|עונה} על שאלה בשאלה","{נוגע|נוגעת} בקמע שעל הצוואר כשמשקרים","{מדבר|מדברת} מהר מאוד","{מדבר|מדברת} רק במשפטים קצרים","{משתמש|משתמשת} במילים גבוהות, לא תמיד במקומן","{עומד|עומדת} קרוב מדי לבן השיח","{מתמקח|מתמקחת} על כל דבר, גם על מתנות","{מספר|מספרת} בדיחות גרועות","{מנקה|מנקה} את הציפורניים בפגיון","{רושם|רושמת} הכול בפנקס קטן","{נאנח|נאנחת} לפני כל תשובה","{מברך|מברכת} כל אחד בשם הפטרון שלו","{מפהק|מפהקת} באמצע שיחה"],"traits":["{נדיב|נדיבה}","{חשדן|חשדנית}","{עליז|עליזה}","{קמצן|קמצנית}","{גאוותן|גאוותנית}","{ביישן|ביישנית}","{אמיץ|אמיצה} עד טיפשות","{פחדן|פחדנית}","{סקרן|סקרנית}","{חם|חמת} מזג","{ציני|צינית}","{תמים|תמימה}","{ישר|ישרה} עד כאב","{חנפן|חנפנית}","{עצלן|עצלנית}","{שאפתן|שאפתנית}","{רכלן|רכלנית}","{אדוק|אדוקה}","{מלנכולי|מלנכולית}","{רברבן|רברבנית}","{נאמן|נאמנה} עד הסוף","{קפדן|קפדנית}","{חביב|חביבה} אבל {מפוזר|מפוזרת}","{ערמומי|ערמומית}","{רגזן|רגזנית}","{אופטימי|אופטימית} בלי סיבה","{זהיר|זהירה} מאוד","{חמדן|חמדנית}"],"wants":["להתעשר מהר","לנקום במי שהרס את {משפחתו|משפחתה}","לצאת מהמקום הזה ולא לחזור","להתקבל לגילדה","למצוא אהבה","להחזיר חוב ישן לפני שיגבו אותו בכוח","שיכירו {בו|בה} סוף סוף","לראות את הים","להפוך {להרפתקן|להרפתקנית}","לקנות חלקת אדמה","למצוא את {אחיו|אחיה} שנעלם","לכפר על חטא ישן","לזכות בקהל אצל השליט","ללמוד לקרוא","לשמור על הילדים מכל צרה","לגלות מי היו {הוריו|הוריה}","לפתוח עסק {משלו|משלה}","להשיג את החפץ שנגנב {מסבו|מסבה}","לנצח בתחרות הגדולה","שקט. רק שקט."],"fears":["חושך","מים עמוקים","קוסמים","אל־מתים","לחזור לכלא","שהסוד יתגלה","עכבישים","להישאר לבד","אש","האדון המקומי","להזדקן","גבהים","עוני","קללות ומזל רע","כלבים","מרפאים","מקומות צפופים","חיילים","סערות","לאכזב את המשפחה"],"languages":["שפות אנושיות אחרות","אורקית","אלפית","גובלינית","גמדית","גרגוילית","דובלינית","דופלגנגרית","דרקונית","הובגובלינית","הרפית","זוטונית","לטאישית","מדוזית","מינוטאורית","ננסית","נולית","ענקית / עוגית","פיקסית","קובולדית"],"literacy":[[[3,3],"יש לו בעיות בדיבור, אינו יכול לקרוא או לכתוב"],[[4,5],"אינו יכול לקרוא או לכתוב בשפה המדוברת"],[[6,8],"יכול לכתוב מילים פשוטות בשפה המדוברת"],[[9,12],"קורא וכותב את השפות המקומיות"],[[13,15],"קורא וכותב את השפות המקומיות, ועוד שפה אחת"],[[16,17],"קורא וכותב את השפות המקומיות, ועוד שתי שפות"],[[18,18],"קורא וכותב את השפות המקומיות, ועוד שלוש שפות"]],"charisma":[[3,3,-3,1,4],[4,5,-2,2,5],[6,8,-1,3,6],[9,12,0,4,7],[13,15,1,5,8],[16,17,2,6,9],[18,18,3,7,10]],"reaction":[[2,2,"מסרב, נעלב*"],[3,5,"מסרב"],[6,8,"גלגל שוב"],[9,11,"מקבל"],[12,12,"מקבל, מורשם**"]],"wage":[[1,2,15],[3,5,20],[6,6,30]],"share":[[1,3,"רק שכר, בלי חלק באוצר"],[4,5,"חצי חלק באוצר, מלבד השכר"],[6,6,"חלק מלא באוצר, מלבד השכר"]],"bands":[[400,40,13,40,40],[800,30,10,30,30],[1200,20,7,20,20],[1600,10,3,10,10],[2400,5,2,5,5],[null,0,0,0,0]]};</script><script>// Retainer generator (ref/retainer-generator.html). Data in window.RT_DATA (reference.rt_data()).
+// Class and level are chosen; the rest is rolled: abilities 3d6 in order (p. 6), hit points (p. 7), alignment
+// (p. 155), the class tables by level (pp. 14-31), the spell book (p. 43), the minimum equipment (p. 132), morale and
+// the Retainer Reaction Table by the employer's Charisma (pp. 10, 132). Kits, wage and treasure share are ours.
+// The current retainer and the saved list live under rc-sheets:retainer-generator.
+(() => {
+  const D = window.RT_DATA, KEY = "rc-sheets:retainer-generator";
+  const $ = (id) => document.getElementById(id);
+  if (!D || !$("rt-card")) return;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ltr = (s) => `<span class="num-ltr">${s}</span>`;
+  const sign = (n) => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
+  // Hebrew dice in RTL text, as bidi.dice() (wizard.js has the same).
+  const dice = (v) => {
+    const m = /^(\d*)ק(\d+)(?:([+−-])(\d+))?$/.exec(v);
+    if (!m) return ltr(v);
+    const at = (x) => `<span dir="ltr">${x}</span>`;
+    return `<span class="dice">${m[1] ? at(m[1]) : ""}ק${at(m[2])}${m[3] ? `<span class="mod" dir="ltr">${m[3]}</span>${at(m[4])}` : ""}</span>`;
+  };
+  const fix = (t) => t.replace(/\d*ק\d+(?:[+−-]\d+)?/g, dice)
+    .replace(/(^|[^\w֐-׿>])([+−]\d+(?:[,.]\d+)*%?)/g, (_, a, b) => a + ltr(b));
+  const num = (n) => Number(n).toLocaleString("en-US");
+  const STR = 0, INT = 1, WIS = 2, DEX = 3, CON = 4, CHA = 5;
+
+  // ---------------------------------------------------------------- dice
+  const die = (s) => {
+    if (window.crypto && crypto.getRandomValues) {
+      const a = new Uint32Array(1), lim = Math.floor(4294967296 / s) * s;
+      do crypto.getRandomValues(a); while (a[0] >= lim);
+      return (a[0] % s) + 1;
+    }
+    return 1 + Math.floor(Math.random() * s);
+  };
+  const roll = (n, s) => { let t = 0; for (let i = 0; i < n; i++) t += die(s); return t; };
+  const pick = (a) => a[die(a.length) - 1];
+  const chance = (p) => Math.random() < p;
+  const weighted = (rows) => {                       // [[value, weight], ...]
+    const total = rows.reduce((a, r) => a + r[1], 0);
+    let x = Math.random() * total;
+    for (const r of rows) { x -= r[1]; if (x < 0) return r[0]; }
+    return rows[rows.length - 1][0];
+  };
+  const band = (table, v) => table.find((r) => v >= r[0] && v <= r[1]);
+  const g = (s, r) => String(s || "").replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => (r.sex === "f" ? f : m));
+
+  // Bonuses and Penalties Due to Abilities, p. 9.
+  const bonus = (v) => (v <= 3 ? -3 : v <= 5 ? -2 : v <= 8 ? -1 : v <= 12 ? 0 : v <= 15 ? 1 : v <= 17 ? 2 : 3);
+  // Extra languages by Intelligence, p. 10.
+  const intExtra = (v) => (v >= 18 ? 3 : v >= 16 ? 2 : v >= 13 ? 1 : 0);
+  const cls = (r) => D.classes.find((c) => c.key === r.cls);
+
+  // ---------------------------------------------------------------- state
+  let st;
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  if (!Array.isArray(st.saved)) st.saved = [];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } };
+  const msg = (h) => { $("rt-msg").innerHTML = h || ""; };
+
+  // ---------------------------------------------------------------- one generator per part
+  const GEN = {
+    name(r) { const N = D.names[r.race]; r.first = pick(N[r.sex]); r.family = pick(N.family); },
+    abilities(r) {                                   // 3d6 in order (p. 6); below the class minimum: rolled again (ours)
+      const c = cls(r);
+      r.abil = D.abilities.map((_, i) => { let v; do v = roll(3, 6); while (v < (c.need[i] || 0)); return v; });
+      GEN.hp(r);
+    },
+    hp(r) {                                          // p. 7: a die per level to 9th, Constitution each; then fixed
+      const c = cls(r), adj = bonus(r.abil[CON]);
+      r.hpRolls = [];
+      for (let i = 0; i < Math.min(r.level, 9); i++) r.hpRolls.push(Math.max(1, die(c.hd) + adj));
+      r.hp = r.hpRolls.reduce((a, b) => a + b, 0) + Math.max(0, r.level - 9) * c.after9;
+    },
+    align(r) { r.align = band(D.alignment, die(6))[2]; },              // p. 155
+    look(r) {
+      const R = D.races[r.race], a = weighted(D.ages.map((x) => [x, x.w])), y = a.years[r.race];
+      r.ageBand = a.he;
+      r.years = y[0] + die(y[1] - y[0] + 1) - 1;
+      const maxAge = R.max[0] + roll(R.max[1], R.max[2]);              // p. 143
+      if (r.years >= maxAge) r.years = maxAge - die(5);
+      const old = a === D.ages[D.ages.length - 1];
+      const row = pick(R.heights);                                     // p. 12
+      r.height = row[0];
+      r.weight = r.sex === "f" ? row[2] : row[1];
+      r.build = pick(D.build);
+      r.hair = "שיער " + (old && chance(0.8) ? pick(D.hairOld) : pick(D.hairColor)) + ", " + pick(D.hairStyle);
+      r.beard = r.sex === "m" && (r.race === "dwarf" || (r.race === "human" && chance(0.45))) ? pick(D.beard) : "";
+      r.eyes = "עיניים " + pick(D.eyes);
+      r.face = pick(D.face);
+      r.mark = pick(D.marks);
+    },
+    mind(r) { r.trait = pick(D.traits); r.habit = pick(D.habits); r.want = pick(D.wants); r.fear = pick(D.fears); },
+    gear(r) {                                        // armor and one or two weapons (p. 132); what exactly is ours
+      const c = cls(r);
+      r.armor = c.armor === "any" ? weighted(band(D.armor, r.level)[2]) : c.armor === "leather" ? "שריון עור" : "";
+      r.weapons = [];
+      if (c.main.length) r.weapons.push(weighted(c.main));
+      if ((!c.main.length || chance(c.secondChance)) && c.second.length) {
+        let w = weighted(c.second);
+        if (w === r.weapons[0] && w !== "פגיון רגיל") w = weighted(c.second);
+        if (w !== r.weapons[0] || w === "פגיון רגיל") r.weapons.push(w);
+      }
+      const twoHanded = r.weapons.length && D.twoHanded.includes(r.weapons[0]);
+      r.shield = c.armor === "any" && !twoHanded && chance(D.shield);
+    },
+    spells(r) {
+      const c = cls(r);
+      r.book = null;
+      if (!c.spells || (c.key !== "mu" && c.key !== "elf")) return;
+      // p. 43: the teacher gives two 1st-level spells, a third at 2nd level, 2nd-level spells at 3rd and 4th; our
+      // reading: at least as many of each spell level as can be memorised.
+      const day = c.spells[r.level - 1];
+      const teacher = [r.level >= 2 ? 3 : 2, r.level >= 4 ? 2 : r.level >= 3 ? 1 : 0];
+      r.book = [];
+      const n = Math.max(day.length, teacher[1] ? 2 : 1);
+      for (let i = 0; i < n; i++) {
+        const want = Math.max(day[i] || 0, teacher[i] || 0), pool = D.muSpells[i + 1].slice(), got = [];
+        while (got.length < want && pool.length) got.push(pool.splice(die(pool.length) - 1, 1)[0]);
+        r.book.push(got);
+      }
+    },
+    langs(r) {                                       // p. 10
+      const c = cls(r), have = new Set(c.langs), pool = D.languages.filter((l) => !have.has(l));
+      r.langs = [];
+      for (let i = 0; i < intExtra(r.abil[INT]) && pool.length; i++) r.langs.push(pool.splice(die(pool.length) - 1, 1)[0]);
+    },
+    offer(r) {                                       // Retainer Reaction Table, p. 132: 6-8 roll again
+      const adj = r.cha ? band(D.charisma, r.cha)[2] : 0;
+      r.offer = [];
+      let row;
+      do {
+        const d = roll(2, 6), t = Math.max(2, Math.min(12, d + adj));
+        row = band(D.reaction, t);
+        r.offer.push([d, d + adj]);
+      } while (row[0] === 6 && r.offer.length < 20);
+      r.impressed = row[0] === 12;
+      r.insulted = row[0] === 2;
+      r.accepts = row[0] >= 9;
+    },
+    pay(r) { r.wage = band(D.wage, die(6))[2] * r.level; r.share = band(D.share, die(6))[2]; },   // ours
+  };
+  const ORDER = ["name", "align", "abilities", "look", "mind", "gear", "spells", "langs", "offer", "pay"];
+
+  const opts = () => {
+    const cha = parseInt($("rt-cha").value, 10), emp = parseInt($("rt-emp").value, 10);
+    return { cha: cha >= 3 && cha <= 18 ? cha : null, emp: emp >= 1 && emp <= 36 ? emp : null };
+  };
+  const fresh = () => {
+    const key = $("rt-class").value || pick(D.classes.filter((c) => c.key !== "mystic")).key;
+    const c = D.classes.find((x) => x.key === key);
+    let level = parseInt($("rt-level").value, 10) || 1;
+    level = Math.max(1, Math.min(c.max, level));
+    const r = Object.assign({ id: Date.now().toString(36) + die(1e4).toString(36), cls: key, level, race: c.race,
+      sex: $("rt-sex").value || (chance(0.5) ? "m" : "f") }, opts());
+    ORDER.forEach((k) => GEN[k](r));
+    return r;
+  };
+
+  // ---------------------------------------------------------------- what the numbers give
+  const xpAdj = (c, s) => {                           // Experience Bonuses and Penalties, p. 12
+    if (c.xp === "elf") return s[STR] >= 13 ? (s[INT] >= 16 ? 10 : s[INT] >= 13 ? 5 : 0) : 0;
+    if (c.xp === "halfling") return [s[STR] >= 13, s[DEX] >= 13].filter(Boolean).length * 5;
+    const v = s[c.prime[0]];
+    if (c.xp === "mystic") return v <= 5 ? -10 : v <= 8 ? -5 : v <= 12 ? 0 : v <= 15 ? 5 : 10;
+    return v <= 5 ? -20 : v <= 8 ? -10 : v <= 12 ? 0 : v <= 15 ? 5 : 10;
+  };
+  const ac = (r, c) => {                              // p. 8: armor, −1 for a shield, then Dexterity
+    let base = 9, what = "ללא שריון";
+    if (c.key === "mystic") { base = D.mystic[r.level - 1][0]; what = "טבלת המיסטיקן"; }
+    else if (r.armor) { base = D.acOf[r.armor]; what = r.armor; }
+    return { ac: base - (r.shield ? 1 : 0) - bonus(r.abil[DEX]), what: what + (r.shield ? " ומגן" : "") };
+  };
+  const items = (r) => [r.armor, ...r.weapons, r.shield ? "מגן" : ""].filter(Boolean);
+  const load = (r) => items(r).reduce((a, n) => a + (D.shop[n] ? D.shop[n][1] : 0), 0);
+  const moveBand = (cn) => D.bands.find((b) => b[0] == null || cn <= b[0]);
+  const reactionText = (r) => {
+    const last = r.offer[r.offer.length - 1];
+    const row = band(D.reaction, Math.max(2, Math.min(12, last[1])));
+    return g(row[2].replace(/\*/g, "").replace("מסרב", "{מסרב|מסרבת}").replace("נעלב", "{נעלב|נעלבת}")
+      .replace("מקבל", "{מקבל|מקבלת}").replace("מורשם", "{מורשם|מורשמת}"), r);
+  };
+  const morale = (r) => (r.cha ? band(D.charisma, r.cha)[4] + (r.impressed ? 1 : 0) : null);
+  const turnRow = (level) => D.turnCols.findIndex(([a, b]) => level >= a && level <= b);
+  const TURN = { T: "גירוש", D: "השמדה", "D+": "השמדה, 3ק6 ק״פ", "D#": "השמדה, 4ק6 ק״פ" };
+  const fullName = (r) => g(r.first + " " + r.family, r);
+  const re = (part) => `<button type="button" class="rt-re screen-only" data-re="${part}" title="גלגול מחדש" aria-label="גלגול מחדש">↻</button>`;
+
+  // ---------------------------------------------------------------- the offer (screen) and the card
+  const renderOffer = (r) => {
+    if (!r) { $("rt-offer").innerHTML = ""; return; }
+    const c = cls(r), out = [];
+    const rolls = r.offer.map(([d, t]) => (t !== d ? ltr(`${d} ${t > d ? "+" : "−"} ${Math.abs(t - d)} = ${t}`) : String(d)))
+      .join(", אחר כך ");
+    out.push(`<p><b>התגובה להצעה</b> ${re("offer")}: ${dice("2ק6")} – ${rolls}. `
+      + `<b>${reactionText(r)}</b>.${r.insulted ? " התגובות של מלווים אחרים באזור – " + ltr("−1") + "." : ""}`
+      + `${r.impressed ? " המוראל " + ltr("+1") + "." : ""}${r.cha ? "" : " (בלי כריזמת המעסיק – בלי התאמה.)"}</p>`);
+    if (r.cha) {
+      const ch = band(D.charisma, r.cha);
+      out.push(`<p class="muted">כריזמה ${r.cha}: עד ${ch[3]} מלווים, מוראל ${ch[4]}, התאמת תגובה ${ltr(sign(ch[2]))} (עמ׳ 10).</p>`);
+    }
+    if (r.emp) {
+      const top = r.emp === 1 ? 1 : Math.floor(r.emp / 2);
+      if (r.level > top) out.push(`<p class="wz-warn">לפי הספר מלווה של מעסיק בדרגה ${r.emp} הוא לכל היותר בדרגה ${top} (עמ׳ 132).</p>`);
+    }
+    if (r.level < parseInt($("rt-level").value, 10) && r.level === c.max) out.push(`<p class="muted">ה${c.name} מגיע לכל היותר לדרגה ${c.max}.</p>`);
+    $("rt-offer").innerHTML = out.join("");
+  };
+
+  const renderCard = (r) => {
+    if (!r) { $("rt-card").innerHTML = '<p class="note">בוחרים מקצוע ודרגה ולוחצים "מלווה חדש".</p>'; return; }
+    const c = cls(r), s = r.abil, L = r.level, a = ac(r, c), cn = load(r), bd = moveBand(cn), x = xpAdj(c, s);
+    const R = D.races[r.race], who = r.race === "human" ? g(R.he, r) : r.sex === "f" ? "נקבה" : "זכר";
+    const abil = D.abilities.map((n, i) => `<tr><td>${n}</td><td><b>${s[i]}</b></td><td>${ltr(sign(bonus(s[i])))}</td></tr>`).join("");
+    const saves = D.saveNames.map((n, i) => `<tr><td>${n}</td><td><b>${c.saves[L - 1][i]}</b></td></tr>`).join("");
+    const thac0 = c.thac0[L - 1], hb = bonus(s[STR]), mb = bonus(s[DEX]);
+    const hpDice = L <= 9 ? `${L}ק${c.hd}` : `9ק${c.hd}+${c.after9 * (L - 9)}`;
+    const xpNow = c.xpTable[L - 1], xpNext = c.xpTable[L];
+    const m = morale(r);
+    const facts = [
+      ["נקודות פגיעה", `<b>${r.hp}</b> <span class="muted">(${dice(hpDice)}${bonus(s[CON]) ? `, כושר ${ltr(sign(bonus(s[CON])))} לקוביה` : ""})</span>`],
+      ["דירוג שריון", `<b>${ltr(sign(a.ac).replace("+", ""))}</b> <span class="muted">${esc(a.what)}</span>`
+        + (c.key === "halfling" ? ` <span class="muted">(${ltr("−2")} נוסף מול גדולים מאדם)</span>` : "")],
+      ["THAC0", `<b>${thac0}</b> <span class="muted">· בדרג״ש עולה: תוסף התקפה ${ltr(sign(19 - thac0))}</span>`],
+      ["להתקפה", `קרב מגע ${ltr(sign(hb))} (וגם לנזק), ירי והטלה ${ltr(sign(mb))}${c.key === "halfling" ? `, ועוד ${ltr("+1")} לכלי קליעים` : ""}`],
+      ["נק״נ", `${num(xpNow)}${xpNext ? ` · לדרגה ${L + 1}: ${num(xpNext)}` : " · הדרגה האחרונה"} · התאמה ${x ? ltr(sign(x) + "%") : "אין"}`],
+      ["מוראל", m != null ? `<b>${m}</b> <span class="muted">(כריזמת המעסיק ${r.cha}${r.impressed ? ", ומורשם" : ""})</span>` : '<span class="muted">לפי כריזמת המעסיק (עמ׳ 10)</span>'],
+      ["שכר מבוקש", `${num(r.wage)} פ״ז לחודש ${re("pay")}<br><span class="muted">${esc(r.share)}</span>`],
+    ];
+    if (c.key === "mystic") {
+      const t = D.mystic[L - 1];
+      facts.push(["אמנויות לחימה", `${t[2]} ${t[2] > 1 ? "התקפות" : "התקפה"} בסיבוב, נזק ${dice(t[3])} בלי נשק · תנועה ${t[1]} מ׳ לתור`]);
+    } else if (bd) facts.push(["תנועה", `${num(cn)} מט׳ שריון ונשק · ${bd[1]} מ׳ לתור, ${bd[2]} מ׳ לסיבוב`]);
+    const out = [];
+    out.push(`<header><h3>${esc(fullName(r))} ${re("name")}</h3><p>${g(c.he, r)}, דרגה ${L} · ${who} · ${r.align}</p></header>`);
+    out.push(`<div class="wz-cols"><div><table class="rolltbl narrow"><thead><tr><th>תכונה</th><th>ערך</th><th>בונוס</th></tr></thead><tbody>${abil}</tbody></table>`
+      + `<table class="rolltbl narrow"><thead><tr><th>גלגול הצלה</th><th>דרגה ${L}</th></tr></thead><tbody>${saves}</tbody></table>`
+      + `<p class="muted">התאמת החוכמה (${ltr(sign(bonus(s[WIS])))}) חלה על ההצלה כנגד לחשים.</p></div>`
+      + `<div><dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`);
+    if (c.key === "thief" || c.key === "mystic") {
+      const idx = c.key === "thief" ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5];   // mystic: as a thief of his level (p. 30)
+      out.push(`<p><b>יכולות גנב:</b> ${idx.map((i) => `${D.thiefNames[i]} ${ltr(D.thief[L - 1][i] + "%")}`).join(" · ")}</p>`);
+    }
+    if (c.key === "mystic") {
+      const gained = D.mystic.slice(0, L).map((t) => t[4]).filter(Boolean);
+      if (gained.length) out.push(`<p><b>יכולות מיסטיקן:</b> ${gained.join(", ")} (עמ׳ 30)</p>`);
+    }
+    if (c.key === "cleric") {
+      const col = turnRow(L), list = D.turnUndead.map((u, i) => [u, D.turn[i][col]]).filter(([, v]) => v !== "–")
+        .map(([u, v]) => `${u} ${/^\d+$/.test(v) ? v + " ומעלה" : fix(TURN[v])}`);
+      out.push(`<p><b>גירוש אל־מתים</b> (${dice("2ק6")}, עמ׳ 15): ${list.join(" · ")}</p>`);
+    }
+    const notes = c.levelNotes.filter(([lo, hi]) => L >= lo && L <= hi).map((n) => n[2]);
+    if (c.note) notes.unshift(c.note);
+    if (notes.length) out.push(`<ul class="rt-notes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>`);
+    out.push("</div></div>");
+    // Equipment: the hiring bonus (p. 132).
+    const gear = items(r).map((n) => { const it = D.shop[n]; return `<li>${esc(n)}${it && it[2] ? ` <span class="muted">${fix(esc(it[2]))}</span>` : ""}</li>`; });
+    out.push(`<h4>שריון ונשק ${re("gear")}</h4>`
+      + (gear.length ? `<ul class="wz-gear">${gear.join("")}</ul>` : '<p class="muted">אין – נלחם בידיים ריקות.</p>')
+      + '<p class="muted">בונוס השכירה: נשארים של המלווה. את שאר הציוד קונה המעסיק (עמ׳ 132).</p>');
+    if (c.spells) {
+      const day = c.spells[L - 1];
+      const perDay = day.length ? day.map((n, i) => `עוצמה ${i + 1}: ${n}`).join(" · ") : "עוד אין (מדרגה 2)";
+      out.push(`<p><b>לחשים ליום:</b> ${perDay}</p>`);
+      if (r.book) {
+        const file = "spells-magic-user.html";
+        out.push(`<p><b>ספר הלחשים</b> ${re("spells")}: ` + r.book.map((list, i) => `<span class="muted">עוצמה ${i + 1}:</span> `
+          + list.map(([he, id]) => `<a href="${file}#${id}">${esc(he)}</a>`).join(", ")).join(" · ") + "</p>");
+      }
+    }
+    const langs = ["השפה המדוברת", `שפת הנטייה (${r.align})`].concat(c.langs, r.langs);
+    const lit = band(D.literacy, s[INT]);
+    out.push(`<p><b>שפות:</b> ${langs.map(esc).join(", ")}${s[INT] <= 8 && lit ? ` <span class="muted">(${esc(lit[2])})</span>` : ""}</p>`);
+    out.push(`<p><b>מראה</b> ${re("look")}: ${esc(g(r.ageBand, r))}, ${r.sex === "f" ? "בת" : "בן"} ${r.years} · `
+      + `${esc(r.height)}, ${r.weight} מט׳ · ${esc(g(r.build, r))} · ${esc(r.hair)}${r.beard ? ", " + esc(r.beard) : ""} · `
+      + `${esc(r.eyes)} · ${esc(r.face)}</p>`);
+    out.push(`<p><b>סימן היכר:</b> ${esc(g(r.mark, r))}</p>`);
+    out.push(`<p><b>אופי</b> ${re("mind")}: ${esc(g(r.trait, r))} · ${esc(g(r.habit, r))} · רוצה ${esc(g(r.want, r))} · `
+      + `${r.sex === "f" ? "פוחדת" : "פוחד"} מ${esc(g(r.fear, r))}</p>`);
+    $("rt-card").innerHTML = `<div class="wz-card">${out.join("")}</div>`;
+  };
+
+  const renderSaved = () => {
+    $("rt-saved").innerHTML = st.saved.length ? st.saved.map((r, i) => {
+      const c = cls(r);
+      return `<li><b>${esc(fullName(r))}</b> – ${g(c.he, r)}, דרגה ${r.level}`
+        + ` <button type="button" class="link" data-show="${i}">הצגה</button>`
+        + ` <button type="button" class="link" data-del="${i}">מחיקה</button></li>`;
+    }).join("") : '<li class="muted">עוד לא נשמר מלווה.</li>';
+  };
+  const render = () => { renderOffer(st.cur); renderCard(st.cur); renderSaved(); };
+
+  // ---------------------------------------------------------------- the class sheet (as the wizard does)
+  const fill = () => {
+    const r = st.cur, c = cls(r), key = "rc-sheets:" + c.file;
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem(key)); } catch (e) { old = null; }
+    if (old && (old.name || [0, 1, 2, 3, 4, 5].some((i) => old["ab" + i]))
+      && !confirm(`בדף ה${c.name} כבר שמורה דמות${old.name ? " – " + old.name : ""}. להחליף אותה? (גם התמונה תימחק.)`)) return;
+    const x = xpAdj(c, r.abil), out = {
+      name: fullName(r), alignment: r.align, age: String(r.years), hair: r.hair.replace(/^שיער /, ""),
+      eyes: r.eyes.replace(/^עיניים /, ""), height: r.height, weight: r.weight + " מט׳", xpadj: x ? sign(x) + "%" : "אין",
+    };
+    r.abil.forEach((v, i) => { out["ab" + i] = String(v); });
+    try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { msg("הדפדפן לא מאפשר לשמור."); return; }
+    msg(`דף הדמות מולא. <a href="../sheets/${c.file}">פתיחת דף ה${c.name}</a> · <a href="../sheets/${c.aac}">בנוסח דרג״ש עולה</a>`);
+  };
+
+  // ---------------------------------------------------------------- events
+  const syncMax = () => {
+    const c = D.classes.find((x) => x.key === $("rt-class").value);
+    $("rt-level").max = c ? c.max : 36;
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !b.closest("main")) return;
+    const d = b.dataset;
+    if (b.id === "rt-new") {
+      st.ctl = { cls: $("rt-class").value, level: $("rt-level").value, sex: $("rt-sex").value, cha: $("rt-cha").value,
+                 emp: $("rt-emp").value };
+      st.cur = fresh(); msg(""); save(); render();
+    }
+    else if (d.re && st.cur) {
+      const r = st.cur;
+      if (d.re === "offer") Object.assign(r, opts());
+      if (d.re === "gear") GEN.gear(r);
+      else if (d.re === "spells") GEN.spells(r);
+      else GEN[d.re](r);
+      save(); render();
+    } else if (b.id === "rt-save") {
+      if (!st.cur) { msg("עוד אין מלווה."); return; }
+      const at = st.saved.findIndex((x) => x.id === st.cur.id);
+      if (at >= 0) st.saved[at] = JSON.parse(JSON.stringify(st.cur)); else st.saved.push(JSON.parse(JSON.stringify(st.cur)));
+      save(); renderSaved(); msg(`${esc(fullName(st.cur))} נשמר ברשימה.`);
+    } else if (b.id === "rt-fill") { if (st.cur) fill(); else msg("עוד אין מלווה."); }
+    else if (b.id === "rt-print") {
+      if (!st.cur) { msg("עוד אין מלווה."); return; }
+      document.documentElement.classList.add("rt-printing");
+      window.print();
+      document.documentElement.classList.remove("rt-printing");
+    } else if (d.show != null) {
+      st.cur = JSON.parse(JSON.stringify(st.saved[+d.show]));
+      save(); render(); msg("");
+      $("card").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (d.del != null) {
+      const r = st.saved[+d.del];
+      if (!confirm(`למחוק את ${fullName(r)} מהרשימה?`)) return;
+      st.saved.splice(+d.del, 1); save(); renderSaved();
+    }
+  });
+  $("rt-class").addEventListener("change", syncMax);
+  window.addEventListener("afterprint", () => document.documentElement.classList.remove("rt-printing"));
+
+  if (st.ctl) {                                       // the controls as they were for the last one
+    ["class", "level", "sex", "cha", "emp"].forEach((k) => { const v = st.ctl[k === "class" ? "cls" : k]; if (v != null) $("rt-" + k).value = v; });
+  }
+  syncMax();
+  render();
+})();
+</script></section><section id="source"><h2>מאיפה זה בא</h2><dl class="rules"><dt>מקצוע ודרגה</dt><dd>בוחרים. לפי הספר מלווה לעולם אינו בדרגה גבוהה מחצי דרגת המעסיק, אלא כשהמעסיק בדרגה 1 (עמ׳ 132). אם נותנים את דרגת המעסיק – המחולל מזהיר. גמד עד דרגה 12, אלף עד 10, זוטון עד 8, מיסטיקן עד 16; את דרגות ההתקפה שאחרי הדרגה האחרונה המחולל לא נותן.</dd><dt>תכונות</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">3</span>ק<span dir="ltr">6</span></span></span> לפי הסדר (עמ׳ 6). תכונה שמתחת לדרישת המקצוע (גמד כושר 9, אלף תבונה 9, זוטון זריזות וכושר 9, מיסטיקן חוכמה וזריזות 13) מגולגלת שוב – קריאה שלנו.</dd><dt>נקודות פגיעה</dt><dd>קוביית הפגיעה של המקצוע בכל דרגה עד 9, ועוד התאמת הכושר, לפחות נקודה לקוביה; אחרי דרגה 9 תוספת קבועה, בלי הכושר (עמ׳ 7).</dd><dt>נטייה</dt><dd><span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span>: סדר <span class="num-ltr">1–3</span>, נייטרלי <span class="num-ltr">4–5</span>, תוהו 6 (עמ׳ 155).</dd><dt>נק״נ</dt><dd>הסף של הדרגה, כאילו עלה לה עכשיו. מלווה מקבל חלק אחד מהנק״נ של החבורה, כמו כל ד״ש (עמ׳ 132).</dd><dt>ציוד</dt><dd>המינימום שבספר: שריון ונשק אחד או שניים, והם "בונוס השכירה" – נשארים של המלווה (עמ׳ 132). מה בדיוק – שלנו, לפי מה שהמקצוע מתיר; את שאר הציוד המעסיק קונה. התנועה בכרטיס לפי השריון והנשק בלבד.</dd><dt>לחשים</dt><dd>כוהן: מספר הלחשים ליום לפי הדרגה; הוא בוחר אותם כל יום. קוסם ואלף: בספר הלחשים לפחות מה שהמורה נותן (שניים מעוצמה 1, שלישי בדרגה 2, לחש מעוצמה 2 בדרגות 3 ו־4; עמ׳ 43), ולכל עוצמה לפחות כמה שאפשר לשנן ביום. הלחשים עצמם מוגרלים – שה״מ יכול להחליף.</dd><dt>מוראל ותגובה</dt><dd>המוראל וכמות המלווים לפי כריזמת המעסיק (עמ׳ 10). ההצעה: <span class="num-ltr"><span class="dice"><span dir="ltr">2</span>ק<span dir="ltr">6</span></span></span> ועוד התאמת הכריזמה בטבלת תגובת המלווה; <span class="num-ltr">6–8</span> – מגלגלים שוב (עמ׳ 132). "מורשם" מוסיף <span class="num-ltr">+1</span> למוראל.</dd><dt>שכר וחלק באוצר</dt><dd>לספר אין טבלת שכר למלווים. השכר המבוקש שלנו: <span class="num-ltr"><span class="dice"><span dir="ltr">1</span>ק<span dir="ltr">6</span></span></span> – <span class="num-ltr">1–2</span>: 15 פ״ז לחודש לכל דרגה, <span class="num-ltr">3–5</span>: 20, 6: 30. החלק באוצר שלנו: <span class="num-ltr">1–3</span> רק שכר, <span class="num-ltr">4–5</span> חצי חלק, 6 חלק מלא.</dd><dt>השאר</dt><dd>שם, גיל, מראה ואופי – מטבלאות מחולל הדב״שים; גובה ומשקל מטבלת הגזע (עמ׳ 12).</dd></dl><p class="note">החוקים על מלווים – <a href="npcs.html">בדף הדמויות בלא שחקן</a>; הטבלאות של כל מקצוע <a href="classes.html">בדפי המקצועות</a>; השמות והמראה מ<a href="npc-generator.html">מחולל דב״שים</a>.</p></section>
+    <footer>תוספת לאוגדן הכללים (Rules Cyclopedia), לא מתוך הספר עצמו; עמודים לפי המהדורה העברית ·
+      <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
+      
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+  </main>
+  <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#gen">המלווה</a></li><li><a href="#card">הכרטיס</a></li><li><a href="#saved">הרשימה השמורה</a></li><li><a href="#source">מאיפה זה בא</a></li></ol></aside>
+</div>
+<script src="../search-index.js"></script>
+<script>// Site search for the reference pages. The index (window.RC_INDEX) comes from search-index.js, built by
+// reference.py: one row per page, section, spell and equipment item: [title, English, kind, path, text].
+// Matching is plain substring search over normalised Hebrew (no niqqud, final letters folded, no geresh).
+(function () {
+  var input = document.getElementById("q");
+  var list = document.getElementById("results");
+  var toc = document.querySelector(".toc");
+  var menu = document.querySelector(".menu");
+  if (!input || !list) return;
+  var root = input.getAttribute("data-root") || "";
+  var FINAL = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[֑-ׇ]/g, "")
+      .replace(/[׳״"'`’]/g, "")
+      .replace(/[ךםןףץ]/g, function (c) { return FINAL[c]; })
+      .replace(/[\-־–—/]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+
+  var rows = null;
+  function load() {
+    if (rows) return rows;
+    rows = (window.RC_INDEX || []).map(function (r) {
+      return { t: r[0], e: r[1], k: r[2], p: r[3], x: r[4] || "", nt: norm(r[0]), ne: norm(r[1]), nk: norm(r[2]), nx: norm(r[4] || "") };
+    });
+    return rows;
+  }
+
+  // A short piece of the original text around the first match. Normalising only removes or swaps characters
+  // one for one, except for removed ones, so the position is found on a normalised copy built char by char.
+  function snippet(text, token) {
+    var map = [], n = "";
+    for (var i = 0; i < text.length; i++) {
+      var c = norm(text[i]);
+      if (text[i] === " " || /[\-־–—/]/.test(text[i])) c = " ";
+      for (var j = 0; j < c.length; j++) { n += c[j]; map.push(i); }
+    }
+    var at = n.indexOf(token);
+    if (at < 0) return esc(text.slice(0, 90)) + (text.length > 90 ? "…" : "");
+    var s = map[at], e = map[Math.min(at + token.length - 1, map.length - 1)] + 1;
+    var from = Math.max(0, s - 40), to = Math.min(text.length, e + 60);
+    return (from > 0 ? "…" : "") + esc(text.slice(from, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>" +
+      esc(text.slice(e, to)) + (to < text.length ? "…" : "");
+  }
+
+  function search(q) {
+    var nq = norm(q);
+    if (!nq) return [];
+    var tokens = nq.split(" ");
+    var out = [];
+    load().forEach(function (r) {
+      var score = 0;
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i], s = 0;
+        if (r.nt.indexOf(t) === 0) s = 30;
+        else if (r.nt.indexOf(" " + t) >= 0) s = 24;
+        else if (r.nt.indexOf(t) >= 0) s = 18;
+        else if (r.ne.indexOf(t) >= 0) s = 15;
+        else if (r.nk.indexOf(t) >= 0) s = 4;
+        else if (r.nx.indexOf(t) >= 0) s = 1;
+        else return;
+        score += s;
+      }
+      if (r.nt === nq || r.ne === nq) score += 60;
+      else if (r.nt.indexOf(nq) === 0) score += 20;
+      out.push({ r: r, s: score - r.nt.length / 100 });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 20).map(function (o) {
+      var r = o.r, inTitle = tokens.every(function (t) { return r.nt.indexOf(t) >= 0 || r.ne.indexOf(t) >= 0; });
+      return { r: r, x: inTitle ? "" : snippet(r.x, tokens.filter(function (t) { return r.nx.indexOf(t) >= 0; })[0] || tokens[0]) };
+    });
+  }
+
+  var active = -1;
+  function render() {
+    var q = input.value;
+    var found = search(q);
+    active = -1;
+    if (!norm(q)) { list.hidden = true; list.innerHTML = ""; toc.classList.remove("searching"); return; }
+    toc.classList.add("searching");
+    list.hidden = false;
+    if (!found.length) { list.innerHTML = '<li class="none">לא נמצא דבר.</li>'; return; }
+    list.innerHTML = found.map(function (f) {
+      var en = f.r.e ? ' <span lang="en" dir="ltr" class="k" style="display:inline">' + esc(f.r.e) + "</span>" : "";
+      return '<li><a href="' + esc(root + f.r.p) + '"><span class="t">' + esc(f.r.t) + "</span>" + en +
+        '<span class="k">' + esc(f.r.k) + "</span>" + (f.x ? '<span class="x">' + f.x + "</span>" : "") + "</a></li>";
+    }).join("");
+  }
+  function move(d) {
+    var links = list.querySelectorAll("a");
+    if (!links.length) return;
+    if (active >= 0) links[active].classList.remove("on");
+    active = (active + d + links.length) % links.length;
+    links[active].classList.add("on");
+    links[active].scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Enter") {
+      var links = list.querySelectorAll("a");
+      if (links.length) { e.preventDefault(); location.href = links[Math.max(active, 0)].href; }
+    } else if (e.key === "Escape") {
+      if (input.value) { input.value = ""; render(); } else setOpen(false);
+    }
+  });
+
+  // Phones: the menu and the search live in a full-screen drawer opened from the top bar.
+  var menuBtn = document.querySelector(".menu-btn");
+  var searchBtn = document.querySelector(".search-btn");
+  function setOpen(open) {
+    toc.classList.toggle("open", open);
+    document.body.classList.toggle("locked", open);
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "סגירת התפריט" : "תפריט");
+    }
+  }
+  if (menuBtn) menuBtn.addEventListener("click", function () { setOpen(!toc.classList.contains("open")); });
+  if (searchBtn) searchBtn.addEventListener("click", function () { setOpen(true); input.focus(); });
+  // Any link in the menu or the results (also same-page anchors): close the drawer and clear the search.
+  toc.addEventListener("click", function (e) {
+    if (!e.target.closest || !e.target.closest(".drawer a")) return;
+    setOpen(false);
+    setTimeout(function () { input.value = ""; render(); }, 0);
+  });
+  window.matchMedia("(min-width: 46.01rem)").addEventListener("change", function (m) { if (m.matches) setOpen(false); });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement || {}).tagName;
+    if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+      e.preventDefault();
+      if (!window.matchMedia("(min-width: 46.01rem)").matches) setOpen(true);
+      input.focus();
+    }
+    else if (e.key === "Escape" && toc.classList.contains("open")) setOpen(false);
+  });
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; render(); }
+})();
+</script>
+<script>(function () {
+  var toc = document.getElementById("toc"), KEY = "rc-sheets:toc-offset";
+  if (!toc) return;
+  function scrolls() { return toc.scrollHeight > toc.clientHeight + 1 && getComputedStyle(toc).overflowY !== "visible"; }
+  toc.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".menu a");
+    if (!a || a.getAttribute("href").charAt(0) === "#") return;
+    try { sessionStorage.setItem(KEY, String(a.getBoundingClientRect().top - toc.getBoundingClientRect().top)); } catch (err) {}
+  });
+  var cur = toc.querySelector('.menu a[aria-current="page"]');
+  if (!cur || !scrolls()) return;
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+  var top = cur.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+  if (saved !== null && !isNaN(+saved)) toc.scrollTop += top - +saved;
+  else if (top < 0 || top > toc.clientHeight - 40) toc.scrollTop += top - toc.clientHeight / 3;
+})();</script>
+<script>(function () {
+  var btn = document.querySelector(".theme-btn:not(.font-btn)"), root = document.documentElement;
+  if (!btn) return;
+  function label() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    btn.setAttribute("aria-label", dark ? "מעבר לרקע בהיר" : "מעבר לרקע כהה");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  btn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", t);
+    try { localStorage.setItem("rc-sheets:theme", t); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>
+<script>(function () {
+  var btn = document.querySelector(".font-btn"), root = document.documentElement, names = ["רגיל", "גדול", "גדול מאוד"];
+  if (!btn) return;
+  function cur() { return +(root.getAttribute("data-font") || 0); }
+  function label() {
+    btn.setAttribute("aria-label", "גודל הטקסט: " + names[cur()] + ". לחיצה מחליפה");
+    btn.title = "גודל הטקסט: " + names[cur()];
+  }
+  btn.addEventListener("click", function () {
+    var f = (cur() + 1) % names.length;
+    if (f) root.setAttribute("data-font", f); else root.removeAttribute("data-font");
+    try { if (f) localStorage.setItem("rc-sheets:font", String(f)); else localStorage.removeItem("rc-sheets:font"); } catch (e) {}
+    label();
+  });
+  label();
+})();</script>
+<script>(function () {
+  var links = [].slice.call(document.querySelectorAll(".onpage a"));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var tick = false;
+  function mark() {
+    tick = false;
+    var cur = 0, line = innerHeight / 3;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) cur = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs.length - 1;
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(mark); } }, { passive: true });
+  addEventListener("resize", mark);
+  mark();
+})();</script>
+<script>(function () {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("../sw.js").catch(function () {});
+  });
+  var line = document.querySelector("[data-offline]");
+  if (line) navigator.serviceWorker.ready.then(function () { line.hidden = false; });
+})();</script>
+</body>
+</html>

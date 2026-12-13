@@ -19,6 +19,7 @@ import ascending_ac as AAC
 import thief_options as TO
 import house_rules as HR
 import npc_generator as NG
+import retainers as RET
 import settlement as ST
 import adventure_seeds as AS
 import dungeon_stock as DS
@@ -3435,6 +3436,99 @@ def wz_sections():
     ]
 
 
+# ---------------------------------------------------------------- additions: retainer generator (retainers.js)
+
+RT_PAGE, RT_TITLE = "ref/retainer-generator.html", "מחולל מלווים"
+RT_LEAD = ("בוחרים מקצוע ודרגה, והמחולל נותן מלווה שלם: שם, מין, גזע, גיל ומראה, אופי, תכונות, נקודות פגיעה, "
+           "דירוג שריון, גלגולי הצלה ויכולות לפי הדרגה, לחשים, שריון ונשק, שפות, מוראל, תגובה להצעה והשכר "
+           "שיבקש. הכרטיס מודפס, ואפשר לשמור מלווים ברשימה ולמלא בעזרתם את דף הדמות.")
+RT_JS = (HERE / "retainers.js").read_text(encoding="utf-8")
+RT_SPELLS = {"cleric": T.CLERIC_SPELLS, "mu": T.MU_SPELLS, "elf": T.ELF_SPELLS}
+RT_THAC0 = {"cleric": T.THAC0_CTD, "thief": T.THAC0_CTD, "mu": T.THAC0_MU}      # the rest: fighter column (p. 106)
+
+
+def rt_data():
+    wz = wz_data()
+    shop = {it[0]: it for g in wz["shop"][:3] for it in g["items"]}    # weapons, ammunition, armor
+    classes = []
+    for c in wz["classes"]:
+        k = c["key"]
+        top = len(WZ_XP[k]) if k in ("dwarf", "elf", "halfling", "mystic") else 36
+        for name, _w in RET.WEAPONS[k][0] + RET.WEAPONS[k][1]:          # every kit weapon is allowed to the class
+            assert shop[name][4][k] == 1, (k, name)
+        lv = range(1, top + 1)
+        classes.append({
+            "key": k, "he": RET.CLASS_HE[k], "name": c["name"], "file": c["file"], "aac": c["aac"], "page": c["page"],
+            "race": RET.RACE.get(k, "human"), "hd": c["hd"], "after9": RET.HP_AFTER_9[k], "max": top,
+            "prime": c["prime"], "need": c["need"], "xp": c["xp"], "armor": c["armor"], "langs": c["langs"],
+            "note": c["note"],
+            "xpTable": WZ_XP[k][:top] + ([None] if len(WZ_XP[k]) <= top else [WZ_XP[k][top]]),
+            "saves": [T.by_range(WZ_SAVES[k], n) for n in lv],
+            "thac0": [T.by_range(RT_THAC0.get(k, T.THAC0_FIGHTER), n) for n in lv],
+            "spells": [RT_SPELLS[k].get(n, []) for n in lv] if k in RT_SPELLS else None,
+            "main": RET.WEAPONS[k][0], "second": RET.WEAPONS[k][1], "secondChance": RET.SECOND[k],
+            "levelNotes": [[a, b, fix(rich(t))] for ck, a, b, t in RET.LEVEL_NOTES if ck == k],
+        })
+    turn_cols = []
+    for col in T.TURN_LEVELS:                                             # "9–10" -> [9, 10]
+        a, _, b = col.partition("–")
+        turn_cols.append([int(a), int(b or a)])
+    races = {k: {"he": he, "heights": [list(r) for r in CR.HEIGHTS[hi][1]], "max": mx}
+             for k, he, _w, _c, _hd, mx, hi in NG.RACES}
+    return {
+        "abilities": wz["abilities"], "short": wz["short"], "saveNames": wz["saveNames"], "classes": classes,
+        "shop": {n: [it[1], it[2], it[3]] for n, it in shop.items()},
+        "armor": RET.ARMOR, "shield": RET.SHIELD, "twoHanded": sorted(RET.TWO_HANDED),
+        "acOf": {it[0]: it[5] for it in wz["shop"][2]["items"]},
+        "thiefNames": T.THIEF_SKILL_NAMES, "thief": [T.THIEF_SKILLS[n] for n in range(1, 37)],
+        "mystic": [list(T.MYSTIC_TABLE[n][:5]) for n in range(1, 17)],
+        "turnUndead": T.TURN_UNDEAD, "turnCols": turn_cols, "turn": [T.TURN[u] for u in T.TURN_UNDEAD],
+        "muSpells": {str(n): [[s["he"], slug(s["en"])] for s in SP.MU[n]] for n in SP.MU},
+        "alignment": NG.ALIGNMENT, "races": races,
+        "ages": [{"he": he, "w": w, "years": y} for he, w, y in NG.AGES],
+        "names": NG.NAMES, "build": NG.BUILD, "hairColor": NG.HAIR_COLOR, "hairOld": NG.HAIR_OLD,
+        "hairStyle": NG.HAIR_STYLE, "beard": NG.BEARD, "eyes": NG.EYES, "face": NG.FACE, "marks": NG.MARKS,
+        "habits": NG.HABITS, "traits": NG.TRAITS, "wants": NG.WANTS, "fears": NG.FEARS,
+        "languages": CA.COMMON_LANGUAGES, "literacy": [[rr(a), b.strip()] for a, b in CR.LANGUAGES],
+        # Charisma Adjustment Table, p. 10: [low, high, reaction adjustment, retainers, morale]
+        "charisma": [rr(a) + [int(b.replace("−", "-")) if b != "אין" else 0, int(n), int(m)]
+                     for a, b, n, m in CR.CHARISMA],
+        "reaction": [rr(a) + [t] for a, t in NPC.REACTION],               # p. 132
+        "wage": RET.WAGE, "share": RET.SHARE, "bands": wz["bands"],
+    }
+
+
+def rt_sections():
+    data = json.dumps(rt_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    classes = "".join(f'<option value="{c["key"]}">{c["name"]}</option>' for c in CR.WIZARD_CLASSES)
+    controls = (
+        '<div class="npc-ctl">'
+        f'<label>מקצוע <select id="rt-class"><option value="">אקראי</option>{classes}</select></label>'
+        '<label>דרגה <input type="number" id="rt-level" min="1" max="36" value="1"></label>'
+        '<label>מין <select id="rt-sex"><option value="">אקראי</option><option value="m">זכר</option>'
+        '<option value="f">נקבה</option></select></label></div>'
+        '<div class="npc-ctl">'
+        '<label>כריזמת המעסיק <input type="number" id="rt-cha" min="3" max="18" placeholder="—"></label>'
+        '<label>דרגת המעסיק <input type="number" id="rt-emp" min="1" max="36" placeholder="—"></label></div>'
+        '<div class="npc-ctl"><button type="button" id="rt-new" class="primary">מלווה חדש</button>'
+        '<button type="button" id="rt-save">שמירה ברשימה</button>'
+        '<button type="button" id="rt-fill">מילוי דף הדמות</button>'
+        '<button type="button" id="rt-print">הדפסת הכרטיס</button></div>'
+        '<p class="note" id="rt-msg" aria-live="polite"></p>'
+        + note("כריזמת המעסיק – בשביל המוראל והתגובה להצעה; דרגת המעסיק – כדי לבדוק שהמלווה לא בדרגה גבוהה "
+               "מדי. שניהם לא חובה. <b>↻</b> ליד שורה מגלגל רק אותה. המלווה האחרון והרשימה נשמרים בדפדפן הזה."))
+    gen = controls + '<div id="rt-offer" aria-live="polite"></div>'
+    card = '<div id="rt-card"></div>'
+    saved = ('<ol id="rt-saved" class="npc-list"></ol>'
+             f"<script>window.RT_DATA={data};</script><script>{RT_JS}</script>")
+    source = (rules(RET.RULES)
+              + note(f'החוקים על מלווים – <a href="npcs.html">בדף הדמויות בלא שחקן</a>; הטבלאות של כל מקצוע '
+                     f'<a href="classes.html">בדפי המקצועות</a>; השמות והמראה מ<a href="{NPCGEN_PAGE[4:]}">'
+                     f'{NPCGEN_TITLE}</a>.'))
+    return [("gen", "המלווה", gen), ("card", "הכרטיס", card), ("saved", "הרשימה השמורה", saved),
+            ("source", "מאיפה זה בא", source)]
+
+
 # ---------------------------------------------------------------- additions: treasure roller (treasureroll.js)
 
 TROLL_PAGE, TROLL_TITLE = "ref/treasure-roller.html", "מגלגל אוצר"
@@ -4505,7 +4599,9 @@ def npc_sections():
                  + "<h3>טבלת תגובת המלווה</h3>"
                  + table([dice("2ק6"), "תגובת המלווה"], [[ltr(r), t] for r, t in N.REACTION], "rolltbl narrow")
                  + notes(N.REACTION_NOTES) + rules(N.RETAINER_RULES)
-                 + note('מספר המלווים והמוראל שלהם: <a href="creation.html#charisma">טבלת התאמות הכריזמה</a>.'))
+                 + note('מספר המלווים והמוראל שלהם: <a href="creation.html#charisma">טבלת התאמות הכריזמה</a>.')
+                 + note(f'תוספת שלנו: <a href="{RT_PAGE[4:]}">{RT_TITLE}</a> נותן מלווה שלם לפי מקצוע ודרגה, '
+                        'עם כרטיס להדפסה.'))
     def pay(v):
         return '<span class="nil">–</span>' if v is None else ltr(v)
     mercs = (rules(N.MERCENARY_RULES) + "<h3>טבלת שכירי החרב</h3>"
@@ -4994,6 +5090,19 @@ label.wz-check { display:flex; gap:.4rem; align-items:center; margin:.3rem 0; }
   html.wz-printing #card > h2 { display:none !important; }
   html.wz-printing .wz-card { border:0; padding:0; }
 }
+/* Retainer generator (retainers.js) */
+button.rt-re { font:inherit; font-size:.9rem; color:var(--muted); background:none; border:0; padding:0 .2rem;
+  cursor:pointer; vertical-align:baseline; }
+button.rt-re:hover, button.rt-re:focus-visible { color:var(--accent); }
+.wz-card header h3 button.rt-re { font-size:1rem; }
+ul.rt-notes { margin:.3rem 0; padding-inline-start:1.2rem; font-size:.92rem; }
+#rt-msg:empty { display:none; }
+#rt-offer p { margin:.3rem 0; }
+@media print {
+  html.rt-printing body > :not(.layout), html.rt-printing .layout > :not(main), html.rt-printing main > :not(#card),
+  html.rt-printing #card > h2, button.rt-re { display:none !important; }
+  html.rt-printing .wz-card { border:0; padding:0; }
+}
 /* House rules (houserules.js) */
 .hr-list { list-style:none; margin:.3rem 0 .6rem; padding:0; columns:2 16rem; }
 .hr-list li { display:flex; gap:.5rem; align-items:center; padding:.15rem 0; break-inside:avoid; }
@@ -5198,7 +5307,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
          (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE), (DG_PAGE, DG_TITLE),
-         (SH_PAGE, SH_TITLE),
+         (SH_PAGE, SH_TITLE), (RT_PAGE, RT_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -5646,6 +5755,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
               "שם · מראה · סימן היכר · הרגל · סוד · שמועה · רשימה שמורה", "מחולל")
     settle = (SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", SETTLE_LEAD,
               "גודל · מים וחומות · שלטון ושליט · מקומות · עסקים · דב״שים · שמועות · רשימה שמורה", "מחולל")
+    rtgen = (RT_PAGE, RT_TITLE, "Retainer Generator", RT_LEAD,
+             "מקצוע ודרגה · תכונות ונק״פ · הצלות ויכולות · לחשים · שריון ונשק · מוראל · תגובה ושכר · כרטיס", "מחולל")
     advgen = (AG_PAGE, AG_TITLE, "Adventure Seed Generator", AG_LEAD,
               "עלילה · אתר · מפלצות מיוחדות · מפה · טבלת משוטטים · פטרון · שכר · טוויסט", "מחולל")
     dgen = (DG_PAGE, DG_TITLE, "Dungeon Stocker", DG_LEAD,
@@ -5689,7 +5800,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, settle, shopgen, advgen, dgen, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, rtgen, settle, shopgen, advgen, dgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -5810,6 +5921,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((AG_PAGE, AG_TITLE, "Adventure Seed Generator", EXTRAS, AG_LEAD, advgen_sections()))
     pages.append((DG_PAGE, DG_TITLE, "Dungeon Stocker", EXTRAS, DG_LEAD, dg_sections()))
     pages.append((SH_PAGE, SH_TITLE, "Shops and Taverns", EXTRAS, SH_LEAD, shop_sections()))
+    pages.append((RT_PAGE, RT_TITLE, "Retainer Generator", EXTRAS, RT_LEAD, rt_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))
     pages.append((WZ_PAGE, WZ_TITLE, "Character Creation Wizard", EXTRAS, WZ_LEAD, wz_sections()))
     pages.append((TROLL_PAGE, TROLL_TITLE, "Treasure Roller", EXTRAS, TROLL_LEAD, troll_sections()))

@@ -17,7 +17,7 @@ specialists, 12 strongholds and dominions (building strongholds), 13 DM procedur
 (additions, not from the book): the ascending armor class page, making the thief stronger and the adventure modules. Anything the group adds that
 is not in the Rules Cyclopedia goes there; its pages use the eyebrow `reference.EXTRAS`, which also switches the
 footer to say the page is an addition. Below it, the "רשומונים" folder (`reference.GAZETTEERS`, closed unless a Gazetteer page is shown) holds the Gazetteer summaries, each labelled with its number ("GAZ1 · …", from `reference.GAZ_LIST`), whose eyebrow is "רשומונים · GAZn"; the home page has a section of the same name. On phones the menu folds under "תוכן העניינים".
-The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC generator,
+The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open only on a tool page; its heading is `reference.TOOLS_HEAD`) holds the calendar, the encounter and treasure rollers, NPC and retainer generators,
 monster cards, referee screen, turn tracker, and the army and dominion sheets. Tools are listed only in their tools
 folder, not under their chapter (the owner's choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
@@ -172,6 +172,19 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   stock chances (45/65/85/97%, half for items of 50 gp or more) and counts, price levels (90-150%), the haggling
   roll, names, curios, tavern qualities (×½ to ×5), features, events, dishes, staff, patron and applicant counts
   (30% of applicants with a class). Saved under `rc-sheets:shops`.
+- `ref/retainer-generator.html` (addition, tables in `data/retainers.py`, script `retainers.js`, data from
+  `reference.rt_data()`): choose a class (or random) and a level, optionally the employer's Charisma and level, and
+  it makes a whole retainer: name, sex, age and looks, a trait, habit, want and fear (the NPC generator's tables),
+  alignment 1d6 (p. 155), abilities 3d6 in order (p. 6), hit points by level (p. 7), AC, THAC0, saves, XP for the
+  level and the XP adjustment, thief skills, mystic table, turning undead, spells per day and a rolled spell book,
+  class abilities by level, armor and one or two weapons (the hiring bonus, p. 132), languages, morale by the
+  employer's Charisma (p. 10) and the offer rolled on the Retainer Reaction Table (p. 132). It warns when the level
+  is above half the employer's (p. 132). A printable card like the character wizard's, a saved list, and "fill the
+  character sheet" (the same keys the wizard writes). Saved under `rc-sheets:retainer-generator`.
+  Interpretations: a score below the class minimum is rolled again; the spell book has at least what the teacher
+  gives (p. 43) and at least as many spells of each level as can be memorised; demihumans stop at their last level
+  (no attack ranks). Ours: the kits, the wage asked (1d6: 15/20/30 gp a month per level; the RC has no retainer
+  wages) and the share of treasure asked.
 - `ref/treasure-roller.html` (addition, script `treasureroll.js`, data from `reference.troll_data()` built from
   `data/treasure.py` and `data/magic_items.py`): pick a treasure type A–V and it rolls every column of the
   Treasure Types Table (p. 225; lair coins in thousands, carried types per bearer, with a bearer count), gem values
