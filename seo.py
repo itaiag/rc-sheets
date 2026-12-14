@@ -1,16 +1,17 @@
-"""Search engines and visitor counts.
+"""Keeping search engines out, link previews and visitor counts.
 
-head() gives every page its canonical address, Open Graph tags (the preview card when a link is shared in
-WhatsApp, Facebook, Discord …) and, on the home page, structured data naming the site. finish() (called by
-make_sheets.main() before the service worker is written) fills the same tags into the printable sheets, which are
-built without knowing their own file name, and writes sitemap.xml. No robots.txt: crawlers read it only at the
-host root (itaiag.github.io/robots.txt), never in /rc-sheets/, so the sitemap is submitted in Search Console.
+The owner does not want the site in search engines (copyright worries), so head() gives every page
+<meta name="robots" content="noindex, nofollow">, and there is no canonical link, structured data or sitemap.
+(A robots.txt would not help: crawlers read it only at the host root, itaiag.github.io/robots.txt, and a page
+blocked there can't be crawled, so its noindex is never seen.) head() also gives the Open Graph tags (the preview
+card when a link is shared in WhatsApp, Discord …). finish() (called by make_sheets.main() before the service
+worker is written) fills the same tags into the printable sheets, which are built without knowing their own file
+name.
 
 Analytics are off until an ID is set below: GA_ID for Google Analytics 4 ("G-…"), GSC_TOKEN for the Google Search
 Console meta tag (the "content" of <meta name="google-site-verification">).
 """
 import html
-import json
 import re
 from pathlib import Path
 
@@ -51,7 +52,7 @@ def analytics():
 def head(path, title, description):
     """The <head> tags for one page. path is from the site root ("index.html", "ref/monsters.html")."""
     t, d, u = html.escape(title), html.escape(plain(description)), url(path)
-    out = [f'<link rel="canonical" href="{u}">',
+    out = ['<meta name="robots" content="noindex, nofollow">',
            '<meta property="og:type" content="website">',
            f'<meta property="og:site_name" content="{NAME}">',
            '<meta property="og:locale" content="he_IL">',
@@ -63,10 +64,6 @@ def head(path, title, description):
     if path == "index.html":
         if GSC_TOKEN:
             out.append(f'<meta name="google-site-verification" content="{GSC_TOKEN}">')
-        data = {"@context": "https://schema.org", "@type": "WebSite", "name": NAME,
-                "alternateName": ["Rules Cyclopedia בעברית", "D&D Rules Cyclopedia Hebrew"],
-                "url": SITE, "inLanguage": "he"}
-        out.append('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>")
     a = analytics()
     if a:
         out.append(a)
@@ -79,8 +76,8 @@ def pages():
 
 
 def finish(rows):
-    """rows: (path from root, name, English, description, …) of the sheets, as on the home page; a row of two is
-    an ascending AC copy (path, class name)."""
+    """Fill the tags into the sheets. rows: (path from root, name, English, description, …) of the sheets, as on
+    the home page; a row of two is an ascending AC copy (path, class name)."""
     info = {}
     for r in rows:
         if len(r) == 2:
@@ -98,9 +95,3 @@ def finish(rows):
         desc = info.get(path) or f"{title.split(' · ')[0]}: דף להדפסה (A4) לאוגדן הכללים, חוקי המבוכים והדרקונים בעברית."
         tags = f'<meta name="description" content="{html.escape(plain(desc))}">\n' + head(path, html.unescape(title), desc)
         f.write_text(text.replace(MARK, tags), encoding="utf-8", newline="\n")
-    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sitemap += [f"  <url><loc>{url(p)}</loc></url>" for p in pages()]
-    sitemap.append("</urlset>")
-    (HERE / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote sitemap.xml ({len(pages())} pages)")

@@ -66,16 +66,20 @@ PNGs are committed. The same icon is the browser tab's favicon.
 
 ## Search engines and analytics
 
-`seo.py` gives every page a canonical address, a description, Open Graph tags (the preview card when a link is
-shared in WhatsApp, Discord and the like, with the site icon) and, on the home page, schema.org `WebSite` data. The
-sheets are built by `make_sheets.document()` without their file name, so it leaves `<!--seo-->` in their `<head>`
-and `seo.finish()` fills it in, with the home page row's description. `seo.finish()` also writes `sitemap.xml` (every
-page). There is no `robots.txt`: crawlers read it only at `itaiag.github.io/robots.txt`, never under `/rc-sheets/`,
-so the sitemap is submitted in Google Search Console instead.
+The site is kept out of search engines on purpose (the owner's choice, for copyright reasons): `seo.py` gives every
+page `<meta name="robots" content="noindex, nofollow">`, and there is no sitemap, canonical link or structured data.
+A `robots.txt` would not help: crawlers read it only at `itaiag.github.io/robots.txt`, never under `/rc-sheets/`,
+and a page blocked from crawling is never seen to carry its noindex. Pages Google indexed earlier drop out when it
+next crawls them; Search Console's Removals tool hides them sooner.
+
+`seo.py` still gives every page a description and Open Graph tags (the preview card when a link is shared in
+WhatsApp, Discord and the like, with the site icon). The sheets are built by `make_sheets.document()` without their
+file name, so it leaves `<!--seo-->` in their `<head>` and `seo.finish()` fills it in, with the home page row's
+description.
 
 Analytics are off until IDs are set in `seo.py`: `GA_ID` (Google Analytics 4, `G-…`) adds the tag to every page,
 counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN` adds Search Console's
-`google-site-verification` meta tag to the home page.
+`google-site-verification` meta tag to the home page (kept so the site stays verified for the Removals tool).
 
 ## Pages
 
@@ -986,7 +990,7 @@ and "ניקוי הדף" clears it.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
   the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
   `icons/*.png`.
-- `seo.py` writes the canonical, description and Open Graph tags, the optional analytics tag and `sitemap.xml`.
+- `seo.py` writes the noindex, description and Open Graph tags and the optional analytics tag.
 - `data/tables.py` holds XP, hit dice, THAC0, saving throws, spells per day, turn undead and thief abilities,
   transcribed from the book (page numbers in the comments).
 - `data/war_machine.py` holds the War Machine (pp. 117-122); the tables the army sheet uses stay in `rulers.py`.

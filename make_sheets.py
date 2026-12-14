@@ -1088,7 +1088,7 @@ def main():
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in SCR.write_pages(OUT, document)]
     rulers += [("sheets/" + r[0],) + tuple(r[1:]) for r in TT.write_page(OUT, document)]
     REF.write_pages(links, rulers, aac_links)
-    seo.finish(links + rulers + aac_links)  # the sheets' tags and sitemap.xml
+    seo.finish(links + rulers + aac_links)  # the sheets' tags (noindex, link previews)
     offline.write_worker()  # last: it hashes every page written above
 
 
