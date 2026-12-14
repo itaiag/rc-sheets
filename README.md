@@ -98,7 +98,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   - **הילולה (carousing, Shadowdark pp. 91-93)**: seven events (30-1,800 gp, bonus +0 to +6), 1d8 + bonus on the
     outcome table. Our changes and interpretations: XP is a share of the cost each character paid (Shadowdark's flat
     2/3/4/5/6 XP become 50/75/100/125/150%, rounded down), because Shadowdark needs only 10 × level XP per level and
-    the RC gives 1 XP per gp; this keeps the ratio to treasure XP with or without the tenth rule. Each participant
+    the RC gives 1 XP per gp. With the tenth rule on, the carousing XP is divided by 10 too (5-15% of the cost; the cost stays), so carousing is worth the same against the level table either way and cannot buy a level. Each participant
     pays the full cost from their own money ("each participant pitches in" read that way). It is an explicit exception
     to "treasure already awarded gives no XP". One carousing between adventures, in a safe place; the RC maximum rate
     (p. 129, one level at a time) applies. Smallest settlement per event (ours, from the event wording and the p. 257
