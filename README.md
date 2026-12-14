@@ -93,8 +93,8 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   are greyed, can be hidden, and are left out of print. Saved under `rc-sheets:house-rules`; "העתקת קישור" copies a
   link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
   only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
-  Two proposed rules (`PROPOSED`, not yet approved by the referee; their checkboxes start off and are marked "הצעה")
-  are ours, translated from Shadowdark RPG (The Arcane Library), not from the RC or the referee:
+  Two rules are translated from Shadowdark RPG (The Arcane Library), not from the RC or the referee's document.
+  (A rule listed in `PROPOSED` starts off and is marked "הצעה"; the set is empty now.)
   - **הילולה (carousing, Shadowdark pp. 91-93)**: seven events (30-1,800 gp, bonus +0 to +6), 1d8 + bonus on the
     outcome table. Our changes and interpretations: XP is a share of the cost each character paid (Shadowdark's flat
     2/3/4/5/6 XP become 50/75/100/125/150%, rounded down), because Shadowdark needs only 10 × level XP per level and

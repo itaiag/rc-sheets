@@ -375,4 +375,4 @@ RULES = [
 ]
 
 # Rules not yet approved by the referee: shown with their checkbox off until someone turns them on.
-PROPOSED = {"carousing", "luck"}
+PROPOSED = set()
