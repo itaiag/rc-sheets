@@ -6,7 +6,7 @@
     python tools/book.py image he 117 [zoom]                    # render to tools/out/he-117.png, then look at it
 
 `he` = אוגדן-הכללים.pdf (Hebrew edition), `en` = Rules-Cyclopedia.pdf (TSR 1071), `gaz1` … `gaz14` = the
-Gazetteers in the owner's Drive folder (see GAZ_DIR; GAZ10 is missing).
+Gazetteers in the owner's Drive folder (see GAZ_DIR). GAZ10 has no text layer at all: render it.
 Page arguments are 0-based PDF indexes. In the Hebrew PDF the index equals the printed page number
 (index 141 shows "141" in the footer); check the footer on the rendered image when it matters.
 

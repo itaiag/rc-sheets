@@ -344,7 +344,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ10's ten adventures, the Temple of Oenkmar with no level and the others as the book words them (low, low to mid, mid, high; shown as "נמוכות", "בינוניות", "גבוהות"); GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -544,6 +544,32 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   below 10; yards are metres; the galley's two speeds (oars or sail) as printed; "1d1" is 1d10; the Silver Purge keeps
   our date and the book's is given; Hamilvar (not Harnilvar) Kasan; the adventures' level groups are the RC's sets (the
   Harbor Inhabitants Basic or Expert); the sailing hexes stay 50 miles (80 km).
+- `ref/orcs-of-thar.html` (addition, data in `data/gaz_thar.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ10 *The Orcs of Thar* (TSR 9241, Bruce Heard, 1988), the Players' Guide (with Thar's Manual of Good
+  Conduct) and the DM's Booklet, built like the other Gazetteer pages (the PDF has no text layer: it was read with
+  OCR only to find things, and text, numbers and tables were read from the page images). In full: the ten tribes with
+  their upper and lower lands, life, armies and hordes; humanoid player characters (ability limits and modifiers,
+  natural AC, the experience table per race with titles, new creatures), looks (sizes, breeds, the d% physical
+  details), Command and the racial tolerance table, the 51 skills and languages, tribal standing and the minor
+  hordes, names and forms of address, oversized weapons, patchwork armor and its failure, the legacy; Thar's code of
+  conduct; the shamans and wokani (apprenticeship, the personal sacrifice table, the extra XP, the patrons and their
+  gifts); Oenkmar with its coins and the 32-area street key; the NPCs' stat lines; running hordes (growth, food,
+  starvation), war machines and the siege weapons table, experience for raids, new hordes, land and building, the
+  demi-races, the age table, the Path of the Conqueror; the temple key (areas 33-45) and the tlachtli ball game with
+  the other team. Condensed: the legend, the land, the DM's true history and the timeline, the ORCWARS! board game
+  (it needs the box's map and counters), the campaign advice and the ten adventures. DM-only parts are marked
+  "למנחה"; the book's "wicca" is the RC's wokan, "ווקאני". Differences: Ogremoor founded "AC 1269" (PG) or 1269 BC
+  (timeline); the book's troop class names (BR 95 Average, 45 Poor, 110 and 125 Good, 145 Excellent) against the RC's
+  bands (Oenkmar's BR 95 is "Good", as in the RC); natural AC against the RC's monster AC (the book explains it); the
+  reference to tribal standing on p. 38 (p. 39); the Urgath Command example's −7 that does not give 9; the Gnarsht
+  raid example leaving out the treasure; "Hogobland"; Gambling on Charisma (RC Wisdom) and the common orc's
+  "Endurance (In)"; 1701 BC listed after 1700 BC and the timeline running to AC 1200 (X10); Xoteczuma female and male,
+  a hobgoblin and a goblin, and her wokan level above her own; HG and HO for hobgoblin; the map sheet's typical good
+  war machine (three light ballistae at 54 hull points, not the rule's weapons); the siege weapons from the Master
+  Players' Book against the RC's siege table (the heavy ram has 30 hull points, the RC's ram 50). Interpretations:
+  wicca = the RC's ווקאני; the shaman's chance to learn a new spell is a d100 roll (the book names no die); the
+  book's troop class names are kept, the BR decides; siege ranges are converted with the RC's feet × 0.3; the adventures' levels are given as the book
+  words them; the "Expert Mastery" of the NPCs is the RC's Expert level of weapon mastery.
 - `ref/darokin.html` (addition, data in `data/gaz_darokin.py`): **not from the RC**. A Hebrew summary of the
   Gazetteer GAZ11 *The Republic of Darokin* (TSR 9250, Scott Haring and William W. Connors, 1989), the DM's Book and
   the Player's Book, built like the other Gazetteer pages (the PDF's text layer is garbled, so text, numbers and
@@ -1015,7 +1041,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py` and `data/gaz_darokin.py` hold the GAZ1 to GAZ11 summaries (GAZ10 is missing) in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py` `data/gaz_thar.py` and `data/gaz_darokin.py` hold the GAZ1 to GAZ11 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

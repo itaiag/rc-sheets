@@ -50,6 +50,7 @@ import gaz_rockhome as GR
 import gaz_northern as GN
 import gaz_shires as GS
 import gaz_minrothad as GM
+import gaz_thar as GT
 import gaz_darokin as GD
 import adnd as AD
 import campaign as CA
@@ -1527,6 +1528,7 @@ def world_sections():
         f'על המרחבים הצפוניים (GAZ7) – <a href="northern-reaches.html">{GN_TITLE}</a>; '
         f'על חמשת המחוזות (GAZ8) – <a href="five-shires.html">{GS_TITLE}</a>; '
         f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>; '
+        f'על האדמות השבורות ושבטי האורקים (GAZ10) – <a href="orcs-of-thar.html">{GT_TITLE}</a>; '
         f'על דרוקין (GAZ11) – <a href="darokin.html">{GD_TITLE}</a>.'))
 
 
@@ -1796,6 +1798,43 @@ def gm_sections():
 
 def gm_rows():
     return prose_rows(GM.SECTIONS, GM_PAGE, GM_TITLE)
+
+
+GT_PAGE, GT_TITLE = "ref/orcs-of-thar.html", "האורקים של ת'אר"
+GT_LINKS = ProseLinks(calendar="calendar.html", world="world.html#the-broken-lands", adventures="adventures.html",
+                      war="war-machine.html", skills="skills.html", equipment="equipment.html", creation="creation.html",
+                      mastery="mastery.html", siege="siege.html", strongholds="strongholds.html",
+                      dominion="strongholds.html", glantri="glantri.html", alfheim="alfheim.html",
+                      darokin="darokin.html", rockhome="rockhome.html#adventures",
+                      nosferatu="karameikos.html#nosferatu", spellcasters="monster-variants.html#spellcasters",
+                      **{"dominion-growth": "../sheets/dominion.html", "immortality-paths": "experience.html#immortality",
+                         "humanoid-levels": "#humanoid-levels", "war-machines": "#war-machines",
+                         "oenkmar-areas": "#oenkmar-areas"},
+                      **{"skill-" + k: "skills.html#skill-" + k for k in (
+                          "alertness", "animal-training", "artillery", "blind-shooting", "bravery", "caving", "craft",
+                          "endurance", "fire-building", "gambling", "healing", "intimidation", "knowledge", "mapping",
+                          "muscle", "mysticism", "signaling", "snares", "stealth", "storytelling", "survival",
+                          "tracking")},
+                      **{k: "#" + k for k in (
+                          "about", "legend", "land", "tribes", "heroes", "looks", "command", "skills-h", "standing",
+                          "gear", "manual", "truth", "history", "shamans", "oenkmar", "orcwars", "npcs", "campaign",
+                          "temple", "immortality", "tlachtli")})
+
+
+def gt_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GT_LINKS
+    try:
+        return prose_sections(GT.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ10, <span lang=\"en\" dir=\"ltr\">The Orcs of "
+            "Thar</span> (TSR 9241, Bruce Heard, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; מספרי העמודים בקוד "
+            "הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gt_rows():
+    return prose_rows(GT.SECTIONS, GT_PAGE, GT_TITLE)
 
 
 GD_PAGE, GD_TITLE = "ref/darokin.html", "רפובליקת דרוקין"
@@ -5326,7 +5365,8 @@ TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים ל
 # (page, title, GAZ number); the number leads the menu label and the page eyebrow.
 GAZ_LIST = [(GK_PAGE, GK_TITLE, 1), (GY_PAGE, GY_TITLE, 2), (GL_PAGE, GL_TITLE, 3), (GI_PAGE, GI_TITLE, 4),
             (GA_PAGE, GA_TITLE, 5), (GR_PAGE, GR_TITLE, 6), (GN_PAGE, GN_TITLE, 7), (GS_PAGE, GS_TITLE, 8),
-            (GM_PAGE, GM_TITLE, 9), (GD_PAGE, GD_TITLE, 11)]
+            (GM_PAGE, GM_TITLE, 9), (GT_PAGE, GT_TITLE, 10),
+            (GD_PAGE, GD_TITLE, 11)]
 GAZ_HEAD = "רשומונים"
 
 
@@ -5616,6 +5656,7 @@ def search_index(pages, extra):
     rows += gn_rows()
     rows += gs_rows()
     rows += gm_rows()
+    rows += gt_rows()
     rows += gd_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
@@ -5864,6 +5905,10 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GM.LEAD,
                  "מדריך להרפתקן · לוח השנה · הגזעים · הגילדות · האמת · השודדים המורשים · נסיכי־הסוחר · "
                  "סחר הגילדות · מסחר ספקולטיבי · שיט · סודות האלפים · ערים · אישים · הרפתקאות", "דף אחד"),
+                (GT_PAGE, GT_TITLE, "GAZ10 The Orcs of Thar", GT.LEAD,
+                 "האגדה · עשרת השבטים · דמויות של דמויי אנוש · מראה · פיקוד · מיומנויות · החיים בשבט · ציוד · "
+                 "המדריך להתנהגות טובה · האמת · היסטוריה · שאמאנים · אונקמר · מלחמות האורקים · דמויות · מערכה · "
+                 "הרפתקאות", "דף אחד"),
                 (GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GD.LEAD,
                  "מה כולם יודעים · היסטוריה · השלטון · הצבא · החוק · הכלכלה · החברה · ערים ומבצרים · מקומות · "
                  "דמויות מדרוקין · סוחרי דרוקין · סחר בשיירות · על הדרך · הרפתקאות · דמויות לדוגמה", "דף אחד")])),
@@ -5945,6 +5990,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GN_PAGE, GN_TITLE, "GAZ7 The Northern Reaches", GAZ_HEAD, GN.LEAD, gn_sections()))
     pages.append((GS_PAGE, GS_TITLE, "GAZ8 The Five Shires", GAZ_HEAD, GS.LEAD, gs_sections()))
     pages.append((GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GAZ_HEAD, GM.LEAD, gm_sections()))
+    pages.append((GT_PAGE, GT_TITLE, "GAZ10 The Orcs of Thar", GAZ_HEAD, GT.LEAD, gt_sections()))
     pages.append((GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GAZ_HEAD, GD.LEAD, gd_sections()))
     for p in pages:
         if p[0] in GAZ_EYEBROW:  # "רשומונים · GAZ1"
