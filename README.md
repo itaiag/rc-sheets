@@ -192,7 +192,8 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   (30% of applicants with a class). Saved under `rc-sheets:shops`.
 - `ref/retainer-generator.html` (addition, tables in `data/retainers.py`, script `retainers.js`, data from
   `reference.rt_data()`): choose a class (or random) and a level, optionally the employer's Charisma and level, and
-  it makes a whole retainer: name, sex, age and looks, a trait, habit, want and fear (the NPC generator's tables),
+  it makes a whole retainer: name, sex, age (the NPC generator's age bands, weighted by level: `AGE_WEIGHTS`,
+  ours; mostly young at levels 1-2, old only from level 10) and looks, a trait, habit, want and fear (the NPC generator's tables),
   alignment 1d6 (p. 155), abilities 3d6 in order (p. 6), hit points by level (p. 7), AC, THAC0, saves, XP for the
   level and the XP adjustment, thief skills, mystic table, turning undead, spells per day and a rolled spell book,
   class abilities by level, armor and one or two weapons (the hiring bonus, p. 132), languages, morale by the

@@ -3479,6 +3479,8 @@ def rt_data():
         turn_cols.append([int(a), int(b or a)])
     races = {k: {"he": he, "heights": [list(r) for r in CR.HEIGHTS[hi][1]], "max": mx}
              for k, he, _w, _c, _hd, mx, hi in NG.RACES}
+    assert all(len(w) == len(NG.AGES) for _a, _b, w in RET.AGE_WEIGHTS)
+    assert [a for a, _b, _w in RET.AGE_WEIGHTS] == [1] + [b + 1 for _a, b, _w in RET.AGE_WEIGHTS[:-1]]
     return {
         "abilities": wz["abilities"], "short": wz["short"], "saveNames": wz["saveNames"], "classes": classes,
         "shop": {n: [it[1], it[2], it[3]] for n, it in shop.items()},
@@ -3490,6 +3492,7 @@ def rt_data():
         "muSpells": {str(n): [[s["he"], slug(s["en"])] for s in SP.MU[n]] for n in SP.MU},
         "alignment": NG.ALIGNMENT, "races": races,
         "ages": [{"he": he, "w": w, "years": y} for he, w, y in NG.AGES],
+        "ageWeights": [[a, b, w] for a, b, w in RET.AGE_WEIGHTS],
         "names": NG.NAMES, "build": NG.BUILD, "hairColor": NG.HAIR_COLOR, "hairOld": NG.HAIR_OLD,
         "hairStyle": NG.HAIR_STYLE, "beard": NG.BEARD, "eyes": NG.EYES, "face": NG.FACE, "marks": NG.MARKS,
         "habits": NG.HABITS, "traits": NG.TRAITS, "wants": NG.WANTS, "fears": NG.FEARS,

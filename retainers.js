@@ -72,7 +72,8 @@
     },
     align(r) { r.align = band(D.alignment, die(6))[2]; },              // p. 155
     look(r) {
-      const R = D.races[r.race], a = weighted(D.ages.map((x) => [x, x.w])), y = a.years[r.race];
+      const R = D.races[r.race], aw = band(D.ageWeights, r.level)[2];   // by level (ours)
+      const a = weighted(D.ages.map((x, i) => [x, aw[i]])), y = a.years[r.race];
       r.ageBand = a.he;
       r.years = y[0] + die(y[1] - y[0] + 1) - 1;
       const maxAge = R.max[0] + roll(R.max[1], R.max[2]);              // p. 143
