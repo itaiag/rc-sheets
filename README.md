@@ -344,7 +344,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ10's ten adventures, the Temple of Oenkmar with no level and the others as the book words them (low, low to mid, mid, high; shown as "נמוכות", "בינוניות", "גבוהות"); GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ10's ten adventures, the Temple of Oenkmar with no level and the others as the book words them (low, low to mid, mid, high; shown as "נמוכות", "בינוניות", "גבוהות"); GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges; GAZ12's three adventures (only "Box of Rain" gives levels, 1-3) and its nineteen untitled adventure ideas, one row each with the book's group heading (Basic, Expert, Companion, Masters, Other Gazetteers) as the English title and the group's level range), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -598,6 +598,28 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   hundredweight is 100 cn; Akesoli's tea −2 and salt +3; Soderfjord's class is the referee's; a lone "tea" or "coffee"
   in the supply table is the tea, coffee and tobacco row; Kelven is Kelvin; the cord is of 12-inch logs; mishaps are
   the referee's to invent.
+- `ref/ethengar.html` (addition, data in `data/gaz_ethengar.py`): **not from the RC**. A Hebrew summary of the
+  Gazetteer GAZ12 *The Golden Khan of Ethengar* (TSR 9246, Jim Bambra, 1989), the Players' Guide, the DM's Guide and
+  the map and poster sheets, built like the other Gazetteer pages (the PDF's text layer is garbled, so text, numbers
+  and tables were read from the page images). In full: character creation steps, the horse warrior, bratak and
+  hakomon, the five new cleric spells, the shaman (illness table, spirit guides, advantages, experience and spell
+  table, spell lists, all 24 new shaman spells and the Fate table), the tribe roll, clan standing and its
+  modifiers, starting gear, weapons, the lasso, the 63 skills with their abilities, training backgrounds, the calendar
+  (months, seasons, sky omens, the holidays), the NPCs' stat lines, the hordes in the War Machine (with the Envelop
+  column for Ethengars) and BATTLESYSTEM, the spirits' stat blocks, the animals and horses, the clan events table, the
+  adventures' stat lines, and from the poster the tribal arrows (the scan cuts the sheet, so some values are missing),
+  the humanoid raiders' armour and the ogre-sized weapons. Condensed: what everyone knows, lifestyle and the yurt,
+  history, geography, politics and secrets, steppe life, the Golden Court's areas, the humanoids, the Spirit World,
+  campaigning, the three adventures and the adventure ideas. DM-only parts are marked "למנחה". Differences: the
+  Ethengar seasons a month later than our calendar, and holidays missing there (the Day of the Golden Khan, the Great
+  Horse Fair, the court's moves); Gambling on Charisma; no lasso for the Honored clan's gear; six families against
+  1d12; the GAZ10 timeline for Akkila Khan and Loark; the Kaeruts' allies (PG p. 21 against DM p. 11); Jaku's page;
+  "Non-Humans of the Steppes"; Tenakki, who is not among the NPCs; the greater spirit's Hit Dice against its arrow
+  table; the evil spirit's flying speed; "Marriage" missing from the clan events table; Batu Khan and the Sliktors;
+  protection from fire and cone of cold, which are not RC spells. Interpretations: the shaman's and hakomon's hit
+  points as printed ("9d4+1 maximum"); the Fate table on 1d10; animal language once a day per four levels, rounded up;
+  the Ethengars' tactics results as the first value of each pair, like the RC's table; the Taijit warriors' damage as
+  printed; the hakomon Ckartai at level 12; the light and flame arrows' missing values left blank.
 
 | Class | Pages |
 |---|---|
@@ -1045,7 +1067,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py` `data/gaz_thar.py` and `data/gaz_darokin.py` hold the GAZ1 to GAZ11 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py`, `data/gaz_thar.py`, `data/gaz_darokin.py` and `data/gaz_ethengar.py` hold the GAZ1 to GAZ12 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

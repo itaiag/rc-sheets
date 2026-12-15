@@ -52,6 +52,7 @@ import gaz_shires as GS
 import gaz_minrothad as GM
 import gaz_thar as GT
 import gaz_darokin as GD
+import gaz_ethengar as GE
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1555,7 +1556,8 @@ def world_sections():
         f'על חמשת המחוזות (GAZ8) – <a href="five-shires.html">{GS_TITLE}</a>; '
         f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>; '
         f'על האדמות השבורות ושבטי האורקים (GAZ10) – <a href="orcs-of-thar.html">{GT_TITLE}</a>; '
-        f'על דרוקין (GAZ11) – <a href="darokin.html">{GD_TITLE}</a>.'))
+        f'על דרוקין (GAZ11) – <a href="darokin.html">{GD_TITLE}</a>; '
+        f'על חאנויות אתנגר (GAZ12) – <a href="ethengar.html">{GE_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1889,6 +1891,50 @@ def gd_sections():
 
 def gd_rows():
     return prose_rows(GD.SECTIONS, GD_PAGE, GD_TITLE)
+
+
+GE_PAGE, GE_TITLE = "ref/ethengar.html", "החאן המוזהב של אתנגר"
+GE_LINKS = ProseLinks(calendar="calendar.html", world="world.html#the-ethengar-khanates", adventures="adventures.html",
+                      war="war-machine.html", skills="skills.html", creation="creation.html", combat="combat.html",
+                      mastery="mastery.html", siege="siege.html", planes="planes.html", turn="cleric.html#turn",
+                      ylaruam="ylaruam.html", glantri="glantri.html", rockhome="rockhome.html",
+                      northern="northern-reaches.html", darokin="darokin.html", thar="orcs-of-thar.html",
+                      renew="#sp-renew", feast="#sp-feast", lie="#sp-detect-lie",
+                      **{"detect-lie": "#sp-detect-lie", "wind-blast": "#sp-wind-blast",
+                         "command-word": "#sp-command-word", "summon-lesser": "#sp-summon-lesser"},
+                      **{"skill-" + k: "skills.html#skill-" + k for k in (
+                          "alertness", "bargaining", "danger-sense", "deceiving", "detect-deception", "disguise",
+                          "endurance", "escape", "gambling", "law-and-justice", "leadership", "mountaineering",
+                          "muscle", "mysticism", "nature-lore", "navigation", "persuasion", "quick-draw", "riding",
+                          "storytelling", "survival", "tracking", "wrestling")},
+                      **{k: "#" + k for k in (
+                          "about", "knows", "tribes", "status", "start-gear", "tablets", "eskills", "training", "names",
+                          "shaman", "politics", "humanoids", "spirit-world", "horses", "campaign", "e-calendar",
+                          "welcome", "box-of-rain", "service", "ideas", "keen-eyesight", "keen-hearing",
+                          "murkit", "bortak", "kaerut", "kiyat", "taijit", "uighur", "yakka", "yugatai")},
+                      **{k: "#" + k for k in [b[1] for _, _, bs in GE.SECTIONS for b in bs
+                                               if isinstance(b, tuple) and b[0] == "h3"
+                                               and b[1].startswith("sp-")]},
+                      **{"es-" + k: "#es-" + k for k in (
+                          "deceive", "detect-deception", "disguise", "equestrian", "falconry", "fighting-instinct",
+                          "gain-trust", "grovel", "honor", "mysticism", "outdoor-stealth", "read-write", "sigil-lore",
+                          "spirit-lore", "storyteller", "terrorize")})
+
+
+def ge_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GE_LINKS
+    try:
+        return prose_sections(GE.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ12, <span lang=\"en\" dir=\"ltr\">The Golden Khan of "
+            "Ethengar</span> (TSR 9246, Jim Bambra, 1989). הטבלאות והחוקים מתורגמים, השאר מקוצר; מספרי העמודים "
+            "בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def ge_rows():
+    return prose_rows(GE.SECTIONS, GE_PAGE, GE_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -5412,7 +5458,7 @@ TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים ל
 GAZ_LIST = [(GK_PAGE, GK_TITLE, 1), (GY_PAGE, GY_TITLE, 2), (GL_PAGE, GL_TITLE, 3), (GI_PAGE, GI_TITLE, 4),
             (GA_PAGE, GA_TITLE, 5), (GR_PAGE, GR_TITLE, 6), (GN_PAGE, GN_TITLE, 7), (GS_PAGE, GS_TITLE, 8),
             (GM_PAGE, GM_TITLE, 9), (GT_PAGE, GT_TITLE, 10),
-            (GD_PAGE, GD_TITLE, 11)]
+            (GD_PAGE, GD_TITLE, 11), (GE_PAGE, GE_TITLE, 12)]
 GAZ_HEAD = "רשומונים"
 
 
@@ -5737,6 +5783,7 @@ def search_index(pages, extra):
     rows += gm_rows()
     rows += gt_rows()
     rows += gd_rows()
+    rows += ge_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -5990,7 +6037,11 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                  "הרפתקאות", "דף אחד"),
                 (GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GD.LEAD,
                  "מה כולם יודעים · היסטוריה · השלטון · הצבא · החוק · הכלכלה · החברה · ערים ומבצרים · מקומות · "
-                 "דמויות מדרוקין · סוחרי דרוקין · סחר בשיירות · על הדרך · הרפתקאות · דמויות לדוגמה", "דף אחד")])),
+                 "דמויות מדרוקין · סוחרי דרוקין · סחר בשיירות · על הדרך · הרפתקאות · דמויות לדוגמה", "דף אחד"),
+                (GE_PAGE, GE_TITLE, "GAZ12 The Golden Khan of Ethengar", GE.LEAD,
+                 "מה כולם יודעים · דרך החיים · יצירת דמות · השאמאן · השבטים · חמולה ומעמד · מיומנויות · היסטוריה · "
+                 "גאוגרפיה · פוליטיקה · החצר · לוח השנה · דמויות · ההורדות · דמויי האנוש · עולם הרוחות · חיות · "
+                 "מערכה · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -6071,6 +6122,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GM_PAGE, GM_TITLE, "GAZ9 The Minrothad Guilds", GAZ_HEAD, GM.LEAD, gm_sections()))
     pages.append((GT_PAGE, GT_TITLE, "GAZ10 The Orcs of Thar", GAZ_HEAD, GT.LEAD, gt_sections()))
     pages.append((GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GAZ_HEAD, GD.LEAD, gd_sections()))
+    pages.append((GE_PAGE, GE_TITLE, "GAZ12 The Golden Khan of Ethengar", GAZ_HEAD, GE.LEAD, ge_sections()))
     for p in pages:
         if p[0] in GAZ_EYEBROW:  # "רשומונים · GAZ1"
             p = p[:3] + (GAZ_EYEBROW[p[0]],) + p[4:]
