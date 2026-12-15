@@ -181,7 +181,9 @@ table.rolltbl td .num-ltr { white-space:nowrap; }
 .roll-out b { color:var(--accent); }
 table tr.rolled td { background:var(--band); }
 table tr.rolled td:first-child { box-shadow:inset -3px 0 0 var(--accent); color:var(--accent); font-weight:700; }
-@media print { .roll-ctl { display:none; } table tr.rolled td { background:none; } }
+.rolls li.rolled { background:var(--band); box-shadow:inset -3px 0 0 var(--accent); }
+.rolls li.rolled .roll { color:var(--accent); font-weight:700; }
+@media print { .roll-ctl { display:none; } table tr.rolled td, .rolls li.rolled { background:none; box-shadow:none; } }
 table.ttypes td { white-space:nowrap; }
 table.ttypes td:last-child { white-space:normal; min-width:9rem; }
 table.ttypes .nil { color:var(--muted); }

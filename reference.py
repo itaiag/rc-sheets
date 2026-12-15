@@ -84,8 +84,34 @@ def num(v):
     return fix(s)
 
 
+def roll_die(head, firsts):
+    """(count, sides) when a table can get a roll button: the header names one die roll (2ק6, 1ק100) and the first
+    cells (HTML) are numbers or ranges (6–8; 00 = 100 on 1ק100) covering every result once. Else None."""
+    m = re.fullmatch(r"(\d+)ק(\d+)", re.sub(r"<[^>]+>|\s", "", head))
+    if not m or not firsts:
+        return None
+    n, sides = int(m.group(1)), int(m.group(2))
+    hits = []
+    for c in firsts:
+        r = re.fullmatch(r"(\d+)(?:[–-](\d+))?", re.sub(r"<[^>]+>|\s", "", str(c)))
+        if not r:
+            return None
+        lo, hi = int(r.group(1)), int(r.group(2) or r.group(1))
+        if sides == 100:
+            lo, hi = lo or 100, hi or 100
+        hits += range(lo, hi + 1)
+    return (n, sides) if sorted(hits) == list(range(n, n * sides + 1)) else None
+
+
 def table(head, rows, cls="", cols=None):
-    """head: list of header cells (HTML); rows: list of lists of cell HTML, or ('group', title) / ('cls', css, cells)."""
+    """head: list of header cells (HTML); rows: list of lists of cell HTML, or ('group', title) / ('cls', css, cells).
+    A roll table (roll_die()) gets a roll button above it."""
+    plain = [r[2] if isinstance(r, tuple) and r[0] != "group" else r for r in rows]
+    die = None if any(isinstance(r, tuple) for r in plain) else roll_die(head[0], [r[0] for r in plain if r])
+    return (roll_button(*die) if die else "") + _table(head, rows, cls, cols)
+
+
+def _table(head, rows, cls="", cols=None):
     cols = cols or [""] * len(head)
     th = "".join(f'<th class="{c}">{h}</th>' if c else f"<th>{h}</th>" for h, c in zip(head, cols))
     body = []
@@ -2086,7 +2112,8 @@ def rules(rows):
 
 def roll_index(prefix, items):
     """Compact 1d100 list in columns, each name linking to its entry."""
-    return '<ol class="rolls">' + "".join(
+    die = roll_die(D100, [it[0] for it in items])
+    return (roll_button(*die) if die else "") + '<ol class="rolls">' + "".join(
         f'<li><span class="roll">{ltr(it[0])}</span><a href="#{mi_id(prefix, it[1])}">{fix(it[2])}</a>'
         + (f' <span class="code">({it[3]})</span>' if len(it) > 5 and it[3] else "") + "</li>"
         for it in items) + "</ol>"
@@ -2127,7 +2154,8 @@ def described(prefix, rows, page_col=True):
         body.append(f'<tr id="{mi_id(prefix, en)}"><td class="r">{ltr(roll)}</td><td>{name}</td>'
                     f'<td>{fix(html.escape(desc, quote=False))}</td>{pg}</tr>')
     head = f"<th>{D100}</th><th>שם</th><th>מה זה עושה</th>" + ("<th>עמ׳</th>" if page_col else "")
-    return (f'<div class="tbl"><table class="desc"><thead><tr>{head}</tr></thead>'
+    die = roll_die(D100, [r[0] for r in rows])
+    return ((roll_button(*die) if die else "") + f'<div class="tbl"><table class="desc"><thead><tr>{head}</tr></thead>'
             f'<tbody>{"".join(body)}</tbody></table></div>')
 
 
@@ -4522,7 +4550,8 @@ def treasure_sections():
                     [[ltr(r), a, b, rich(c)] for r, a, b, c in TR.VARIABLE], "rolltbl")
             + "</div></div>" + rules(TR.VARIABLE_RULES))
     half = (len(TR.JEWELRY_VALUE) + 1) // 2
-    value = '<div class="gen">' + "".join(
+    # one 1ק100 table in two columns: one button for both (ROLL_JS looks at every row of the next element)
+    value = roll_button(*roll_die(D100, [r for r, _, _ in TR.JEWELRY_VALUE])) + '<div class="gen">' + "".join(
         "<div>" + table([D100, "ערך (פ״ז)", "עומס (מט׳)"], [[ltr(r), v, e] for r, v, e in part], "rolltbl") + "</div>"
         for part in (TR.JEWELRY_VALUE[:half], TR.JEWELRY_VALUE[half:])) + "</div>"
     kinds = table([dice("1ק10")] + [f"{ltr(rng)} פ״ז<br>({name})" for name, rng, _ in TR.JEWELRY_TYPES],
@@ -4637,7 +4666,6 @@ def movement_sections():
     water = (rules(V.SWIMMING) + "<h3>ספינות</h3>" + rules(V.SHIPS)
              + "<h3>טבלת ההשפעות על התנועה במים (אפשרית)</h3>"
              + notes(["חוק אפשרי: מגלגלים ⟦2ק6⟧ בתחילת כל יום של מסע במים."])
-             + roll_button(2, 6)
              + table([dice("2ק6"), "מזג האוויר", "השפעה"], [[ltr(r), w, rich(e)] for r, w, e in V.WATER], "rolltbl")
              + notes([V.WATER_NOTE]))
     return [("time", "זמן", time),
@@ -4940,7 +4968,9 @@ table.rolltbl td .num-ltr { white-space:nowrap; }
 .roll-out b { color:var(--accent); }
 table tr.rolled td { background:var(--band); }
 table tr.rolled td:first-child { box-shadow:inset -3px 0 0 var(--accent); color:var(--accent); font-weight:700; }
-@media print { .roll-ctl { display:none; } table tr.rolled td { background:none; } }
+.rolls li.rolled { background:var(--band); box-shadow:inset -3px 0 0 var(--accent); }
+.rolls li.rolled .roll { color:var(--accent); font-weight:700; }
+@media print { .roll-ctl { display:none; } table tr.rolled td, .rolls li.rolled { background:none; box-shadow:none; } }
 table.ttypes td { white-space:nowrap; }
 table.ttypes td:last-child { white-space:normal; min-width:9rem; }
 table.ttypes .nil { color:var(--muted); }
@@ -5576,16 +5606,20 @@ ROLL_JS = """<script>(function () {
     if (!btn) return;
     var p = btn.getAttribute("data-roll").split(","), n = +p[0], sides = +p[1], dice = [], sum = 0;
     for (var i = 0; i < n; i++) { var d = 1 + Math.floor(Math.random() * sides); dice.push(d); sum += d; }
-    var ctl = btn.closest(".roll-ctl"), out = ctl.querySelector(".roll-out");
-    var tbl = ctl.nextElementSibling && ctl.nextElementSibling.querySelector("table");
+    var ctl = btn.closest(".roll-ctl"), out = ctl.querySelector(".roll-out"), box = ctl.nextElementSibling;
     var hit = null;
-    if (tbl) [].forEach.call(tbl.tBodies[0].rows, function (tr) {
-      var m = (tr.cells[0].textContent || "").match(/(\\d+)(?:\\s*[\\u2013-]\\s*(\\d+))?/);
-      var on = !!m && sum >= +m[1] && sum <= +(m[2] || m[1]);
-      tr.classList.toggle("rolled", on);
-      if (on) hit = tr;
+    function num(s) { var v = +s; return sides === 100 && v === 0 ? 100 : v; }   // 00 on 1ק100 is 100
+    if (box) [].forEach.call(box.querySelectorAll("tbody tr, li"), function (row) {
+      var c = row.cells ? row.cells[0] : row.querySelector(".roll");
+      var m = c && c.tagName !== "TH" && (c.textContent || "").trim().match(/^(\\d+)(?:\\s*[\\u2013-]\\s*(\\d+))?$/);
+      var on = !!m && sum >= num(m[1]) && sum <= num(m[2] || m[1]);
+      row.classList.toggle("rolled", on);
+      if (on) hit = row;
     });
-    var name = hit && hit.cells[1] ? hit.cells[1].textContent.trim() : "";
+    var name = "";
+    if (hit && !hit.cells) name = hit.querySelector("a").outerHTML;   // a magic item list: link to the item
+    else if (hit && hit.cells.length <= 4 && hit.cells[1] && /[\\u05d0-\\u05ea]/.test(hit.cells[1].textContent))
+      name = hit.cells[1].textContent.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;");
     out.innerHTML = 'יצא <b class="num-ltr">' + sum + "</b>"
       + (n > 1 ? ' (<span class="num-ltr">' + dice.join(" + ") + "</span>)" : "") + (name ? ": " + name : "");
     if (hit) {

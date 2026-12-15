@@ -133,9 +133,12 @@ Generated HTML is committed (Pages serves it). Each sheet is **one self-containe
   - dice: `dice()` / `dice_in()` (otherwise `1ק8` shows as `ק18`);
   - signed numbers (`+10`, `−5`, `+25%`): `rulers.signs()` wraps them automatically in ruler pages. Use the real
     minus `−` (U+2212). Write "+ 150 +" rather than "+150+".
-- A roll table on a reference page gets a roll button with `roll_button(count, sides)` placed right before its
-  `table()`: the first column must hold the rolls (a number or a range like `6–8`); `ROLL_JS` is added only to pages
-  that have one.
+- Roll buttons ("גלגול 2ק6", `ROLL_JS`, added only to pages that have one): `table()`, `described()` and
+  `roll_index()` add one by themselves when `roll_die()` accepts the table: the first header is one die roll (`2ק6`,
+  `1ק100`) and the first column's numbers or ranges (`6–8`, `00` = 100) cover every result exactly once. Tables with
+  group rows, multi-part tables or anything else don't qualify; for a table split into columns put
+  `roll_button(count, sides)` before the wrapper (as the jewelry values do). The script marks a row in every table or
+  list inside the element right after the button; marks in other tables stay, for rolls in a chain.
 - Screen-only things (buttons, notes, placeholders) get `.screen-only` / hidden under `@media print`.
 
 ### Fill-in and calculated sheets
