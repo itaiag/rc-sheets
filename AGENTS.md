@@ -133,6 +133,9 @@ Generated HTML is committed (Pages serves it). Each sheet is **one self-containe
   - dice: `dice()` / `dice_in()` (otherwise `1ק8` shows as `ק18`);
   - signed numbers (`+10`, `−5`, `+25%`): `rulers.signs()` wraps them automatically in ruler pages. Use the real
     minus `−` (U+2212). Write "+ 150 +" rather than "+150+".
+- A roll table on a reference page gets a roll button with `roll_button(count, sides)` placed right before its
+  `table()`: the first column must hold the rolls (a number or a range like `6–8`); `ROLL_JS` is added only to pages
+  that have one.
 - Screen-only things (buttons, notes, placeholders) get `.screen-only` / hidden under `@media print`.
 
 ### Fill-in and calculated sheets

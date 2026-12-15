@@ -837,7 +837,9 @@ Web pages for reading on screen (they also print), in `ref/`, built by `referenc
   (modifiers, time, using skills together and against each other).
 - `movement.html` (chapter 6, pp. 87-90): game time, distances and maps, movement rates and encumbrance,
   overland movement (terrain effects, km per day by terrain and mount, resting, getting lost, food), swimming and
-  drowning, ships and aerial travel, and the optional water movement (weather) table.
+  drowning, ships and aerial travel, and the optional water movement (weather) table, with a "גלגול 2ק6" button
+  that rolls and marks the row (`reference.roll_button()`; any roll table whose first column holds the rolls can
+  get one).
 - `npcs.html` (chapter 11, pp. 132-133): retainers (hiring step by step, the Retainer Reaction Table, morale,
   treasure and experience), the Mercenaries Table by race, and specialists with their monthly pay and skills.
 - `strongholds.html` (chapter 12, pp. 134-139): who may build a stronghold and how, by class; independent

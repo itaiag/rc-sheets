@@ -173,6 +173,14 @@ table.byhd td:first-child { min-width:9rem; }
 table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
 .hd-index { line-height:1.9; }
 table.rolltbl td .num-ltr { white-space:nowrap; }
+.roll-ctl { margin:.5rem 0 .3rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; }
+.roll-ctl button { font:inherit; font-size:.95rem; font-weight:700; color:var(--paper); background:var(--accent);
+  border:1px solid var(--accent); padding:.25rem .9rem; cursor:pointer; }
+.roll-ctl button:hover, .roll-ctl button:focus-visible { background:var(--ink); border-color:var(--ink); }
+.roll-out b { color:var(--accent); }
+table tr.rolled td { background:var(--band); }
+table tr.rolled td:first-child { box-shadow:inset -3px 0 0 var(--accent); color:var(--accent); font-weight:700; }
+@media print { .roll-ctl { display:none; } table tr.rolled td { background:none; } }
 table.ttypes td { white-space:nowrap; }
 table.ttypes td:last-child { white-space:normal; min-width:9rem; }
 table.ttypes .nil { color:var(--muted); }
@@ -1036,6 +1044,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   });
   label();
 })();</script>
+
 <script>(function () {
   var links = [].slice.call(document.querySelectorAll(".onpage a"));
   var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });

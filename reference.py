@@ -2101,6 +2101,13 @@ def item_entry(prefix, it):
             f'<p>{fix(html.escape(summary, quote=False))}</p></div>')
 
 
+def roll_button(count, sides):
+    """A button that rolls countקsides and marks the row of the table right after it (ROLL_JS). The table's first
+    column holds the rolls: a number or a range like 6–8."""
+    return (f'<p class="roll-ctl"><button type="button" data-roll="{count},{sides}">גלגול '
+            f'{dice(f"{count}ק{sides}")}</button> <span class="roll-out" aria-live="polite"></span></p>')
+
+
 def roll_table(head, rows, cls="rolltbl"):
     """Small roll table: every cell made bidi-safe (ranges, dice, signs)."""
     def cell(v):
@@ -4630,6 +4637,7 @@ def movement_sections():
     water = (rules(V.SWIMMING) + "<h3>ספינות</h3>" + rules(V.SHIPS)
              + "<h3>טבלת ההשפעות על התנועה במים (אפשרית)</h3>"
              + notes(["חוק אפשרי: מגלגלים ⟦2ק6⟧ בתחילת כל יום של מסע במים."])
+             + roll_button(2, 6)
              + table([dice("2ק6"), "מזג האוויר", "השפעה"], [[ltr(r), w, rich(e)] for r, w, e in V.WATER], "rolltbl")
              + notes([V.WATER_NOTE]))
     return [("time", "זמן", time),
@@ -4925,6 +4933,14 @@ table.byhd td:first-child { min-width:9rem; }
 table.byhd td:nth-child(4), table.byhd td:nth-child(5) { min-width:7rem; }
 .hd-index { line-height:1.9; }
 table.rolltbl td .num-ltr { white-space:nowrap; }
+.roll-ctl { margin:.5rem 0 .3rem; display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; }
+.roll-ctl button { font:inherit; font-size:.95rem; font-weight:700; color:var(--paper); background:var(--accent);
+  border:1px solid var(--accent); padding:.25rem .9rem; cursor:pointer; }
+.roll-ctl button:hover, .roll-ctl button:focus-visible { background:var(--ink); border-color:var(--ink); }
+.roll-out b { color:var(--accent); }
+table tr.rolled td { background:var(--band); }
+table tr.rolled td:first-child { box-shadow:inset -3px 0 0 var(--accent); color:var(--accent); font-weight:700; }
+@media print { .roll-ctl { display:none; } table tr.rolled td { background:none; } }
 table.ttypes td { white-space:nowrap; }
 table.ttypes td:last-child { white-space:normal; min-width:9rem; }
 table.ttypes .nil { color:var(--muted); }
@@ -5552,6 +5568,34 @@ NAV_JS = """<script>(function () {
 })();</script>"""
 
 
+# The roll buttons of roll_button(): rolls the dice, writes the sum and marks the row whose first cell (a number or a
+# range like 6–8) holds it. Added only to pages that have one.
+ROLL_JS = """<script>(function () {
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest("button[data-roll]");
+    if (!btn) return;
+    var p = btn.getAttribute("data-roll").split(","), n = +p[0], sides = +p[1], dice = [], sum = 0;
+    for (var i = 0; i < n; i++) { var d = 1 + Math.floor(Math.random() * sides); dice.push(d); sum += d; }
+    var ctl = btn.closest(".roll-ctl"), out = ctl.querySelector(".roll-out");
+    var tbl = ctl.nextElementSibling && ctl.nextElementSibling.querySelector("table");
+    var hit = null;
+    if (tbl) [].forEach.call(tbl.tBodies[0].rows, function (tr) {
+      var m = (tr.cells[0].textContent || "").match(/(\\d+)(?:\\s*[\\u2013-]\\s*(\\d+))?/);
+      var on = !!m && sum >= +m[1] && sum <= +(m[2] || m[1]);
+      tr.classList.toggle("rolled", on);
+      if (on) hit = tr;
+    });
+    var name = hit && hit.cells[1] ? hit.cells[1].textContent.trim() : "";
+    out.innerHTML = 'יצא <b class="num-ltr">' + sum + "</b>"
+      + (n > 1 ? ' (<span class="num-ltr">' + dice.join(" + ") + "</span>)" : "") + (name ? ": " + name : "");
+    if (hit) {
+      var r = hit.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) hit.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  });
+})();</script>"""
+
+
 # Shown by offline.register() once the service worker has kept the whole site on this device.
 OFFLINE_LINE = ('<p class="offline" data-offline hidden>האתר שמור בדפדפן הזה: כל הדפים נפתחים גם בלי חיבור לרשת, '
                 'גם מהטלפון ליד השולחן.</p>')
@@ -5607,6 +5651,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
 {NAV_JS}
 {THEME_JS}
 {FONT_JS}
+{ROLL_JS if "data-roll=" in body else ""}
 {ONPAGE_JS if onpage else ""}
 {offline.register(root)}
 </body>
