@@ -82,9 +82,13 @@ main { min-width:0; max-width:56rem; }
   .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
 }
 header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+header::after { content:""; display:block; clear:both; }
+.cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
+.cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+@media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
-h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
 .lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
 section { margin-top:2.4rem; }
 section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
@@ -623,6 +627,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   </nav>
   <main>
     <header>
+      
       <p class="eyebrow">פרק 14 · מפלצות</p>
       <h1>מפלצות לפי קוביות פגיעה <span class="en" lang="en">Monsters by Hit Dice</span></h1>
       <p class="lead">כל סוגי המפלצות של פרק 14 בטבלה אחת, מהחלשה לחזקה לפי קוביות הפגיעה: דירוג שריון, תנועה, התקפות, נזק, מוראל וערך נק״נ, עם קישור לערך המלא.</p>
@@ -631,7 +636,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
     <footer>מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
       
-      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו. זהו תוכן מעריצים לא רשמי לפי מדיניות תוכן המעריצים של <bdi>Wizards of the Coast</bdi>, שלא אושר בידיה; חלקים מהחומרים בו, ובהם תמונת העטיפה, הם רכושה (<bdi>© Wizards of the Coast LLC</bdi>). כל חומר יוסר לבקשת בעלי הזכויות.</p></footer>
   </main>
   <aside class="onpage" aria-label="בדף זה"><h2>בדף זה</h2><ol><li><a href="#about">על הטבלה</a></li><li><a href="#hd0">קוביות פגיעה: פחות מ־1</a></li><li><a href="#hd1">קוביות פגיעה: <span class="num-ltr">1</span></a></li><li><a href="#hd2">קוביות פגיעה: <span class="num-ltr">2</span></a></li><li><a href="#hd3">קוביות פגיעה: <span class="num-ltr">3</span></a></li><li><a href="#hd4">קוביות פגיעה: <span class="num-ltr">4</span></a></li><li><a href="#hd5">קוביות פגיעה: <span class="num-ltr">5</span></a></li><li><a href="#hd6">קוביות פגיעה: <span class="num-ltr">6</span></a></li><li><a href="#hd7">קוביות פגיעה: <span class="num-ltr">7</span></a></li><li><a href="#hd8">קוביות פגיעה: <span class="num-ltr">8</span></a></li><li><a href="#hd9">קוביות פגיעה: <span class="num-ltr">9</span></a></li><li><a href="#hd10">קוביות פגיעה: <span class="num-ltr">10</span></a></li><li><a href="#hd11">קוביות פגיעה: <span class="num-ltr">11</span></a></li><li><a href="#hd12">קוביות פגיעה: <span class="num-ltr">12</span></a></li><li><a href="#hd13">קוביות פגיעה: <span class="num-ltr">13</span></a></li><li><a href="#hd14">קוביות פגיעה: <span class="num-ltr">14</span></a></li><li><a href="#hd15">קוביות פגיעה: <span class="num-ltr">15</span></a></li><li><a href="#hd16">קוביות פגיעה: <span class="num-ltr">16</span></a></li><li><a href="#hd17">קוביות פגיעה: <span class="num-ltr">17</span></a></li><li><a href="#hd18">קוביות פגיעה: <span class="num-ltr">18</span></a></li><li><a href="#hd20">קוביות פגיעה: <span class="num-ltr">20</span></a></li><li><a href="#hd21">קוביות פגיעה: 21 ומעלה</a></li><li><a href="#hdx">קוביות פגיעה משתנות</a></li></ol></aside>
 </div>

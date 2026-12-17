@@ -4916,9 +4916,13 @@ main { min-width:0; max-width:56rem; }
   .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
 }
 header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+header::after { content:""; display:block; clear:both; }
+.cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
+.cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+@media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
-h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
 .lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
 section { margin-top:2.4rem; }
 section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
@@ -5681,6 +5685,11 @@ OFFLINE_LINE = ('<p class="offline" data-offline hidden>האתר שמור בדפ
                 'גם מהטלפון ליד השולחן.</p>')
 
 
+# The Hebrew edition's cover, small, to name the book (rendered from the PDF's first page; see README).
+COVER = ('<figure class="cover"><img src="images/cover-he.jpg" width="360" height="482" '
+         'alt="עטיפת אוגדן הכללים, המהדורה העברית של מבוכים ודרקונים"></figure>')
+
+
 def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     body = "".join(f'<section id="{i}"><h2>{t}</h2>{h}</section>' for i, t, h in sections)
     onpage = ""
@@ -5712,6 +5721,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
   {nav(here, sections if menu_sections else None)}
   <main>
     <header>
+      {COVER if here == "index.html" else ""}
       <p class="eyebrow">{eyebrow}</p>
       <h1>{title}{en_html}</h1>
       <p class="lead">{fix(lead)}</p>

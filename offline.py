@@ -63,7 +63,7 @@ def head(root):
 
 def files():
     """Every file the site serves, as paths from the root."""
-    out = ["index.html", "search-index.js", MANIFEST] + ICONS
+    out = ["index.html", "search-index.js", MANIFEST, "images/cover-he.jpg"] + ICONS
     for folder in ("ref", "sheets"):
         out += sorted(f"{folder}/{p.name}" for p in (HERE / folder).glob("*.html"))
     return out

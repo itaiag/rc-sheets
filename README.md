@@ -64,6 +64,14 @@ names it אוגדן הכללים and opens it full-screen at the home page. On A
 over a thin rule, on paper) is in `icons/`, drawn by `tools/make_icons.py`; run that only to change the design, the
 PNGs are committed. The same icon is the browser tab's favicon.
 
+## Images and rights
+
+The home page shows the Hebrew edition's cover, small (`images/cover-he.jpg`, 360 px wide, rendered from the PDF's
+first page; `reference.COVER`), to name the book, as fan archives do. It is not licensed: it is used under WotC's
+Fan Content Policy, so the footer disclaimer (`rulers.DISCLAIMER`, also on the sheets) carries its notice (unofficial
+fan content, not approved by Wizards, portions © Wizards of the Coast LLC) and says anything is removed on the
+rights holder's request. Keep such images small and only to identify a book; no full-size scans.
+
 ## Search engines and analytics
 
 The site is kept out of search engines on purpose (the owner's choice, for copyright reasons): `seo.py` gives every

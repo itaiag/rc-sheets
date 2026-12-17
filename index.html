@@ -83,9 +83,13 @@ main { min-width:0; max-width:56rem; }
   .layout.has-onpage .toc ol.here { display:none; }   /* the same list stays in the right menu on smaller screens */
 }
 header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
+header::after { content:""; display:block; clear:both; }
+.cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
+.cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+@media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
-h1 .en { font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
+h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
 .lead { color:var(--muted); font-size:1.08rem; max-width:42rem; margin:0; }
 section { margin-top:2.4rem; }
 section > h2 { font-weight:800; font-size:1.35rem; margin:0 0 .6rem; padding-bottom:.3rem; border-bottom:1.5px solid var(--rule); }
@@ -624,6 +628,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   </nav>
   <main>
     <header>
+      <figure class="cover"><img src="images/cover-he.jpg" width="360" height="482" alt="עטיפת אוגדן הכללים, המהדורה העברית של מבוכים ודרקונים"></figure>
       <p class="eyebrow">חוקי המבוכים והדרקונים · ספר עזר בעברית</p>
       <h1>אוגדן הכללים <span class="en" lang="en">Rules Cyclopedia</span></h1>
       <p class="lead">הטבלאות החשובות של אוגדן הכללים בעברית, לפי סדר הפרקים בספר, ודפי רישום להדפסה. החיפוש מוצא כל לחש, מפלצת, חפץ קסם, מקצוע ופריט ציוד; המקש / קופץ אליו.</p>
@@ -635,7 +640,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
     <footer>מתוך אוגדן הכללים (Rules Cyclopedia), בעברית. המספרים מהספר; עמודים לפי המהדורה העברית ·
       <a href="https://github.com/itaiag/rc-sheets">קוד המקור</a>
       <p class="offline" data-offline hidden>האתר שמור בדפדפן הזה: כל הדפים נפתחים גם בלי חיבור לרשת, גם מהטלפון ליד השולחן.</p>
-      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו.</p></footer>
+      <p class="disclaimer">עזר לא רשמי של שחקנים, ללא קשר ל־<bdi>Wizards of the Coast</bdi> או למיצוב בינלאומי בע״מ. אוגדן הכללים <bdi>© 1991, 1994 TSR Inc.</bdi> (כיום <bdi>Wizards of the Coast</bdi>); המהדורה העברית הופקה בידי מיצוב בינלאומי בע״מ, נציגת <bdi>TSR</bdi> בישראל. מבוכים ודרקונים, <bdi>Dungeons &amp; Dragons</bdi>, <bdi>D&amp;D</bdi> ו־<bdi>Rules Cyclopedia</bdi> הם סימנים מסחריים רשומים. האתר נועד לשימוש לצד הספר ואינו בא במקומו. זהו תוכן מעריצים לא רשמי לפי מדיניות תוכן המעריצים של <bdi>Wizards of the Coast</bdi>, שלא אושר בידיה; חלקים מהחומרים בו, ובהם תמונת העטיפה, הם רכושה (<bdi>© Wizards of the Coast LLC</bdi>). כל חומר יוסר לבקשת בעלי הזכויות.</p></footer>
   </main>
   
 </div>
