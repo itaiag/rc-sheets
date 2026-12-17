@@ -14,6 +14,7 @@ import re
 import offline
 import seo
 import adventures as ADV
+import maps as GMAPS
 import titles as TI
 import ascending_ac as AAC
 import thief_options as TO
@@ -1510,9 +1511,34 @@ def prose_plain(blocks):
     return text[:150].rsplit(" ", 1)[0] + "…" if len(text) > 150 else text
 
 
-def prose_sections(data_sections, intro=""):
-    return [(sid, title, (intro if i == 0 else "") + prose(blocks))
-            for i, (sid, title, blocks) in enumerate(data_sections)]
+def prose_sections(data_sections, intro="", maps=""):
+    """maps: a Gazetteer page's id in data/maps.py; its maps become a section after the first one."""
+    out = [(sid, title, (intro if i == 0 else "") + prose(blocks))
+           for i, (sid, title, blocks) in enumerate(data_sections)]
+    figures = [gaz_map(m) for m in GMAPS.MAPS if m.get("page", m["id"]) == maps] if maps else []
+    if figures:
+        out.insert(1, ("map", "מפה" if len(figures) == 1 else "מפות", "".join(figures)))
+    return out
+
+
+MAP_LICENSE = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+
+
+def gaz_map(m):
+    """One of Thorfinn Tait's maps with our Hebrew labels (tools/maps.py), with the credit its license asks for."""
+    from PIL import Image
+    path = f"images/maps/{m['id']}.webp"
+    with Image.open(HERE / path) as im:
+        w, h = im.size
+    title = m.get("title", "")
+    return (f'<figure class="gmap"><a href="../{path}" target="_blank" rel="noopener">'
+            f'<img src="../{path}" width="{w}" height="{h}" loading="lazy" '
+            f'alt="מפת {html.escape(title or m["gaz"])} עם שמות המקומות בעברית"></a>'
+            f'<figcaption>{title + " · " if title else ""}משושה = 8 מייל (13 ק״מ). לחצו על המפה כדי לפתוח אותה בגודל מלא. '
+            f'המפה: <a href="{m["post"]}" lang="en" dir="ltr">Atlas of Mystara</a> מאת '
+            f'<bdi lang="en">Thorfinn Tait</bdi>, העתק של מפת הרשומון <bdi>{m["gaz"]}</bdi>; השמות בעברית הוספו כאן. '
+            f'ברישיון <a href="{MAP_LICENSE}" lang="en" dir="ltr">CC BY-NC-SA 4.0</a>, וכך גם המפה בעברית: '
+            f'מותר לשתף ולשנות, עם קרדיט ובלי שימוש מסחרי.</figcaption></figure>')
 
 
 def prose_rows(data_sections, page, kind):
@@ -1581,7 +1607,7 @@ def gk_sections():
         return prose_sections(GK.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ1, <span lang=\"en\" dir=\"ltr\">The Grand Duchy of "
             "Karameikos</span> (TSR 9193, Aaron Allston, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="karameikos")
     finally:
         PROSE_LINKS = keep
 
@@ -1604,7 +1630,7 @@ def gy_sections():
         return prose_sections(GY.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ2, <span lang=\"en\" dir=\"ltr\">The Emirates of "
             "Ylaruam</span> (TSR 9194, Ken Rolston, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="ylaruam")
     finally:
         PROSE_LINKS = keep
 
@@ -1630,7 +1656,7 @@ def gl_sections():
         return prose_sections(GL.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ3, <span lang=\"en\" dir=\"ltr\">The Principalities "
             "of Glantri</span> (TSR 9208, Bruce Heard, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="glantri")
     finally:
         PROSE_LINKS = keep
 
@@ -1663,7 +1689,7 @@ def gi_sections():
         return prose_sections(GI.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ4, <span lang=\"en\" dir=\"ltr\">The Kingdom "
             "of Ierendi</span> (TSR 9215, Anne Gray McCready, 1987). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="ierendi")
     finally:
         PROSE_LINKS = keep
 
@@ -1699,7 +1725,7 @@ def ga_sections():
         return prose_sections(GA.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ5, <span lang=\"en\" dir=\"ltr\">The Elves "
             "of Alfheim</span> (TSR 9223, Steve Perrin, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="alfheim")
     finally:
         PROSE_LINKS = keep
 
@@ -1728,7 +1754,7 @@ def gr_sections():
         return prose_sections(GR.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ6, <span lang=\"en\" dir=\"ltr\">The Dwarves "
             "of Rockhome</span> (TSR 9227, Aaron Allston, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="rockhome")
     finally:
         PROSE_LINKS = keep
 
@@ -1756,7 +1782,7 @@ def gn_sections():
         return prose_sections(GN.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ7, <span lang=\"en\" dir=\"ltr\">The Northern "
             "Reaches</span> (TSR 9230, Ken Rolston and Elizabeth Danforth, 1988). הטבלאות והחוקים מתורגמים, השאר "
-            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."), maps="northern-reaches")
     finally:
         PROSE_LINKS = keep
 
@@ -1786,7 +1812,7 @@ def gs_sections():
         return prose_sections(GS.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ8, <span lang=\"en\" dir=\"ltr\">The Five "
             "Shires</span> (TSR 9232, Ed Greenwood, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; מספרי העמודים "
-            "בקוד הם של הרשומון."))
+            "בקוד הם של הרשומון."), maps="five-shires")
     finally:
         PROSE_LINKS = keep
 
@@ -1819,7 +1845,7 @@ def gm_sections():
         return prose_sections(GM.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ9, <span lang=\"en\" dir=\"ltr\">The Minrothad "
             "Guilds</span> (TSR 9236, Deborah Christian and Kimber Eastland, 1988). הטבלאות והחוקים מתורגמים, השאר "
-            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."), maps="minrothad")
     finally:
         PROSE_LINKS = keep
 
@@ -1856,7 +1882,7 @@ def gt_sections():
         return prose_sections(GT.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ10, <span lang=\"en\" dir=\"ltr\">The Orcs of "
             "Thar</span> (TSR 9241, Bruce Heard, 1988). הטבלאות והחוקים מתורגמים, השאר מקוצר; מספרי העמודים בקוד "
-            "הם של הרשומון."))
+            "הם של הרשומון."), maps="orcs-of-thar")
     finally:
         PROSE_LINKS = keep
 
@@ -1884,7 +1910,7 @@ def gd_sections():
         return prose_sections(GD.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ11, <span lang=\"en\" dir=\"ltr\">The Republic of "
             "Darokin</span> (TSR 9250, Scott Haring and William W. Connors, 1989). הטבלאות והחוקים מתורגמים, השאר "
-            "מקוצר; מספרי העמודים בקוד הם של הרשומון."))
+            "מקוצר; מספרי העמודים בקוד הם של הרשומון."), maps="darokin")
     finally:
         PROSE_LINKS = keep
 
@@ -1928,7 +1954,7 @@ def ge_sections():
         return prose_sections(GE.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ12, <span lang=\"en\" dir=\"ltr\">The Golden Khan of "
             "Ethengar</span> (TSR 9246, Jim Bambra, 1989). הטבלאות והחוקים מתורגמים, השאר מקוצר; מספרי העמודים "
-            "בקוד הם של הרשומון."))
+            "בקוד הם של הרשומון."), maps="ethengar")
     finally:
         PROSE_LINKS = keep
 
@@ -4917,6 +4943,9 @@ main { min-width:0; max-width:56rem; }
 }
 header { border-bottom:4px solid var(--rule); padding-bottom:1rem; margin-bottom:.6rem; }
 header::after { content:""; display:block; clear:both; }
+.gmap { margin:.4rem 0 0; }
+.gmap img { display:block; width:100%; height:auto; border:1px solid var(--line); }
+.gmap figcaption { color:var(--muted); font-size:.85rem; margin-top:.4rem; line-height:1.5; }
 .cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
 .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 @media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }

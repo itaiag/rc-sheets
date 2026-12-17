@@ -72,6 +72,16 @@ Fan Content Policy, so the footer disclaimer (`rulers.DISCLAIMER`, also on the s
 fan content, not approved by Wizards, portions © Wizards of the Coast LLC) and says anything is removed on the
 rights holder's request. Keep such images small and only to identify a book; no full-size scans.
 
+Every Gazetteer page has a "מפה" section (two maps on the Orcs of Thar page) after its first section: Thorfinn Tait's
+replica of the Gazetteer's poster map from the [Atlas of Mystara](https://atlasofmystara.com/), with the place names
+in Hebrew (`images/maps/<id>.webp`, `reference.gaz_map()`). Tait's maps are under CC BY-NC-SA 4.0, so ours are too:
+the caption credits him, links his page and the license, and says the Hebrew names were added here; his title block
+stays on the map. The originals sit in `maps/` (git-ignored; his site refuses scripts, so they are downloaded by
+hand). `tools/maps.py` builds the images: `ocr` drafts the English labels with Windows' OCR (`tools/ocr.ps1`) into
+`data/map_labels/<id>.tsv`, which is then corrected by hand; `build` erases each label's ink and draws the Hebrew from
+`data/maps.py` in Assistant. Names follow the Gazetteer pages; altitudes become metres; the dates of battles
+("AC 994") are left as on the map.
+
 ## Search engines and analytics
 
 The site is kept out of search engines on purpose (the owner's choice, for copyright reasons): `seo.py` gives every

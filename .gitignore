@@ -1,3 +1,4 @@
 __pycache__/
 *.pdf
 tools/out/
+/maps/
