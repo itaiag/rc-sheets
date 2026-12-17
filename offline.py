@@ -28,7 +28,32 @@ def register(root):
 
 
 # The web app manifest: "Add to home screen" gives an icon that opens the site full-screen, starting at the home
-# page. Icons are drawn by tools/make_icons.py.
+# page. Icons are made by tools/make_icons.py: the app icons from the art of the Hebrew edition's cover (no logo),
+# the favicon is our "א". Android draws its own splash screen from the icon, the name and background_color (a dark
+# brown from the cover); iOS shows an image instead, one per screen size (SPLASH), the whole cover on that brown.
+SPLASH_BG = "#2a1710"
+# iOS startup images: (CSS width, CSS height, device pixel ratio, also landscape), portrait sizes.
+SPLASH = [
+    (320, 568, 2, False), (375, 667, 2, False), (414, 736, 3, False), (375, 812, 3, False), (414, 896, 2, False),
+    (414, 896, 3, False), (390, 844, 3, False), (428, 926, 3, False), (393, 852, 3, False), (430, 932, 3, False),
+    (402, 874, 3, False), (440, 956, 3, False),
+    (768, 1024, 2, True), (744, 1133, 2, True), (810, 1080, 2, True), (820, 1180, 2, True), (834, 1194, 2, True),
+    (1024, 1366, 2, True), (1032, 1376, 2, True),
+]
+
+
+def splash_images():
+    """(file, media query) for every iOS startup image."""
+    out = []
+    for w, h, r, land in SPLASH:
+        for o in ("portrait", "landscape") if land else ("portrait",):
+            pw, ph = (w * r, h * r) if o == "portrait" else (h * r, w * r)
+            out.append((f"icons/splash/{pw}x{ph}.jpg",
+                        f"(device-width: {w}px) and (device-height: {h}px) and "
+                        f"(-webkit-device-pixel-ratio: {r}) and (orientation: {o})"))
+    return out
+
+
 MANIFEST = "manifest.webmanifest"
 ICONS = ["icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
          "icons/apple-touch-icon.png", "icons/favicon-32.png"]
@@ -41,7 +66,7 @@ MANIFEST_DATA = {
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
-    "background_color": "#fdfdfb",
+    "background_color": SPLASH_BG,
     "theme_color": "#fdfdfb",
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
@@ -57,6 +82,9 @@ def head(root):
             f'<link rel="icon" type="image/png" sizes="32x32" href="{root}icons/favicon-32.png">\n'
             f'<link rel="apple-touch-icon" href="{root}icons/apple-touch-icon.png">\n'
             '<meta name="apple-mobile-web-app-title" content="אוגדן הכללים">\n'
+            '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            + "".join(f'<link rel="apple-touch-startup-image" media="{m}" href="{root}{f}">\n'
+                      for f, m in splash_images()) +
             '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfb">\n'
             '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141414">')
 

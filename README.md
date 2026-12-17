@@ -60,9 +60,13 @@ local storage, as before.
 
 It can also be added to a phone's home screen as an app: `manifest.webmanifest` (also written by `offline.py`)
 names it אוגדן הכללים and opens it full-screen at the home page. On Android, Chrome's menu → "Add to home screen" (or
-"Install app"); on iPhone, Safari's share button → "Add to Home Screen". The icon (the letter א in the accent colour
-over a thin rule, on paper) is in `icons/`, drawn by `tools/make_icons.py`; run that only to change the design, the
-PNGs are committed. The same icon is the browser tab's favicon.
+"Install app"); on iPhone, Safari's share button → "Add to Home Screen". The app icon is the painting of the Hebrew
+edition's cover (the dragon and the knight, cut square with no logo in it); Android shows it on a dark brown splash
+screen (the manifest's `background_color`, `offline.SPLASH_BG`), and iOS opens with the whole cover on that brown
+(`icons/splash/*.jpg`, one image per iPhone and iPad screen size in `offline.SPLASH`, named in `apple-touch-startup-image`
+tags). The browser tab's favicon stays our own: the letter א in the accent colour, on paper. All are made by
+`tools/make_icons.py` (it needs the Hebrew PDF); run it only to change the design, the images are committed.
+Installed apps keep their old icon for a while: Android refreshes it by itself, iOS only when the app is re-added.
 
 ## Images and rights
 
@@ -71,6 +75,9 @@ first page; `reference.COVER`), to name the book, as fan archives do. It is not 
 Fan Content Policy, so the footer disclaimer (`rulers.DISCLAIMER`, also on the sheets) carries its notice (unofficial
 fan content, not approved by Wizards, portions © Wizards of the Coast LLC) and says anything is removed on the
 rights holder's request. Keep such images small and only to identify a book; no full-size scans.
+The installed app's icon and splash screens use the same cover (see above), by the owner's choice; the icon is cut
+from the painting alone, leaving out the D&D logo and the TSR and publisher's marks, so the app is not branded with
+WotC's trademarks; the iOS splash shows the whole cover, as the home page does.
 
 Every Gazetteer page has a "מפה" section (two maps on the Orcs of Thar page) after its first section: Thorfinn Tait's
 replica of the Gazetteer's poster map from the [Atlas of Mystara](https://atlasofmystara.com/), with the place names
@@ -1058,8 +1065,8 @@ and "ניקוי הדף" clears it.
 - `encounterroll.js` is the encounter roller, inlined into `ref/encounter-roller.html` with `window.ER_DATA`.
 - `calendar.js` is the Known World calendar, inlined into `ref/calendar.html` with `window.CAL_DATA`.
 - `offline.py` writes `sw.js` (the offline service worker, generated last; don't edit it), `manifest.webmanifest`,
-  the script that registers the worker and the icon tags in every page's `<head>`. `tools/make_icons.py` draws
-  `icons/*.png`.
+  the script that registers the worker and the icon and startup image tags in every page's `<head>`.
+  `tools/make_icons.py` makes `icons/*.png` (from the cover; the favicon is our א) and `icons/splash/*.jpg`.
 - `seo.py` writes the noindex, description and Open Graph tags and the optional analytics tag.
 - `data/tables.py` holds XP, hit dice, THAC0, saving throws, spells per day, turn undead and thief abilities,
   transcribed from the book (page numbers in the comments).
