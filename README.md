@@ -82,6 +82,15 @@ The installed app's icon and splash screens use the same cover (see above), by t
 from the painting alone, leaving out the D&D logo and the TSR and publisher's marks, so the app is not branded with
 WotC's trademarks; the iOS splash shows the whole cover, as the home page does.
 
+Ten book pages (monsters, combat, magic-user and druid spells, magic items, fighter, encounters, treasure, movement,
+planes) show a public-domain book illustration in the header (`data/art.py`, `images/art/<id>.webp`,
+`reference.page_art()`): Batten, Doré, Howard Pyle, H. J. Ford, Rackham and Olaus Magnus, taken from Wikimedia Commons.
+Every artist died before 1956 (Israel protects works for the author's life + 70 years) and every book was printed
+before 1930 (public domain in the US), so no licence is needed; the caption still names the artist, the book and the
+year, and links the Commons file. Pages that show a cover (the home page, the Gazetteers) get no illustration.
+`python tools/art.py [id ...]` downloads and crops the files (run by hand when `data/art.py` changes). Black-ink
+drawings are blended into the paper and inverted in dark mode; colour and tone pictures are shown as they are.
+
 Every Gazetteer page has a "מפה" section (two maps on the Orcs of Thar page) after its first section: Thorfinn Tait's
 replica of the Gazetteer's poster map from the [Atlas of Mystara](https://atlasofmystara.com/), with the place names
 in Hebrew (`images/maps/<id>.webp`, `reference.gaz_map()`). Tait's maps are under CC BY-NC-SA 4.0, so ours are too:

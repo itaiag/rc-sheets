@@ -89,6 +89,17 @@ header::after { content:""; display:block; clear:both; }
 .cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
 .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 @media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
+/* public-domain spot art (data/art.py): ink blends into the paper; line art is inverted in dark mode */
+.art { float:left; width:var(--w); margin:0 1.6rem .6rem 0; }
+.art img { display:block; width:100%; height:auto; mix-blend-mode:multiply; }
+.art figcaption { color:var(--muted); font-size:.78rem; line-height:1.4; margin-top:.35rem; }
+.art figcaption a { color:inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .art img { mix-blend-mode:normal; }
+  :root:not([data-theme="light"]) .art.line img { filter:invert(.93); mix-blend-mode:screen; } }
+:root[data-theme="dark"] .art img { mix-blend-mode:normal; }
+:root[data-theme="dark"] .art.line img { filter:invert(.93); mix-blend-mode:screen; }
+@media (max-width:600px) { .art { width:calc(var(--w) * .56); margin:0 .9rem .4rem 0; } .art figcaption { display:none; } }
+@media print { .art img { mix-blend-mode:normal; filter:none !important; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
 h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
@@ -657,7 +668,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   </nav>
   <main>
     <header>
-      
+      <figure class="art line" style="--w:9.86rem"><img src="../images/art/ford-genie.webp" width="316" height="641" alt="ג׳ין ענק עולה מתוך עשן מול נער כורע" loading="lazy"><figcaption>הנרי ג׳סטיס פורד, מתוך ״אלף לילה ולילה״ בעריכת אנדרו לאנג (1898). <a href="https://commons.wikimedia.org/wiki/File:Arabian_nights%27_entertainments_%28Longman_1898%29_Ford_illustration_at_page_297.png">נחלת הכלל</a>.</figcaption></figure>
       <p class="eyebrow">פרק 18 · מישורי הקיום</p>
       <h1>מישורי הקיום <span class="en" lang="en">The Planes of Existence</span></h1>
       <p class="lead">המישור הראשוני, האתר, מישורי היסוד, המישור האסטרלי והמישורים החיצוניים: מערבולות ומחילות תולעים, תנועה ונשימה בכל מישור, עליונות וניגוד בין היסודות, ומה קורה ללחשים מחוץ למישור הראשוני.</p>

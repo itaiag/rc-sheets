@@ -93,6 +93,7 @@ def files():
     """Every file the site serves, as paths from the root."""
     out = ["index.html", "search-index.js", MANIFEST, "images/cover-he.jpg"] + ICONS
     out += sorted(f"images/covers/{p.name}" for p in (HERE / "images" / "covers").glob("*.jpg"))
+    out += sorted(f"images/art/{p.name}" for p in (HERE / "images" / "art").glob("*.webp"))
     for folder in ("ref", "sheets"):
         out += sorted(f"{folder}/{p.name}" for p in (HERE / folder).glob("*.html"))
     return out

@@ -10,10 +10,12 @@ import html
 import json
 import pathlib
 import re
+import urllib.parse
 
 import offline
 import seo
 import adventures as ADV
+import art as ART
 import maps as GMAPS
 import titles as TI
 import ascending_ac as AAC
@@ -4949,6 +4951,17 @@ header::after { content:""; display:block; clear:both; }
 .cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
 .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 @media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
+/* public-domain spot art (data/art.py): ink blends into the paper; line art is inverted in dark mode */
+.art { float:left; width:var(--w); margin:0 1.6rem .6rem 0; }
+.art img { display:block; width:100%; height:auto; mix-blend-mode:multiply; }
+.art figcaption { color:var(--muted); font-size:.78rem; line-height:1.4; margin-top:.35rem; }
+.art figcaption a { color:inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .art img { mix-blend-mode:normal; }
+  :root:not([data-theme="light"]) .art.line img { filter:invert(.93); mix-blend-mode:screen; } }
+:root[data-theme="dark"] .art img { mix-blend-mode:normal; }
+:root[data-theme="dark"] .art.line img { filter:invert(.93); mix-blend-mode:screen; }
+@media (max-width:600px) { .art { width:calc(var(--w) * .56); margin:0 .9rem .4rem 0; } .art figcaption { display:none; } }
+@media print { .art img { mix-blend-mode:normal; filter:none !important; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
 h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
@@ -5732,6 +5745,21 @@ def gaz_cover(here):
     return ""
 
 
+def page_art(here):
+    """A public-domain illustration in the page header (data/art.py, images/art by tools/art.py), with its credit."""
+    from PIL import Image
+    for page, key, title, crop, kind, alt, caption in ART.ART:
+        if page == here:
+            path = f"images/art/{key}.webp"
+            with Image.open(HERE / path) as im:
+                w, h = im.size
+            commons = "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(title.replace(" ", "_"))
+            return (f'<figure class="art {kind}" style="--w:{ART.display_rem(w, h)}rem">'
+                    f'<img src="../{path}" width="{w}" height="{h}" alt="{html.escape(alt)}" loading="lazy">'
+                    f'<figcaption>{html.escape(caption)}. <a href="{commons}">נחלת הכלל</a>.</figcaption></figure>')
+    return ""
+
+
 def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     body = "".join(f'<section id="{i}"><h2>{t}</h2>{h}</section>' for i, t, h in sections)
     onpage = ""
@@ -5763,7 +5791,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
   {nav(here, sections if menu_sections else None)}
   <main>
     <header>
-      {COVER if here == "index.html" else gaz_cover(here)}
+      {COVER if here == "index.html" else gaz_cover(here) or page_art(here)}
       <p class="eyebrow">{eyebrow}</p>
       <h1>{title}{en_html}</h1>
       <p class="lead">{fix(lead)}</p>

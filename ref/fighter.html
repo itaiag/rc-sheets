@@ -89,6 +89,17 @@ header::after { content:""; display:block; clear:both; }
 .cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
 .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 @media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
+/* public-domain spot art (data/art.py): ink blends into the paper; line art is inverted in dark mode */
+.art { float:left; width:var(--w); margin:0 1.6rem .6rem 0; }
+.art img { display:block; width:100%; height:auto; mix-blend-mode:multiply; }
+.art figcaption { color:var(--muted); font-size:.78rem; line-height:1.4; margin-top:.35rem; }
+.art figcaption a { color:inherit; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .art img { mix-blend-mode:normal; }
+  :root:not([data-theme="light"]) .art.line img { filter:invert(.93); mix-blend-mode:screen; } }
+:root[data-theme="dark"] .art img { mix-blend-mode:normal; }
+:root[data-theme="dark"] .art.line img { filter:invert(.93); mix-blend-mode:screen; }
+@media (max-width:600px) { .art { width:calc(var(--w) * .56); margin:0 .9rem .4rem 0; } .art figcaption { display:none; } }
+@media print { .art img { mix-blend-mode:normal; filter:none !important; } }
 .eyebrow { color:var(--accent); font-weight:700; font-size:.9rem; margin:0 0 .3rem; }
 h1 { font-weight:800; font-size:clamp(2.1rem, 6vw, 3.1rem); line-height:1.05; margin:0 0 .7rem; }
 h1 .en { white-space:nowrap; font-weight:400; font-size:1rem; color:var(--muted); margin-inline-start:.6rem; direction:ltr; unicode-bidi:isolate; }
@@ -657,7 +668,7 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
   </nav>
   <main>
     <header>
-      
+      <figure class="art line" style="--w:16rem"><img src="../images/art/pyle-gawaine.webp" width="512" height="576" alt="אביר בשריון עם מגן וקסדה מעוטרים" loading="lazy"><figcaption>הווארד פייל, ״סר גוויין״, מתוך ״סיפור המלך ארתור ואביריו״ (1903). <a href="https://commons.wikimedia.org/wiki/File:Arthur-Pyle_Sir_Gawaine_the_Son_of_Lot%2C_King_of_Orkney.JPG">נחלת הכלל</a>.</figcaption></figure>
       <p class="eyebrow">פרק 2 · סוגי דמויות</p>
       <h1>לוחם <span class="en" lang="en">Fighter</span></h1>
       <p class="lead">מי שהלחימה היא דרכו בחיים. הכי טוב בקרב, עם הכי הרבה נקודות פגיעה, ויכול להשתמש בכל נשק ובכל שריון.</p>
