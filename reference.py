@@ -5719,6 +5719,19 @@ COVER = ('<figure class="cover"><img src="images/cover-he.jpg" width="360" heigh
          'alt="עטיפת אוגדן הכללים, המהדורה העברית של מבוכים ודרקונים"></figure>')
 
 
+def gaz_cover(here):
+    """The Gazetteer's own cover on its summary page, small, like COVER (images/covers, tools/make_covers.py)."""
+    from PIL import Image
+    for page, title, n in GAZ_LIST:
+        if page == here:
+            path = f"images/covers/gaz{n}.jpg"
+            with Image.open(HERE / path) as im:
+                w, h = im.size
+            return (f'<figure class="cover"><img src="../{path}" width="{w}" height="{h}" '
+                    f'alt="עטיפת הרשומון GAZ{n}, {html.escape(title)}"></figure>')
+    return ""
+
+
 def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
     body = "".join(f'<section id="{i}"><h2>{t}</h2>{h}</section>' for i, t, h in sections)
     onpage = ""
@@ -5750,7 +5763,7 @@ def document(here, title, en, eyebrow, lead, sections, menu_sections=True):
   {nav(here, sections if menu_sections else None)}
   <main>
     <header>
-      {COVER if here == "index.html" else ""}
+      {COVER if here == "index.html" else gaz_cover(here)}
       <p class="eyebrow">{eyebrow}</p>
       <h1>{title}{en_html}</h1>
       <p class="lead">{fix(lead)}</p>

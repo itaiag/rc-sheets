@@ -75,6 +75,9 @@ first page; `reference.COVER`), to name the book, as fan archives do. It is not 
 Fan Content Policy, so the footer disclaimer (`rulers.DISCLAIMER`, also on the sheets) carries its notice (unofficial
 fan content, not approved by Wizards, portions © Wizards of the Coast LLC) and says anything is removed on the
 rights holder's request. Keep such images small and only to identify a book; no full-size scans.
+Each Gazetteer page shows that Gazetteer's cover the same way (`images/covers/gaz<n>.jpg`, 360 px wide, the first page
+of the scan in the owner's Drive folder, rendered by `tools/make_covers.py`, run by hand for a new Gazetteer;
+`reference.gaz_cover()`).
 The installed app's icon and splash screens use the same cover (see above), by the owner's choice; the icon is cut
 from the painting alone, leaving out the D&D logo and the TSR and publisher's marks, so the app is not branded with
 WotC's trademarks; the iOS splash shows the whole cover, as the home page does.
