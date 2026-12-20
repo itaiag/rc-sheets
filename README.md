@@ -381,7 +381,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
 - `ref/adventures.html` (addition, list in `data/adventures.py`): the classic D&D modules (B, X, CM, M, IM, solos,
   O, AC, DA, DDA) by boxed set, with levels, first English year, the Mitzuv International Hebrew edition and year
   where one exists (B5, B6, B11, B12, X1–X5, M1, AC7, and the Hebrew-only HCM1/HCM2 by Geva Peri), and a one-line
-  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ10's ten adventures, the Temple of Oenkmar with no level and the others as the book words them (low, low to mid, mid, high; shown as "נמוכות", "בינוניות", "גבוהות"); GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges; GAZ12's three adventures (only "Box of Rain" gives levels, 1-3) and its nineteen untitled adventure ideas, one row each with the book's group heading (Basic, Expert, Companion, Masters, Other Gazetteers) as the English title and the group's level range), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
+  summary of our own; then the short adventures printed inside the Gazetteers (`GAZETTEER`, GAZ1's twenty-one ideas with the book's level groups (Basic, Expert 4-9, Expert 10-14, Companion); GAZ2's fifteen Kirkuk scenarios (no levels given, shown as "לא צוין") and nine Ylari tales (B/X/CM/M codes as level ranges); GAZ3's twenty story adventures and the sample graduation test (level 9 magic-user); GAZ4's twenty-six boxed adventures (Basic/Expert/Companion/Master as level ranges); GAZ5's six scenarios and six outlines, levels from the boxed set the book names; GAZ6's three adventures and thirteen ideas, with the levels the book gives; GAZ7's three adventures, levels 1-14 since the book names only Basic and Expert play; GAZ8's fourteen adventures with the book's levels, all linking to the adventures section; GAZ9's eleven adventures under the book's Basic/Expert/Companion/Master headings as level ranges, the Harbor Inhabitants 1-14 since it is Basic if talked out and Expert if fought; GAZ10's ten adventures, the Temple of Oenkmar with no level and the others as the book words them (low, low to mid, mid, high; shown as "נמוכות", "בינוניות", "גבוהות"); GAZ11's seven adventures, two each under the book's Basic, Expert and Companion headings and one for Master, as level ranges; GAZ12's three adventures (only "Box of Rain" gives levels, 1-3) and its nineteen untitled adventure ideas, one row each with the book's group heading (Basic, Expert, Companion, Masters, Other Gazetteers) as the English title and the group's level range); GAZ13's six adventure outlines with the book's labels as level ranges (Basic/low Expert 1-9, Expert 4-14, High Expert 10-14, Companion 15-25, low and high Expert read as GAZ1's split)), linking to our Gazetteer page. Sources: Wikipedia's module list, the TSR Archive Hebrew pages, the Acaeum. Hollow World,
   Thunder Rift and the Gazetteers are not listed.
 - `ref/titles.html` (addition, data in `data/titles.py`): the level titles of the BECMI books, which the RC
   dropped (cleric עוזר … פטריארך, fighter חייל … לורד, and so on), as an all-classes table and one table per class.
@@ -657,6 +657,34 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   points as printed ("9d4+1 maximum"); the Fate table on 1d10; animal language once a day per four levels, rounded up;
   the Ethengars' tactics results as the first value of each pair, like the RC's table; the Taijit warriors' damage as
   printed; the hakomon Ckartai at level 12; the light and flame arrows' missing values left blank.
+- `ref/shadow-elves.html` (addition, data in `data/gaz_shadow_elves.py`): **not from the RC**. A Hebrew summary of
+  the Gazetteer GAZ13 *The Shadow Elves* (TSR 9287, Carl Sargent and Gary Thomas, 1990), the Players' Guide and the
+  DM's Guide with its insert "What Everyone Knows", built like the other Gazetteer pages (the PDF has no usable text
+  layer: it was OCRed only to find things, and text, numbers and tables were read from the page images; notes in
+  `tools/out/gaz13/`). In full: the shadow elf character and its experience table (levels 1-36 with attack ranks and
+  spells), the skills with their abilities, the elf spell lists and all the new and changed spells, the shaman (rules,
+  experience and spell table, spell lists, new spells), the fourteen-month calendar and its special days, the true
+  timeline, the shaman orders, the soul crystals and the four spells of the Radiance, the soul crystal table, the
+  travel routes, obstacle and giant slug tables, the army and its watches, gravity artillery, the Stone Door spell,
+  the skinwing, Boneless and darksnap stat blocks, the NPCs' stat lines, and the Crown of Corruption adventure's stat
+  lines and key. Condensed: the shadow elves' own history, a day in the City of Stars, the Way of the Shamans, the
+  fourteen verses, the true history, geography and places, the City of Stars key and the temple, the four "What
+  Everyone Knows" monologues, fungi and fauna, the plot against Alfheim and the Serpent's Eyes, the other lands, the
+  campaign types and the six adventures. DM-only parts are marked "למנחה". Differences: level 17 at 2,250,000 XP
+  (2,350,000 in the RC and GAZ5); combat options at 830,000 or 850,000 XP; Table 1 note (a) unspecified; Acting on
+  Intelligence (Charisma in the RC), sound imitation on Dexterity (the RC's Mimicry on Intelligence), Teaching on
+  Wisdom (PG) or Intelligence (DM p. 11); Rock Door's text saying "druid"; Raise Dead Fully "like the 8th-level raise
+  dead"; Call Upon Souls one level per ten souls in the crystal (PG) against one level per soul called (DM); 1-100
+  souls in a crystal (PG) against at most 40 in the table; the month list's "Refuge, Stone" (15 names for 14 months)
+  and "Names 2"; the conversion example's "fourth month"; gestation 12 months or 28 weeks; Aengmor finished 1332 BC
+  (timeline) or 1352 BC (DM p. 44, GAZ10), first contact 130 or 131; the cavern's height; the skinwing's 7-9 HD
+  flying speed; two places where the text breaks off (the acolyte rite, DM p. 13, and Stone Door); GAZ5's Chaotic
+  alignment, which the DM's Guide calls untrue; and the reference to "GAZ 3, The Elves of Alfheim" (GAZ5).
+  Interpretations: the surface dates of the shadow elf months are ours, from the book's rule (1 Gathering = 1
+  Nuwmont); both versions of Call Upon Souls are given, for the referee to choose; the skinwing row as printed; the
+  "Radiance" as GAZ3's "הקרינה"; the druj, dusanu and elemental drakes of the adventures, and the book's giant shroud
+  spider (no stats given), left as plain names since the RC has no such monsters; "low" and "high" Expert in the
+  adventure levels read as 4-9 and 10-14.
 
 | Class | Pages |
 |---|---|
@@ -1104,7 +1132,7 @@ and "ניקוי הדף" clears it.
 - `data/creation.py` holds chapter 1 (steps, ability tables, alignment, heights and weights, experience bonuses).
 - `data/encounters.py` and `data/combat.py` hold chapters 7 and 8 (tables, checklists and rules as (term, text)
   rows).
-- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py`, `data/gaz_thar.py`, `data/gaz_darokin.py` and `data/gaz_ethengar.py` hold the GAZ1 to GAZ12 summaries in the prose block format of
+- `data/gaz_karameikos.py`, `data/gaz_ylaruam.py`, `data/gaz_glantri.py`, `data/gaz_ierendi.py`, `data/gaz_alfheim.py`, `data/gaz_rockhome.py`, `data/gaz_northern.py`, `data/gaz_shires.py`, `data/gaz_minrothad.py`, `data/gaz_thar.py`, `data/gaz_darokin.py`, `data/gaz_ethengar.py` and `data/gaz_shadow_elves.py` hold the GAZ1 to GAZ13 summaries in the prose block format of
   `data/world.py`.
 - `data/spells.py` holds the cleric and magic-user spell lists with Hebrew names, range and duration.
 - `sheet.js` is the fill-in script (fields, ability bonus, portrait upload). It is inlined into every sheet.

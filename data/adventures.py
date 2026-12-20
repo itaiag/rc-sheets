@@ -560,6 +560,20 @@ GAZETTEER = [
      "רעיון קצר: סכסוכים עם שתי המעצמות, אולי בעזרה לאחת מהן בהורדות אתנגריות."),
     ("GAZ12", "Adventures Using Other Gazetteers", "לא צוין", 1989, "בארצות הרשומונים האחרים", "ethengar.html#ideas",
      "רעיון קצר: אתנגרים נשלחים לאסוף מידע ולנהל דיפלומטיה בארצות השכנות, ומשם התנגשויות ומלחמות."),
+    # GAZ13 labels each adventure outline (DM pp. 58-63): "Basic/low Expert", "Expert", "High Expert", "Companion".
+    # Low and high Expert are read as GAZ1's split, 4–9 and 10–14.
+    ("GAZ13", "Contraband", "1–9", 1990, "סחורה אסורה", "shadow-elves.html#adv-contraband",
+     "שמירה על שיירת סוחרים במנהרות לגרונלנד החדשה, ובמטען מתגלה סם ממכר."),
+    ("GAZ13", "Spider Hunt!\u200e", "1–9", 1990, "ציד עכבישים!", "shadow-elves.html#adv-spider-hunt",
+     "פירנפל צייד העכבישים שוכר עוזרים ללכוד עכבישי תכריך ענקיים ביער העכבישים."),
+    ("GAZ13", "Follow the Patsy", "4–14", 1990, "בעקבות הפתי", "shadow-elves.html#adv-patsy",
+     "חוקר מגושם ונלהב שוכר שומרים כדי למצוא את מקורות הנהר שלא מופו."),
+    ("GAZ13", "Something Rotten in the Warrens", "4–14", 1990, "משהו רקוב במחילות",
+     "shadow-elves.html#adv-warrens", "מים מזוהמים זורמים מהמחילות לאגם הדרקון, ומישהו צריך למצוא למה."),
+    ("GAZ13", "Death in Darokin", "10–14", 1990, "מוות בדארוקין", "shadow-elves.html#adv-darokin",
+     "בתחפושת של אלפי פני השטח, לחסל בדארוקין דיפלומט שמממן את אלפהיים."),
+    ("GAZ13", "Crown of Corruption", "15–25", 1990, "כתר השחיתות", "shadow-elves.html#crown",
+     "אל־מתים מצומקים במדבר הנשמות האבודות, ועל אחד מהם, אומרים, אבני חן."),
 ]
 
 HEBREW = [

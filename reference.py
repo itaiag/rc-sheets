@@ -56,6 +56,7 @@ import gaz_minrothad as GM
 import gaz_thar as GT
 import gaz_darokin as GD
 import gaz_ethengar as GE
+import gaz_shadow_elves as GH
 import adnd as AD
 import campaign as CA
 import weapons_armor as WA
@@ -1585,7 +1586,8 @@ def world_sections():
         f'על גילדות מינרותאד (GAZ9) – <a href="minrothad.html">{GM_TITLE}</a>; '
         f'על האדמות השבורות ושבטי האורקים (GAZ10) – <a href="orcs-of-thar.html">{GT_TITLE}</a>; '
         f'על דרוקין (GAZ11) – <a href="darokin.html">{GD_TITLE}</a>; '
-        f'על חאנויות אתנגר (GAZ12) – <a href="ethengar.html">{GE_TITLE}</a>.'))
+        f'על חאנויות אתנגר (GAZ12) – <a href="ethengar.html">{GE_TITLE}</a>; '
+        f'על אלפי הצללים (GAZ13) – <a href="shadow-elves.html">{GH_TITLE}</a>.'))
 
 
 def planes_rows():
@@ -1963,6 +1965,57 @@ def ge_sections():
 
 def ge_rows():
     return prose_rows(GE.SECTIONS, GE_PAGE, GE_TITLE)
+
+
+GH_PAGE, GH_TITLE = "ref/shadow-elves.html", "אלפי הצללים"
+GH_LINKS = ProseLinks(calendar="calendar.html", world="world.html#caverns-of-the-shadow-elves",
+                      adventures="adventures.html", war="war-machine.html", movement="movement.html",
+                      mastery="mastery.html", climbing="procedures.html#climbing", elf="elf.html",
+                      ranks="elf.html#levels", options="fighter.html#abilities", thief="thief.html#abilities",
+                      **{"strongholds-se": "strongholds.html#authorities", "alfheim-magic": "alfheim.html#magic",
+                         "hollow-world": "world.html#hollow", "radiance-glantri": "glantri.html#radiance",
+                         "nucleus": "glantri.html#nucleus"},
+                      alfheim="alfheim.html", glantri="glantri.html", rockhome="rockhome.html",
+                      darokin="darokin.html", thar="orcs-of-thar.html", ethengar="ethengar.html",
+                      rafiel="#npc-rafiel", sixhand="#npc-firnafel", maflarel="#npc-maflarel",
+                      quanafel="#npc-quanafel", xatapechdi="#npc-xatapechtli", slug="#vehicles",
+                      warrens="#places", wanderers="#more", **{
+                          "soul-crystals": "#secrets", "giant-shroud-spider": "#places",
+                          "gravity-artillery": "#army", "hidden-city": "#intrigues", "lava-tunnels": "#places",
+                          "memory-gourd": "#fauna", "se-geography": "#geography",
+                          "#sp-rock-to-lava": "#sp-rock-to-lava", "#sp-rock-to-mud": "#sp-rock-to-mud",
+                          "#sp-stone-door": "#sp-stone-door"},
+                      **{"skill-" + k: "skills.html#skill-" + k for k in (
+                          "acting", "alchemy", "alertness", "alternate-magics", "animal-training", "artillery",
+                          "bargaining", "blind-shooting", "bravery", "craft", "danger-sense", "deceiving",
+                          "detect-deception", "disguise", "endurance", "law-and-justice", "leadership", "mapping",
+                          "military-tactics", "mimicry", "muscle", "music", "nature-lore", "navigation",
+                          "persuasion", "profession", "quick-draw", "riding", "signaling", "singing", "snares",
+                          "storytelling", "survival", "tracking")},
+                      **{k: "#" + k for k in (
+                          "about", "knows", "boneless", "darksnap", "skinwing", "city-key", "crown", "plot",
+                          "radiance", "se-calendar", "se-xp", "second-shadow", "secrets", "serpents-eyes", "shaman",
+                          "temple", "travel", "way", "way-of-shaman")},
+                      **{i: "#" + i for _, _, bs in GH.SECTIONS for b in bs
+                         if isinstance(b, tuple) and b[0] == "h3" for i in [b[1]] if i.startswith("sp-")},
+                      **{"ss-" + k: "#ss-" + k for k in (
+                          "ancient-history", "know-terrain", "orientation", "skinwing", "snares")})
+
+
+def gh_sections():
+    global PROSE_LINKS
+    keep, PROSE_LINKS = PROSE_LINKS, GH_LINKS
+    try:
+        return prose_sections(GH.SECTIONS, note(
+            "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ13, <span lang=\"en\" dir=\"ltr\">The Shadow "
+            "Elves (TSR 9287, Carl Sargent and Gary Thomas, 1990)</span>. הטבלאות והחוקים מתורגמים, השאר מקוצר; "
+            "מספרי העמודים בקוד הם של הרשומון."))
+    finally:
+        PROSE_LINKS = keep
+
+
+def gh_rows():
+    return prose_rows(GH.SECTIONS, GH_PAGE, GH_TITLE)
 
 
 APP2 = "נספח 2 · המרה למשחק מו״ד מורחב"
@@ -5504,7 +5557,7 @@ TOOLS_HEAD, PLAYER_TOOLS_HEAD, SHEETS_HEAD = "כלים למנחה", "כלים ל
 GAZ_LIST = [(GK_PAGE, GK_TITLE, 1), (GY_PAGE, GY_TITLE, 2), (GL_PAGE, GL_TITLE, 3), (GI_PAGE, GI_TITLE, 4),
             (GA_PAGE, GA_TITLE, 5), (GR_PAGE, GR_TITLE, 6), (GN_PAGE, GN_TITLE, 7), (GS_PAGE, GS_TITLE, 8),
             (GM_PAGE, GM_TITLE, 9), (GT_PAGE, GT_TITLE, 10),
-            (GD_PAGE, GD_TITLE, 11), (GE_PAGE, GE_TITLE, 12)]
+            (GD_PAGE, GD_TITLE, 11), (GE_PAGE, GE_TITLE, 12), (GH_PAGE, GH_TITLE, 13)]
 GAZ_HEAD = "רשומונים"
 
 
@@ -5864,6 +5917,7 @@ def search_index(pages, extra):
     rows += gt_rows()
     rows += gd_rows()
     rows += ge_rows()
+    rows += gh_rows()
     rows += race_class_rows()
     rows += thief_option_rows()
     rows += adventure_rows()
@@ -6121,7 +6175,11 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
                 (GE_PAGE, GE_TITLE, "GAZ12 The Golden Khan of Ethengar", GE.LEAD,
                  "מה כולם יודעים · דרך החיים · יצירת דמות · השאמאן · השבטים · חמולה ומעמד · מיומנויות · היסטוריה · "
                  "גאוגרפיה · פוליטיקה · החצר · לוח השנה · דמויות · ההורדות · דמויי האנוש · עולם הרוחות · חיות · "
-                 "מערכה · הרפתקאות", "דף אחד")])),
+                 "מערכה · הרפתקאות", "דף אחד"),
+                (GH_PAGE, GH_TITLE, "GAZ13 The Shadow Elves", GH.LEAD,
+                 "העם והארץ · החיים ודרך השאמאנים · דמות של אלף צללים · קסם · השאמאן · לוח השנה · ההיסטוריה "
+                 "האמיתית · סודות גבישי הנשמה · ארצות אלפי הצללים · עיר הכוכבים · מסע ומשמר · מה כולם יודעים · "
+                 "חי וצומח · דמויות · ארצות אחרות · הרפתקאות", "דף אחד")])),
     ]
 
 
@@ -6203,6 +6261,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((GT_PAGE, GT_TITLE, "GAZ10 The Orcs of Thar", GAZ_HEAD, GT.LEAD, gt_sections()))
     pages.append((GD_PAGE, GD_TITLE, "GAZ11 The Republic of Darokin", GAZ_HEAD, GD.LEAD, gd_sections()))
     pages.append((GE_PAGE, GE_TITLE, "GAZ12 The Golden Khan of Ethengar", GAZ_HEAD, GE.LEAD, ge_sections()))
+    pages.append((GH_PAGE, GH_TITLE, "GAZ13 The Shadow Elves", GAZ_HEAD, GH.LEAD, gh_sections()))
     for p in pages:
         if p[0] in GAZ_EYEBROW:  # "רשומונים · GAZ1"
             p = p[:3] + (GAZ_EYEBROW[p[0]],) + p[4:]
