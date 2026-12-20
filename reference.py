@@ -1797,7 +1797,7 @@ def gn_rows():
 
 
 GS_PAGE, GS_TITLE = "ref/five-shires.html", "חמשת המחוזות"
-GS_LINKS = ProseLinks(calendar="calendar.html", world="world.html#shires", adventures="adventures.html",
+GS_LINKS = ProseLinks(**{"sheet-master": "../sheets/halfling-master.html"}, calendar="calendar.html", world="world.html#shires", adventures="adventures.html",
                       war="war-machine.html", siege="siege.html", mastery="mastery.html",
                       experience="experience.html", relics="procedures.html#relics", titles="titles.html",
                       druid="cleric.html#druid", ylaruam="ylaruam.html", **{"ylaruam-story": "ylaruam.html#storytelling",
@@ -5543,7 +5543,8 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
                     ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד"), ("sheets/elf.html", "אלף"),
                     ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן"),
                     # Classes from the Gazetteers (additions, built by make_sheets.GAZ_CLASSES).
-                    ("sheets/dwarf-cleric.html", "גמד־כוהן · GAZ6"), ("sheets/ethengar-shaman.html", "שאמאן אתנגרי · GAZ12"),
+                    ("sheets/dwarf-cleric.html", "גמד־כוהן · GAZ6"), ("sheets/halfling-master.html", "זוטון מאסטר · GAZ8"),
+                    ("sheets/ethengar-shaman.html", "שאמאן אתנגרי · GAZ12"),
                     ("sheets/shadow-elf.html", "אלף צללים · GAZ13"),
                     ("sheets/shadow-elf-shaman.html", "שאמאן אלפי הצללים · GAZ13")]
 

@@ -54,7 +54,7 @@ Dice are written Hebrew style: `2ק6`, `1ק8+2`.
 ## Layout and files
 | File | Role |
 |---|---|
-| `make_sheets.py` | Builds `sheets/*.html` (one character sheet per class, `CLASSES`; demihumans' attack ranks via `demi_levels()`), then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. `GAZ_CLASSES` are the classes from the Gazetteers (dwarf-cleric, Ethengar shaman, shadow elf, shadow elf shaman), built from the tables in `data/gaz_rockhome.py`, `data/gaz_ethengar.py` and `data/gaz_shadow_elves.py`; their footer is `GAZ_FOOT`. |
+| `make_sheets.py` | Builds `sheets/*.html` (one character sheet per class, `CLASSES`; demihumans' attack ranks via `demi_levels()`), then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. `GAZ_CLASSES` are the classes from the Gazetteers (dwarf-cleric, halfling Master, Ethengar shaman, shadow elf, shadow elf shaman), built from the tables in `data/gaz_rockhome.py`, `data/gaz_shires.py`, `data/gaz_ethengar.py` and `data/gaz_shadow_elves.py`; their footer is `GAZ_FOOT`. |
 | `data/tables.py`, `data/spells.py` | Transcribed class tables and spell lists (with page numbers). |
 | `rulers.py` / `rulers.js` / `rulers.css` | Dominion and army sheets: HTML builder, live calculations, styles. `write_pages()` returns the index rows. |
 | `reference.py` | Builds the home page `index.html`, the web reference `ref/*.html` (classes, spells, equipment) and `search-index.js`. `MENU` is the sidebar in book chapter order; `home_sections()` the home page; `search_index()` the search rows. Screen-first pages with their own inline CSS, not A4 sheets. |
@@ -119,7 +119,7 @@ Dice are written Hebrew style: `2ק6`, `1ק8+2`.
 | `seo.py` | Keeps search engines out (the owner's choice, copyright worries: no sitemap, canonical or structured data; don't add them back) and analytics: `head(path, title, description)` (`noindex, nofollow` robots tag, Open Graph, the GA4 tag when `GA_ID` is set, the Search Console tag on the home page when `GSC_TOKEN` is set) in `reference.document()`; sheets get `<!--seo-->` from `make_sheets.document()`, filled by `finish(rows)`. |
 | `bidi.py` | `ltr`, `dice`, `dice_in`, and `fix()` (dice, ranges like `1–2` and signed numbers in Hebrew text). |
 | `sheet.css` | Base stylesheet, copied from `bfrpg/printable-sheets` (a sister project with BFRPG sheets), additions at the end. |
-| `sheet.js` | Fill-in script for character sheets. |
+| `sheet.js` | Fill-in script for character sheets. Saved under the file name (`-aac` stripped), or under the sheet named by `<meta name="rc-store">` (`document(store=…)`: the halfling Master shares the halfling's character). |
 | `tools/book.py`, `tools/check.py` | Read the books; render/verify the sheets. `tools/out/` is ignored. |
 
 Generated HTML is committed (Pages serves it). Each sheet is **one self-contained file**: CSS and JS are inlined by

@@ -4,7 +4,7 @@
 
 A Hebrew web reference for the D&D Rules Cyclopedia (TSR 1071, 1991), plus printable A4 record sheets:
 character sheets for all nine classes (cleric, fighter, magic-user, thief, dwarf, elf, halfling, druid, mystic,
-each with its level table), four more from the Gazetteers (dwarf-cleric, Ethengar shaman, shadow elf, shadow elf shaman) and
+each with its level table), five more from the Gazetteers (dwarf-cleric, halfling Master, Ethengar shaman, shadow elf, shadow elf shaman) and
 dominion and army sheets.
 
 `index.html` is the home page. Every page has the same sidebar: a search box, a "כלים למנחה" (referee tools) folder, a "כלים לשחקן" (player tools) folder, a "דפי דמות" (character sheets) folder, a "פרקי הספר" (the book's chapters) folder, a "תוספות" folder and a "רשומונים" folder.
@@ -22,7 +22,7 @@ The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open 
 monster cards, referee screen, turn tracker, and the army and dominion sheets. Tools are listed only in their tools
 folder, not under their chapter (the owner's choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
-creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets and the four Gazetteer classes from
+creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets and the five Gazetteer classes from
 `reference.CHARACTER_SHEETS`, also a menu folder, with two subheadings like the chapters in "פרקי הספר":
 "THAC0 · כמו בספר" and "דרג״ש עולה", the `-aac` copies), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
@@ -699,6 +699,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
 | Druid | sheet, level table (9-36, the cleric's), inventory, 3 spell pages |
 | Mystic | sheet, level table (with AC, move, attacks, unarmed damage, new ability), mystic abilities, inventory |
 | Dwarf-cleric (GAZ6) | sheet, level table (1-12 and attack ranks, spells per day 1-6), inventory, 2 spell pages (cleric spells 1-6) |
+| Halfling Master (GAZ8) | sheet, level table (halfling 1-8, then Master levels מ1-מ35 with attack ranks, spells per day 1-7, infravision and notes), turn undead, inventory, 2 spell pages (the GAZ8 list); shares the halfling sheet's saved character (`<meta name="rc-store">`, read by `sheet.js`) |
 | Ethengar shaman (GAZ12) | sheet, level table (1-36, spells per day 1-7, animal language uses a day), spirit guide page (the d20 guide and d6 illness tables, the advantages), inventory, 3 spell pages (the GAZ12 lists) |
 | Shadow elf (GAZ13) | sheet, level table (1-20, attack ranks from 10th, spells per day 1-9), inventory, 3 spellbook pages (the GAZ13 lists) |
 | Shadow elf shaman (GAZ13) | as the shadow elf, plus the shaman page (rules, Table 3, shaman level) after the level table and 2 shaman spell pages |
@@ -720,6 +721,13 @@ Interpretations, for the referee:
   ability. Note (a) at 600,000 XP, "same as a Fighter of levels 22-24", says nothing about in what, and is left off the
   sheet. Level 17 keeps GAZ13's 2,250,000 XP with a star (2,350,000 in the RC and GAZ5).
 - **Shadow elf infravision** is 30 m (90' / 3, the RC's conversion); the GAZ13 page said 27 m and was fixed.
+- **Halfling Master**: the table's notes give the attack ranks (B at Master 8, 300,000 XP, the RC halfling's B; C at
+  11 … K at 35); the rank stays A from Master 1 to 7. Hit points are the halfling's 8d6 plus 1 a Master level (GAZ8
+  p. 19: "+1 hit point at Master level 1 and 1 more each level"), on top of the halfling's. Saves stay the
+  halfling's at 8th level. Turning undead uses the Master level as the cleric's level. Spells: the GAZ8 list, nine a
+  level; an RC spell takes its RC range and duration even where the Master casts it at another spell level; the
+  starred ones are tagged "רשומון", with GAZ8's range and duration (Produce Fire with its new reverse, Quench Fire;
+  Remove Curse and Feeblemind as the RC's). Infravision 3 m a Master level from the 2nd.
 - **Ethengar shaman hit points**: GAZ12 p. 16 says "1d4+1 per level, 9d4+1 maximum, +1 per level thereafter"; read as
   1d4+1 every level (as the hakomon's, p. 12, and on average a cleric's d6), so 9ק4+9 at 9th and +1 a level after.
 - **Ethengar shaman weapons**: "may use swords" (p. 14) is read as the cleric's blunt weapons plus swords; armor is

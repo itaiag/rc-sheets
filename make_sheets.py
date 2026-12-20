@@ -24,6 +24,7 @@ import titles as TI  # noqa: E402
 import gaz_rockhome as G6  # noqa: E402
 import gaz_shadow_elves as G13  # noqa: E402
 import gaz_ethengar as G12  # noqa: E402
+import gaz_shires as G8  # noqa: E402
 import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
@@ -75,7 +76,7 @@ def raw_thac0(col, level=0, rank=None):
 
 def attack_bonus(r):
     """Ascending AC attack bonus = 19 − the attack row (ref/ascending-ac.html, same numbers as its table)."""
-    raw = raw_thac0(r["col"], int(r["level"] or 0), r.get("rank_en"))
+    raw = raw_thac0(r["col"], int(r["level"]) if r["level"].isdigit() else 0, r.get("rank_en"))
     assert raw == r["thac0"] or r["thac0"] <= 2, r  # the printed THAC0 and the row agree from 3 up
     return ltr(f"+{19 - raw}")
 
@@ -341,7 +342,8 @@ CLASSES = {
 # page images): the dwarf-cleric from GAZ6 pp. 7-8 (data/gaz_rockhome.py), the shadow elf and the shaman from
 # GAZ13 Players' Guide pp. 14-15, 26-27 (data/gaz_shadow_elves.py).
 EN_RANK = {he: en for en, he in T.RANK_HE.items()}
-GAZ_FOOT = {12: "הרשומון <bdi>GAZ12 The Golden Khan of Ethengar</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
+GAZ_FOOT = {8: "הרשומון <bdi>GAZ8 The Five Shires</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
+            12: "הרשומון <bdi>GAZ12 The Golden Khan of Ethengar</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
             6: "הרשומון <bdi>GAZ6 The Dwarves of Rockhome</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
             13: "הרשומון <bdi>GAZ13 The Shadow Elves</bdi>, לא מאוגדן הכללים · דף דמות בעברית"}
 
@@ -479,6 +481,67 @@ def _plain(text):
 
 ETHENGAR_NEW = {t[0]: t for t in G12.SHAMAN_SPELLS}
 
+
+# ---- the halfling Master, GAZ8 Player's Booklet pp. 19-24 (data/gaz_shires.py)
+# Master rows of the table (p. 20): attack rank and what the note gives, by Master level (the notes column).
+MASTER_RANKS = {8: "B", 11: "C", 14: "D", 17: "E", 20: "F", 23: "G", 26: "H", 29: "I", 32: "J", 35: "K"}
+MASTER_NOTE_SHORT = {8: "חצי נזק מלחשים", 14: "אפשרויות הקרב, 2 התקפות", 26: "חצי נזק מנשיפה",
+                     30: "מאסטר עליון", 32: "נתיב הגיבור האפי", 35: "3 התקפות"}
+
+
+def master_levels():
+    """The halfling's levels 1-8 (rank A at 8th), then Master levels 1-35 (GAZ8 PB p. 20). Ranks follow the
+    table's notes (B at Master 8, 300,000 XP, as the RC halfling's B; ... K at Master 35); before Master 8 the rank
+    stays A. Hit points: the halfling's 8d6, +1 a Master level (p. 19). Saves stay the halfling's at 8th; turning
+    undead as a cleric of the Master level; infravision 3 m a Master level from the 2nd."""
+    rows = demi_levels(T.HALFLING_XP, 6, 0, T.HALFLING_SAVES, T.HALFLING_RANKS[:1])
+    for r in rows:
+        r.update(note="", infra="")
+    rank = "A"
+    for lv, xp_s, _note, spells in G8.MASTER_TABLE:
+        rank = MASTER_RANKS.get(lv, rank)
+        rows.append(dict(level=f"מ{lv}", rank=T.RANK_HE[rank], xp=xp_s, hd=f"8ק6+{lv}", thac0=T.THAC0_RANK[rank],
+                         saves=T.by_range(T.HALFLING_SAVES, 8), spells=[int(v) for v in spells.split()], col=0,
+                         rank_en=rank, note=MASTER_NOTE_SHORT.get(lv, ""), infra=ltr(f"{3 * (lv - 1)} מ׳") if lv > 1 else "–"))
+    return rows
+
+
+# The new or changed Master spells (PB pp. 21-24): range, duration, reversible; None = as the RC spell.
+MASTER_NEW = {
+    "ידיעת כוונה": ("0 (המאסטר בלבד)", "סיבוב לכל דרגה", True), "זוהר": ("47 מ׳", "6 תורים", False),
+    "חנית קוצים": ("מגע", "2 סיבובים", False),
+    "הליכה על המים": ("0 (המאסטר או יצור שנגע בו)", "סיבוב לכל דרגה", False),
+    "שקט": ("40 מ׳", "מיוחד", False), "הדיפת ברק": ("40 מ׳", "מיידי", False),
+    "הדיפת חומר דומם": ("40 מ׳", "סיבוב לכל דרגה", False), "צעקה": ("40 מ׳", "מיידי", False),
+    "לבישת צורת חיה": ("0", "עד שהמאסטר מפסיק", False), "אחיזת האדמה": ("מגע", "תמידי", False),
+    "אגרוף הצמחים": ("47 מ׳", "סיבוב לכל דרגה", False),
+}
+
+
+def master_spells():
+    """GAZ8 PB p. 21, the Master's lists: RC spells at the Master's spell levels (their RC range and duration) and,
+    starred, the new or changed ones (tagged). Produce Fire comes with its new reverse, Quench Fire."""
+    rc = {s["en"].lower(): s for book in _RC_SPELLS.values() for spl in book.values() for s in spl}
+    out = {}
+    for lv, text in G8.MASTER_SPELLS:
+        text = text.replace(" (והפוך: כיבוי אש*)", "*").rstrip(".")
+        out[int(lv)] = []
+        for m in re.finditer(r"«([^|»]+)\|[a-z]+:([^»]+)»(\*?)|([^,«»]+?)\*", text):
+            he, en, star, new = m.groups()
+            if new:
+                he = new.strip()
+                rng, dur, rev = MASTER_NEW[he]
+                spell = dict(en=he, he=he, range=rng, duration=dur, reversible=rev, tag="רשומון")
+            else:
+                base = rc[en.lower()]
+                rng = "המטיל בלבד" if base["range"] in _ONLY else base["range"]
+                spell = dict(en=en, he=he, range=rng, duration=base["duration"],
+                             reversible=base["reversible"] or bool(star and en == "Produce Fire"),
+                             tag="רשומון" if star else None)
+            out[int(lv)].append(spell)
+    assert sum(map(len, out.values())) == 63, sum(map(len, out.values()))  # nine a level (p. 21)
+    return out
+
 GAZ_CLASSES = {
     "dwarf-cleric": dict(
         name="גמד־כוהן", the="הגמד־הכוהן", file="dwarf-cleric.html", gaz=6,
@@ -538,6 +601,33 @@ GAZ_CLASSES = {
         ],
     ),
     "shadow-elf": SHADOW_ELF,
+    # Halfling Master, GAZ8 PB pp. 19-24; shares the halfling sheet's saved character.
+    "halfling-master": dict(
+        CLASSES["halfling"], name="זוטון מאסטר", the="הזוטון המאסטר", file="halfling-master.html", gaz=8,
+        store="halfling.html", max_level="8, ואחריה דרגות מאסטר 1–35",
+        hd="ק6; מדרגת מאסטר 1: +1 נק״פ לדרגה", levels=master_levels(), ranks=True,
+        table_hint="דרגות 1–8 של זוטון, ואחריהן דרגות מאסטר מ1–מ35",
+        extra=(["ראיית<br>אינפרא", "מה מקבלים"], lambda r: [r["infra"], r["note"]]), extra_title="מאסטר",
+        spell_levels=7, spells=master_spells(), spell_mode="prepared", spell_title="לחשי המאסטר",
+        custom=("מתנות מהגיבורים העליונים", "לחש מיוחד שנוב נאר, קובר־הם או ברינדורהין העניקו רק לך"),
+        spell_hint=("כמו כוהן: המאסטר מתפלל ומקבל לחשים מהגיבורים העליונים, לפי הטבלה, ורק בתוך חמשת המחוזות (עד "
+                    "מאסטר עליון, מ30). <b>הכנתי היום:</b> סמנו בעיפרון את הלחשים להיום; לחש שהוטל נמחק. "
+                    "<span class=\"tag light\">רשומון</span> = לחש חדש או שונה, בדף חמשת המחוזות באתר."),
+        about=[
+            "<b>איך נעשים:</b> זוטון בדרגה 8 מלווה מאסטר 4 עד 6 חודשים, לומד את היער ועושה \"הרפתקה גדולה\" "
+            "בשבילו. הוא שומר את נקודות הפגיעה ואת יכולות הזוטון, ומדרגת מאסטר 1 (200,000 נק״נ) מתקדם בטבלת "
+            "המאסטר. לשם מוסיפים את המחוז: \"ג׳וליאר הית׳רפוט המחוז הגבוה\".",
+            "<b>לחשים</b> כמו כוהן, לפי הטבלה, מרשימת המאסטר (עוצמה 1–7), גם בצורה ההפוכה. מחוץ לחמשת המחוזות "
+            "אין לחשים חדשים, עד מאסטר עליון (מ30). <b>גירוש אל-מתים</b> ככוהן בדרגת המאסטר (עמוד 3).",
+            "<b>היער:</b> מכיר את החיות, העקבות והשבילים במחוזות, ותמיד מוצא שם מים. <b>ראיית אינפרא</b> מהגיבורים "
+            "העליונים: 3 מ׳ בדרגת מאסטר 2, ועוד 3 מ׳ לכל דרגה. <b>הסירוב</b> לפי תבונה וחוכמה כפולות.",
+            "<b>חובה:</b> מגן על ההין ועל המחוזות; לא צד לשם ספורט. יציאה מהמחוזות להרפתקה בלי שהמורה, שריף או "
+            "אות מהגיבורים קראו לו היא עזיבת הייעוד, עד דרגת התקפה ט (מ29). מאסטר שעוזב מאבד את הלחשים והיכולות.",
+            "<b>חפצים:</b> כל חפץ קסם של דרואידים, כוהנים, קוסמים ושל כל המקצועות, וכל נשק, שריון וחפץ של זוטונים.",
+            "<b>דרגות התקפה</b> לפי הטבלה (ב במ8, ג במ11 ... כ במ35), שמשפרות את ה-THAC0; גלגולי ההצלה נשארים כמו "
+            "בדרגה 8 של זוטון. <b>יכולות הזוטון</b> (הסתתרות, בונוסים בקרב) נשארות: ראו את דף הזוטון.",
+        ],
+    ),
     "shadow-elf-shaman": dict(
         SHADOW_ELF, name="שאמאן אלפי הצללים", the="שאמאן אלפי הצללים", file="shadow-elf-shaman.html",
         prime="חוכמה ותבונה (שתיהן 9 לפחות)", shaman=True,
@@ -835,6 +925,12 @@ def class_box(key, cfg):
                '<div class="write"></div></div>', "מדרגה 2, לפי עמוד 2") + fix(f"""<div class="note-box"><b>אין
                 גירוש אל-מתים.</b> <b>זיוונות</b> עד 20 מ׳. <b>גילוי</b> מלכודות ובנייה: 1–2 בק6.</div>
               <div class="note-box"><b>רשימת הלחשים</b> נמצאת {cfg['spell_where']}.</div>""")
+    if key == "halfling-master":
+        return spells_day_panel(
+            7, '<div class="turn"><span class="label">דרגת מאסטר והמחוז <span class="hint">ודרגת התקפה</span></span>'
+               '<div class="write"></div></div>', "לפי עמוד 2") + fix(f"""<div class="note-box"><b>גירוש אל-מתים</b>
+                בעמוד 3. <b>מול גדול מאדם:</b> −2 לדרג״ש. <b>ירי:</b> +1. <b>יוזמה:</b> +1.</div>
+              <div class="note-box"><b>רשימת הלחשים</b> נמצאת {cfg['spell_where']}.</div>""")
     if key == "ethengar-shaman":
         return spells_day_panel(
             7, '<div class="turn"><span class="label">רוח־המדריך <span class="hint">עמוד 3</span></span>'
@@ -1090,7 +1186,8 @@ def page_second(cfg, n, total):
             "מגלגלים ק100. הצלחה אם התוצאה שווה לאחוז או נמוכה ממנו. "
             "את מציאת מלכודות, תנועה חרישית, התחבאות בצללים ושמיעת רחשים המנחה מגלגלת בסוד.")
     else:
-        title, box, table, legend = "גירוש אל-מתים", "לפי דרגת הכוהן; מגלגלים 2ק6", turn_table(), TURN_LEGEND
+        who = "המאסטר" if cfg["key"] == "halfling-master" else "הכוהן"
+        title, box, table, legend = "גירוש אל-מתים", f"לפי דרגת {who}; מגלגלים 2ק6", turn_table(), TURN_LEGEND
     inner = f"""      <header class="hd2">
         <h1>{title}</h1>
         {NAME_COPY}
@@ -1258,7 +1355,7 @@ def sheet_pages(key, aac=False):
         cfg.update(aac=True, about=[aac_text(a) for a in cfg["about"]])
         if key == "mystic":
             cfg["extra"] = (MYSTIC_HEAD_AAC, mystic_cols_aac)
-    second = key in ("thief", "cleric", "mystic", "ethengar-shaman") or cfg.get("shaman")
+    second = key in ("thief", "cleric", "mystic", "ethengar-shaman", "halfling-master") or cfg.get("shaman")
     n_inv = 4 if second else 3
     custom_rows = 6 if cfg.get("spell_mode") == "book" else 10
     chunks = spellbook_chunks(cfg["spells"], reserve=custom_rows + 4) if cfg.get("spells") else []
@@ -1293,14 +1390,15 @@ def sheet_pages(key, aac=False):
     return pages
 
 
-def document(title, body, note, script=None):
+def document(title, body, note, script=None, store=None):
+    """store: another sheet's file name whose saved character this sheet shares (sheet.js reads <meta name=rc-store>)."""
     script = SCRIPT if script is None else script
     return f"""<!doctype html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · אוגדן הכללים</title>
+<title>{title} · אוגדן הכללים</title>{f'{chr(10)}<meta name="rc-store" content="{store}">' if store else ""}
 {seo.MARK}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1357,6 +1455,9 @@ INDEX_INFO = {
     "mystic": ("Mystic", "נזיר שנלחם בידיים חשופות ובלי שריון, ומהיר וקשה לפגיעה יותר בכל דרגה.",
                ["דף דמות", "טבלת דרגות", "יכולות מיסטיקן", "ציוד"]),
     # Classes from the Gazetteers (additions, not from the RC).
+    "halfling-master": ("Halfling Master · GAZ8", "זוטון מדרגה 8 שנעשה שומר היער של חמשת המחוזות: לחשים ככוהן "
+                        "ודרואיד, גירוש אל-מתים ודרגות התקפה. משתף את הנתונים עם דף הזוטון. מהרשומון GAZ8, לא מאוגדן "
+                        "הכללים.", ["דף דמות", "טבלת דרגות", "גירוש אל-מתים", "ציוד", "לחשים"]),
     "ethengar-shaman": ("Ethengar Shaman · GAZ12", "מתווך בין שבטי הערבה לעולם הרוחות: נולד עם רוח־מדריך של חיה, "
                         "מטיל לחשים בתוף ובשירה ומשתנה לצורת החיה. מהרשומון GAZ12, לא מאוגדן הכללים.",
                         ["דף דמות", "טבלת דרגות", "הרוח־המדריך", "ציוד", "לחשים"]),
@@ -1387,20 +1488,23 @@ def main():
     for key in ["cleric", "fighter", "mu", "thief", "dwarf", "elf", "halfling", "druid", "mystic",  # book order
                 *GAZ_CLASSES]:
         cfg = CLASSES[key]
+        shared = (f' · <a href="{cfg["store"]}">דף ה{CLASSES["halfling"]["name"]}</a>: אותה דמות, אותם נתונים'
+                  if cfg.get("store") else "")
         pages = sheet_pages(key)
         twin = (f' · <a href="{aac_file(cfg["file"])}">אותו דף בדרג״ש עולה ובתוסף התקפה</a> '
-                "(הנתונים שהוקלדו משותפים לשני הדפים)")
+                "(הנתונים שהוקלדו משותפים לשני הדפים)" + shared)
         (OUT / cfg["file"]).write_text(
-            document(f"דף דמות {cfg['name']}", "".join(pages), print_note(len(pages), twin)),
+            document(f"דף דמות {cfg['name']}", "".join(pages), print_note(len(pages), twin), store=cfg.get("store")),
             encoding="utf-8", newline="\n")
         links.append(index_card(key, len(pages)))
         print("wrote", cfg["file"], len(pages), "pages")
         # The ascending AC copy (an addition, see ref/ascending-ac.html).
         pages = sheet_pages(key, aac=True)
         twin = (' · <a href="../ref/ascending-ac.html">איך עובד דרג״ש עולה</a>'
-                f' · <a href="{cfg["file"]}">אותו דף עם THAC0, כמו בספר</a> (הנתונים שהוקלדו משותפים לשני הדפים)')
+                f' · <a href="{cfg["file"]}">אותו דף עם THAC0, כמו בספר</a> (הנתונים שהוקלדו משותפים לשני הדפים)' + shared)
         (OUT / aac_file(cfg["file"])).write_text(
-            document(f"דף דמות {cfg['name']} · דרג״ש עולה", "".join(pages), print_note(len(pages), twin)),
+            document(f"דף דמות {cfg['name']} · דרג״ש עולה", "".join(pages), print_note(len(pages), twin),
+                     store=cfg.get("store")),
             encoding="utf-8", newline="\n")
         aac_links.append(("sheets/" + aac_file(cfg["file"]), cfg["name"]))
         print("wrote", aac_file(cfg["file"]), len(pages), "pages")

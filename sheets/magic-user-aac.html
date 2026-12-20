@@ -1012,8 +1012,11 @@ table { font-size: inherit; border-collapse: collapse; width: 100%; font-variant
 <script>// Fill-in fields for the printable sheets: player name, alignment, ability scores
 // (the bonus is computed) and a portrait image. Everything is saved in this browser only.
 (() => {
-  // The ascending AC copy (<class>-aac.html) shares the saved character with the book version.
-  const KEY = "rc-sheets:" + (location.pathname.split("/").pop() || "sheet").replace("-aac.html", ".html");
+  // The ascending AC copy (<class>-aac.html) shares the saved character with the book version, and a sheet with
+  // <meta name="rc-store"> (the halfling Master) shares the one of the sheet it names.
+  const STORE = document.querySelector('meta[name="rc-store"]');
+  const KEY = "rc-sheets:" + (STORE ? STORE.content
+    : (location.pathname.split("/").pop() || "sheet").replace("-aac.html", ".html"));
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { data = {}; }
   const save = () => {
