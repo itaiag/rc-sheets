@@ -6,7 +6,7 @@ MAPS: id (the image's name; also the Gazetteer page's file name unless page is g
 post (its Atlas page), gaz, optional page (the page it is shown on, when a page has two maps), title (caption),
 size (letter height in source pixels for labels whose box height is not a letter height), optional crop (a box to cut
 the image to), and names (this map's own English -> Hebrew, over NAMES; "/" breaks a line, "" erases only, None keeps
-the English). Tait's title block, with his credit, is kept on every map.
+the English), optional grow and pad (tools/maps.py erase(): for letters with a light outline). Tait's title block, with his credit, is kept on every map.
 Our decisions: altitudes in feet are given in metres (feet / 3, rounded), English-word place names are translated
 where a Gazetteer page did so, and the rest are transliterated as on the page.
 """
@@ -358,6 +358,41 @@ MAPS = [
              "ASTERII WOODS": "יער אסטרי", "ANCIENT FOOTSTEPS": "צעדי הקדמונים", "JORLINRATH ROAD": "דרך ג'ורלינרת'",
              "GATE OF THE ANCIENTS": "שער הקדמונים", "HOT SPRINGS": "המעיינות החמים",
              "SCALE: ONE HEX EQUALS 2 MILES": "קנה מידה: משושה = 2 מייל (3 ק״מ)",
+         }),
+    # The Known World of the Rules Cyclopedia (pp. 270-271), 24 miles a hex, cut below the Thyatian islands (the
+    # empty sea, the legend and the Isle of Dread left out). Shown on the home page and the world page, with the
+    # countries as links to the Gazetteer pages (reference.known_world_map(), areas from tools/maps.py regions).
+    dict(id="known-world", page="", gaz="RC", src="cyclopedia-known-world-24.png", title="העולם המוכר",
+         post="https://atlasofmystara.com/cyclopedia-known-world-24/", size=40, crop=(0, 0, 4280, 4380), scale=0.6, grow=8, pad=6,
+         # the countries' areas (tools/maps.py regions): one point in each, the island realms with their water, and
+         # lines where the red border is broken (the Streel, the roads into Alfheim and the Shires, "Evemur")
+         regions=dict(
+             frame=(122, 496, 4154), sea=("ierendi", "minrothad", "thyatis", "ostland"),
+             seeds={"glantri": (327, 748), "ethengar": (1871, 1006), "heldann": (2432, 655), "thar": (1193, 1497), "rockhome": (2198, 1497), "vestland": (2947, 1006), "ostland": (3649, 936), "soderfjord": (3555, 1614), "darokin": (912, 2269), "alfheim": (1544, 2058), "atruaghin": (281, 2549), "ylaruam": (3274, 2292), "karameikos": (2245, 2853), "shires": (1216, 2830), "ierendi": (1169, 3602), "minrothad": (2245, 3649), "thyatis": (3555, 3274)},
+             cuts=[[(893, 1848), (921, 1796), (982, 1763), (1048, 1763), (1085, 1801), (1137, 1838)],
+                   [(2058, 2292), (2124, 2236)],
+                   [(1427, 2554), (1473, 2605)],
+                   [(1590, 2465), (1618, 2526)],
+                   [(1604, 2853), (1604, 2938)],
+                   [(819, 3017), (833, 3111)],
+                   [(2633, 1885), (2643, 1857), (2699, 1857), (2718, 1885)]]),
+         names={
+             "PRINCIPALITIES OF GLANTRI": "נסיכויות/גלאנטרי", "HELDANN FREEHOLDS": "מאחזי הלדאן",
+             "KINGDOM OF OSTLAND": "ממלכת/אוסטלנד", "ETHENGAR KHANATE": "חאנויות אתנגר",
+             "KINGDOM OF VESTLAND": "ממלכת/וסטלנד", "THE BROKEN LANDS": "האדמות/השבורות", "LAKE AMSORAK": "אגם/אמסורק",
+             "REPUBLIC OF DAROKIN": "הרפובליקה/של דרוקין", "CANOLBARTH FOREST": "יער קנולבארת'",
+             "SODERFJORD JARLDOMS": "יארלויות סודרפיורד", "ALTAN TEPE MTNS.": "הרי אלטן טפה",
+             "EMIRATE OF YLARUAM": "האמירויות של ילארום", "ALASIYAN DESERT": "מדבר אלסיאן",
+             "ATRUAGHIN CLANS": "שבטי/אטרוחין", "MALPHEGGI SWAMP": "ביצת/מאלפגי", "CRUTH MTNS.": "הרי קרות'",
+             "GRAND DUCHY OF KARAMEIKOS": "הדוכסות הגדולה/של קרמאיקוס", "KERENDAS": "קרנדאס", "RETEBIUS": "רטביוס",
+             "TEL AKBIR": "תל אכביר", "KINGDOM OF IERENDI": "ממלכת/אירנדי", "PORT LUCINIUS": "פורט לוקיניוס",
+             "MINROTHAD": "מינרותאד", "HATTIAS": "הטיאס", "EMPIRE OF THYATIS": "קיסרות/תיאטיס",
+             "ZEABURG": "זיאבורג", "GLANTRI CITY": "העיר גלאנטרי", "NORRVIK": "נורוויק", "SODERFJORD": "סודרפיורד",
+             "STAHL": "סטאל", "SMAGGEFT": "סמגפט", "CORUNGLAIN": "קורונגליין", "EVEMUR": "אווימור", "DENGAR": "דנגר",
+             "AKESOLI": "אקסולי", "CASTELLAN": "קסטלן", "AKORROS": "אקורוס", "STREEL RIVER": "נהר סטריל",
+             "SELENICA": "סלניקה", "DAROKIN": "דרוקין", "LULN": "לולן", "THRESHOLD": "תרשהולד", "BIAZZAN": "ביאזאן",
+             "TOTHMEER": "טותמיר", "SHIRETON": "שיירטון", "SPECULARUM": "ספקולארום", "KELVIN": "קלווין",
+             "THYATIS": "תיאטיס", "IERENDI": "אירנדי",
          }),
 ]
 

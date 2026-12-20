@@ -1479,6 +1479,8 @@ def prose(blocks):
             out.append(h3(b[1], b[2]))
         elif kind == "en":
             out.append(f'<p class="sub"><span lang="en" dir="ltr">{html.escape(b[1])}</span></p>')
+        elif kind == "kwmap":
+            out.append(known_world_map("../"))
         elif kind == "note":
             out.append(f'<p class="note">{prose_text(b[1])}</p>')
         elif kind == "bullets":
@@ -1542,6 +1544,62 @@ def gaz_map(m):
             f'<bdi lang="en">Thorfinn Tait</bdi>, העתק של מפת הרשומון <bdi>{m["gaz"]}</bdi>; השמות בעברית הוספו כאן. '
             f'ברישיון <a href="{MAP_LICENSE}" lang="en" dir="ltr">CC BY-NC-SA 4.0</a>, וכך גם המפה בעברית: '
             f'מותר לשתף ולשנות, עם קרדיט ובלי שימוש מסחרי.</figcaption></figure>')
+
+
+# The Known World map (the RC's, pp. 270-271, in Tait's replica): each country a link to its Gazetteer page, or to its
+# entry on the world page when we have no Gazetteer for it. Areas from tools/maps.py regions.
+KW_LINKS = {
+    "karameikos": ("karameikos.html", "GAZ1"), "ylaruam": ("ylaruam.html", "GAZ2"), "glantri": ("glantri.html", "GAZ3"),
+    "ierendi": ("ierendi.html", "GAZ4"), "alfheim": ("alfheim.html", "GAZ5"), "rockhome": ("rockhome.html", "GAZ6"),
+    "vestland": ("northern-reaches.html#vestland", "GAZ7"), "ostland": ("northern-reaches.html#ostland", "GAZ7"),
+    "soderfjord": ("northern-reaches.html#soderfjord", "GAZ7"), "shires": ("five-shires.html", "GAZ8"),
+    "minrothad": ("minrothad.html", "GAZ9"), "thar": ("orcs-of-thar.html", "GAZ10"), "darokin": ("darokin.html", "GAZ11"),
+    "ethengar": ("ethengar.html", "GAZ12"), "heldann": ("world.html#heldann-freeholds", ""),
+    "atruaghin": ("world.html#atruaghin-clans", ""), "thyatis": ("world.html#thyatis", ""),
+}
+KW_NAMES = {
+    "karameikos": "הדוכסות הגדולה של קרמאיקוס", "ylaruam": "האמירויות של ילארום", "glantri": "נסיכויות גלאנטרי",
+    "ierendi": "ממלכת אירנדי", "alfheim": "אלפהיים", "rockhome": "בית־סלע", "vestland": "ממלכת וסטלנד",
+    "ostland": "ממלכת אוסטלנד", "soderfjord": "יארלויות סודרפיורד", "shires": "חמשת המחוזות",
+    "minrothad": "גילדות מינרותאד", "thar": "האדמות השבורות", "darokin": "הרפובליקה של דרוקין",
+    "ethengar": "חאנויות אתנגר", "heldann": "מאחזי הלדאן", "atruaghin": "שבטי אטרוחין", "thyatis": "קיסרות תיאטיס",
+}
+
+
+def known_world_map(root):
+    """The Known World with clickable countries. root: "../" from ref/, "" from the home page."""
+    import json
+    m = next(x for x in GMAPS.MAPS if x["id"] == "known-world")
+    reg = json.loads((HERE / "data" / "map_labels" / "known-world-regions.json").read_text(encoding="utf-8"))
+    from PIL import Image
+    path = "images/maps/known-world.webp"
+    with Image.open(HERE / path) as im:
+        w, h = im.size
+    areas = []
+    sea = ("ierendi", "minrothad", "thyatis", "ostland")   # their areas take in the water: drawn first, under the land
+    for key, d in sorted(reg["regions"].items(), key=lambda kv: kv[0] not in sea):
+        href, gaz = KW_LINKS[key]
+        href = (root + "ref/" if root == "" else "") + href
+        name = KW_NAMES[key] + (f" ({gaz})" if gaz else " (באוגדן הכללים)")
+        areas.append(f'<a href="{href}" aria-label="{html.escape(name)}"><title>{html.escape(name)}</title>'
+                     f'<path d="{d}"/></a>')
+    ref = "" if root == "../" else "ref/"
+    gaz_list = " · ".join(f'<a href="{ref}{KW_LINKS[k][0]}">{KW_NAMES[k]}</a> <bdi>{KW_LINKS[k][1]}</bdi>'
+                          for k in ("karameikos", "ylaruam", "glantri", "ierendi", "alfheim", "rockhome", "vestland",
+                                    "shires", "minrothad", "thar", "darokin", "ethengar"))
+    return (f'<figure class="gmap kwmap"><div class="kw-wrap">'
+            f'<img src="{root}{path}" width="{w}" height="{h}" loading="lazy" '
+            f'alt="מפת העולם המוכר עם שמות המקומות בעברית; כל ארץ היא קישור לסיכום הרשומון שלה">'
+            f'<svg viewBox="0 0 {reg["w"]} {reg["h"]}" preserveAspectRatio="none" role="group" '
+            f'aria-label="ארצות העולם המוכר">{"".join(areas)}</svg></div>'
+            f'<figcaption>לחצו על ארץ כדי לעבור לסיכום הרשומון שלה; לארצות שאין לנו עליהן רשומון – לתיאור באוגדן הכללים. '
+            f'הרשומונים: {gaz_list} (אלפי הצללים, <a href="{ref}shadow-elves.html">GAZ13</a>, חיים מתחת לאדמות השבורות '
+            f'ולאלפהיים). משושה = 24 מייל (38 ק״מ). '
+            f'<a href="{root}{path}" target="_blank" rel="noopener">המפה בגודל מלא</a>. '
+            f'המפה: <a href="{m["post"]}" lang="en" dir="ltr">Atlas of Mystara</a> מאת '
+            f'<bdi lang="en">Thorfinn Tait</bdi>, העתק צבעוני של מפת אוגדן הכללים (עמ׳ 270–271), חתוך מתחת לאיי תיאטיס; '
+            f'השמות בעברית והקישורים הוספו כאן. ברישיון <a href="{MAP_LICENSE}" lang="en" dir="ltr">CC BY-NC-SA 4.0</a>, '
+            f'וכך גם המפה בעברית: מותר לשתף ולשנות, עם קרדיט ובלי שימוש מסחרי.</figcaption></figure>')
 
 
 def prose_rows(data_sections, page, kind):
@@ -5005,6 +5063,12 @@ header::after { content:""; display:block; clear:both; }
 .gmap { margin:.4rem 0 0; }
 .gmap img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 .gmap figcaption { color:var(--muted); font-size:.85rem; margin-top:.4rem; line-height:1.5; }
+.kw-wrap { position:relative; }
+.kw-wrap svg { position:absolute; inset:0; width:100%; height:100%; }
+.kw-wrap path { fill:transparent; transition:fill .15s; }
+.kw-wrap a:hover path, .kw-wrap a:focus path { fill:rgba(123,42,28,.28); }
+.kw-wrap a:focus { outline:none; }
+.kw-wrap a:focus-visible path { stroke:var(--accent); stroke-width:.6; }
 .cover { float:left; width:8.5rem; margin:0 1.4rem .4rem 0; }
 .cover img { display:block; width:100%; height:auto; border:1px solid var(--line); }
 @media (max-width:600px) { .cover { width:5.5rem; margin-inline-start:.9rem; } }
@@ -6144,6 +6208,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("gazetteers", GAZ_HEAD,
          note("סיכומים שלנו בעברית של הרשומונים (Gazetteers) של TSR, ספר לכל ארץ בעולם הידוע. אינם חלק מאוגדן "
               "הכללים: החוקים והטבלאות במלואם, השאר בקיצור.")
+         + known_world_map("")
          + lst([(GK_PAGE, GK_TITLE, "GAZ1 The Grand Duchy of Karameikos", GK.LEAD,
                  "היסטוריה · דמות מקרמאיקוס · תארים · חוק ועונשים · כנסיות · צבא · ערים · דמויות · הרפתקאות",
                  "דף אחד"),

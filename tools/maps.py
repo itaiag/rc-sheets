@@ -3,6 +3,7 @@
     python tools/maps.py ocr karameikos      # find the English labels -> data/map_labels/karameikos.tsv (overwrites!)
     python tools/maps.py build [karameikos]  # erase them, write the Hebrew -> images/maps/karameikos.webp
     python tools/maps.py todo karameikos     # labels with no Hebrew in data/maps.py
+    python tools/maps.py regions known-world # the countries as clickable areas -> data/map_labels/known-world-regions.json
 
 The originals sit in `maps/` (git-ignored; downloaded by hand from atlasofmystara.com, which refuses scripts).
 `data/maps.py` lists the maps and their English -> Hebrew names. `data/map_labels/<id>.tsv` holds one label per row:
@@ -178,10 +179,11 @@ def key(text):
     return re.sub(r"\s+", " ", text.strip().upper())
 
 
-def erase(arr, r):
-    """Fill the label's ink (dark pixels inside its turned box) from the colours around it."""
+def erase(arr, r, grow=2, pad=0):
+    """Fill the label's ink (dark pixels inside its turned box) from the colours around it. grow: pixels added
+    around the ink (a map whose letters have a light outline needs more); pad: added to the box."""
     cx, cy, w, h, ang = r[:5]
-    half = math.hypot(w, h) / 2 + 6
+    half = math.hypot(w, h) / 2 + 6 + pad
     x0, y0 = max(0, int(cx - half)), max(0, int(cy - half))
     x1, y1 = min(arr.shape[1], int(cx + half) + 1), min(arr.shape[0], int(cy + half) + 1)
     if x1 <= x0 or y1 <= y0:
@@ -192,9 +194,9 @@ def erase(arr, r):
     dx, dy = xs - cx, ys - cy
     u = dx * math.cos(a) - dy * math.sin(a)       # along the text
     v = dx * math.sin(a) + dy * math.cos(a)       # across it
-    box = (np.abs(u) <= w / 2 + 6) & (np.abs(v) <= h / 2 + 5)
+    box = (np.abs(u) <= w / 2 + 6 + pad) & (np.abs(v) <= h / 2 + 5 + pad / 2)
     mask = box & (sub.max(axis=2) < DARK + 15)  # near black only: the mountains' dark brown is not ink
-    for _ in range(2):  # grow by two pixels for the anti-aliased edge
+    for _ in range(grow):  # grow by two pixels for the anti-aliased edge
         g = mask.copy()
         g[1:] |= mask[:-1]; g[:-1] |= mask[1:]; g[:, 1:] |= mask[:, :-1]; g[:, :-1] |= mask[:, 1:]
         mask = g & box
@@ -252,7 +254,7 @@ def build(map_id):
         if k not in names:
             missing.append(r[5])
             continue
-        erase(arr, r)
+        erase(arr, r, m.get("grow", 2), m.get("pad", 0))
         todo.append((r, names[k]))
     out = Image.fromarray(arr).convert("RGBA")
     for r, he in todo:
@@ -288,6 +290,77 @@ def todo(map_id):
             print(r[5])
 
 
+# --- clickable areas -------------------------------------------------------------------------------------------------
+
+def regions(map_id):
+    """The countries of a map as SVG paths, for links over the image: data/map_labels/<id>-regions.json.
+
+    m["regions"]: seeds {name: (x, y)} in source pixels, one point inside each country; sea (names whose area takes
+    the water inside its border, for island realms); cuts, lines drawn where the red border is broken (by a river, a
+    road or a label); frame (x0, y0, x1): the map's edges. A country is the area around its seed bounded by the red
+    borders and open water (rivers are thinner and do not count). The paths are rectangles of CELL source pixels,
+    in a viewBox of the cropped map in cells."""
+    import json
+    from scipy import ndimage
+    m = entry(map_id)
+    cfg = m["regions"]
+    im = load(m)
+    a = np.asarray(im).astype(int)
+    H, W = a.shape[:2]
+    red = (a[..., 0] > 180) & (a[..., 1] < 90) & (a[..., 2] < 90)
+    lab, _ = ndimage.label(red, structure=np.ones((3, 3)))
+    keep = [i + 1 for i, s in enumerate(ndimage.find_objects(lab))
+            if s and max(s[0].stop - s[0].start, s[1].stop - s[1].start) > 90]   # lines, not the capitals' stars
+    red = np.isin(lab, keep)
+    cut = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(cut)
+    for pts in cfg.get("cuts", []):
+        d.line(pts, fill=255, width=14)
+    red = ndimage.binary_dilation(red | (np.asarray(cut) > 0), iterations=17)
+    water = (a[..., 2] > a[..., 0] + 50) & (a[..., 2] > 170)
+    water = ndimage.binary_closing(water, structure=np.ones((3, 3)), iterations=4)     # through the hex lines
+    sea = ndimage.binary_opening(water, structure=np.ones((3, 3)), iterations=14)      # rivers gone
+    x0, y0, x1 = cfg["frame"]
+    frame = np.ones_like(red)
+    frame[y0:, x0:x1] = False
+    land, _ = ndimage.label(~red & ~sea & ~frame)
+    full, _ = ndimage.label(~red & ~frame)
+    cx0, cy0, cx1, cy1 = m.get("crop", (0, 0, W, H))
+    cell = cfg.get("cell", 10)
+    cols, rows = (cx1 - cx0) // cell, (cy1 - cy0) // cell
+    out = {"w": cols, "h": rows, "regions": {}}
+    check = np.asarray(im).copy()
+    rng = np.random.default_rng(1)
+    for name, (x, y) in cfg["seeds"].items():
+        lb = full if name in cfg.get("sea", ()) else land
+        if not lb[y, x]:
+            raise SystemExit(f"{name}: the seed ({x}, {y}) is on a border or in the water")
+        mask = ndimage.binary_dilation(lb == lb[y, x], iterations=17)    # back out to the border line
+        check[mask] = (check[mask] * 0.4 + rng.integers(0, 255, 3) * 0.6).astype(np.uint8)
+        g = mask[cy0:cy0 + rows * cell, cx0:cx0 + cols * cell].reshape(rows, cell, cols, cell).mean(axis=(1, 3)) > 0.5
+        rects, open_ = [], {}
+        for r in range(rows + 1):
+            runs = set()
+            if r < rows:
+                row = np.concatenate([[False], g[r], [False]])
+                edges = np.flatnonzero(row[1:] != row[:-1])
+                runs = set(zip(edges[::2], edges[1::2]))
+            for run in list(open_):
+                if run not in runs:
+                    start = open_.pop(run)
+                    rects.append((run[0], start, run[1] - run[0], r - start))
+            for run in runs:
+                open_.setdefault(run, r)
+        path = "".join(f"M{x} {y}h{w}v{h}h-{w}z" for x, y, w, h in rects)
+        out["regions"][name] = path
+        print(f"{name}: {len(rects)} rects, {len(path)} chars")
+    path = LABELS / f"{map_id}-regions.json"
+    path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8", newline="\n")
+    WORK.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(check).resize((W // 4, H // 4)).save(WORK / f"{map_id}-regions.png")
+    print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     cmd, *ids = sys.argv[1:]
@@ -300,3 +373,6 @@ if __name__ == "__main__":
     elif cmd == "todo":
         for i in ids:
             todo(i)
+    elif cmd == "regions":
+        for i in ids:
+            regions(i)

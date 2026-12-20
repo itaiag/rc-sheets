@@ -102,6 +102,14 @@ hand). `tools/maps.py` builds the images: `ocr` drafts the English labels with W
 `data/maps.py` in Assistant. Names follow the Gazetteer pages; altitudes become metres; the dates of battles
 ("AC 994") are left as on the map.
 
+The home page's "רשומונים" section and the Known World section of `ref/world.html` show Tait's replica of the Rules
+Cyclopedia's own Known World map (pp. 270-271, 24 miles a hex), cut below the Thyatian islands (the empty sea, the
+legend and the Isle of Dread left out), with Hebrew names (the RC's: "שבטי אטרוחין", "הרפובליקה של דרוקין", "האמירויות
+של ילארום"). Every country is a link: to its Gazetteer page, or, for the Heldann Freeholds, the Atruaghin Clans and
+Thyatis (no Gazetteer summary yet), to its entry on the world page; the shadow elves, who live underground, are named
+in the caption. The areas are traced from the map's red borders by `python tools/maps.py regions known-world` into
+`data/map_labels/known-world-regions.json` and drawn as an SVG over the image (`reference.known_world_map()`).
+
 ## Search engines and analytics
 
 The site is kept out of search engines on purpose (the owner's choice, for copyright reasons): `seo.py` gives every
