@@ -3983,7 +3983,8 @@ CAL_LINKS = {"control": "monster-variants.html#control", "relics": "procedures.h
              "shires": "five-shires.html#calendar", "shires-dragging": "five-shires.html#dragging",
              "minrothad": "minrothad.html#calendar",
              "darokin": "darokin.html#holidays", "darokin-taxes": "darokin.html#taxes",
-             "darokin-reckoning": "darokin.html#reckoning"}
+             "darokin-reckoning": "darokin.html#reckoning",
+             "shadow-elves": "shadow-elves.html#se-calendar", "memory-gourd": "shadow-elves.html#fauna"}
 
 
 def cal_link(text):

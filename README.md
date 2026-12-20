@@ -347,7 +347,16 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   have GAZ11's descriptions (DM p. 31, linked to the Darokin page; its dates and seasons match ours), and GAZ11 adds
   the income tax (Thaumont 1), the Great Reckoning (starts Sviftmont 15, counting done by Eirmont 28, worth tax due
   Kaldmont 28, in years ending in 3 and 8) and the contract month (Kaldmont); its local holidays and the dwarves'
-  First of Hralin have no date and are only mentioned in the sources.
+  First of Hralin have no date and are only mentioned in the sources. The shadow elves' days are from GAZ13 (DM pp. 4-5,
+  linked to the Shadow Elves page): their calendar has 14 months of 24 days, and 1 Gathering is 1 Nuwmont, so the
+  almanac's two days (the Fast, Nuwmont 1, and the Discovery, Thaumont 1) fall exactly on Gathering 1 and Refuge 9
+  and get GAZ13's text. GAZ13 adds the other fasti (good) and ne fasti (bad) days, with two new kinds, "פאסטי" and
+  "נה פאסטי": the day of remembrance, the fall of Aengmor, the month of crystals, the month of birth, the month of
+  the wanderers and its day of rejection, the cornerstone of Rafiel's temple, the return of the two expeditions,
+  the muster, the two kings' birthdays, the plague, the day of shame and the feast of plenty. Their names are ours,
+  taken from what each day remembers (the book gives only dates); each text gives the shadow elf date. A month that
+  spans two Thyatian months is two rows. GAZ13's conversion example calls Sviftmont "the fourth month"; ours is the
+  tenth (GAZ1), noted on both pages.
 - `ref/character-wizard.html` (addition, script `wizard.js`, data from `reference.wz_data()` and
   `data/creation.py` `WIZARD_CLASSES`): the creation steps of p. 6 for a 1st-level character. Roll abilities (3d6 in
   order, the book's way; "3d6 and arrange" and "4d6 drop the lowest" are offered as house rules, marked "not from
