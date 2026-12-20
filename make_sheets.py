@@ -23,6 +23,7 @@ import tables as T  # noqa: E402
 import titles as TI  # noqa: E402
 import gaz_rockhome as G6  # noqa: E402
 import gaz_shadow_elves as G13  # noqa: E402
+import gaz_ethengar as G12  # noqa: E402
 import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
@@ -340,7 +341,8 @@ CLASSES = {
 # page images): the dwarf-cleric from GAZ6 pp. 7-8 (data/gaz_rockhome.py), the shadow elf and the shaman from
 # GAZ13 Players' Guide pp. 14-15, 26-27 (data/gaz_shadow_elves.py).
 EN_RANK = {he: en for en, he in T.RANK_HE.items()}
-GAZ_FOOT = {6: "הרשומון <bdi>GAZ6 The Dwarves of Rockhome</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
+GAZ_FOOT = {12: "הרשומון <bdi>GAZ12 The Golden Khan of Ethengar</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
+            6: "הרשומון <bdi>GAZ6 The Dwarves of Rockhome</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
             13: "הרשומון <bdi>GAZ13 The Shadow Elves</bdi>, לא מאוגדן הכללים · דף דמות בעברית"}
 
 
@@ -380,16 +382,18 @@ assert len(_NEW_SPELLS) == len(G13.MU_SPELLS + G13.SHAMAN_SPELLS + G13.RADIANCE_
 _RC_SPELLS = {"smu": SP.MU, "scl": SP.CLERIC, "sdr": SP.DRUID}
 
 
-def gaz13_spells(lists):
-    """GAZ13 spell lists {level: [(English, Hebrew, link key, reversible)]} as sheet spells. A spell described in
-    GAZ13 (key "sp-…") takes its range and duration from there and is tagged; the others are the RC spell of the
-    key, with its range and duration (the caster-only ranges as "המטיל בלבד")."""
+def gaz13_spells(lists, new=None):
+    """Gazetteer spell lists {level: [(English, Hebrew, link key, reversible)]} as sheet spells. A spell described in
+    the Gazetteer (a key without "smu:"/"scl:"/"sdr:", "sp-" stripped) takes its range and duration from `new`
+    (GAZ13's by default) and is tagged; the others are the RC spell of the key, with its range and duration (the
+    caster-only ranges as "המטיל בלבד")."""
+    new = _NEW_SPELLS if new is None else new
     out = {}
     for lv, spells in lists.items():
         out[lv] = []
         for en, he, key, rev in spells:
-            if key.startswith("sp-"):
-                t = _NEW_SPELLS[key[3:]]
+            if ":" not in key:
+                t = new[key.removeprefix("sp-")]
                 rng, dur, tag = t[4], t[5], "רשומון"
             else:
                 kind, name = key.split(":", 1)
@@ -455,6 +459,26 @@ SHADOW_ELF = dict(
     ],
 )
 
+def ethengar_levels():
+    """GAZ12 PG p. 16, the Shaman Experience Table: levels 1-36, spells by spell level 1-7. Saves and attacks as a
+    cleric (p. 14). Hit dice "1d4+1 per level, 9d4+1 maximum, +1 per level thereafter": read as 1d4+1 a level (as
+    the hakomon's, p. 12) to 9th, then +1 a level."""
+    rows = []
+    for r in G12.SHAMAN_XP:
+        lv = int(r[0].rstrip("*"))
+        rows.append(dict(level=str(lv), xp=r[1], hd=f"{lv}ק4+{lv}" if lv <= 9 else f"9ק4+{lv}",
+                         thac0=T.by_range(T.THAC0_CTD, lv), saves=T.by_range(T.CLERIC_SAVES, lv),
+                         spells=[int(v) for v in r[2:] if v.isdigit()], col=1, animal=-(-lv // 4)))
+    return rows
+
+
+def _plain(text):
+    """«label|key» links of the Gazetteer data as their label."""
+    return re.sub(r"«([^|»]*)\|[^»]*»", r"\1", text)
+
+
+ETHENGAR_NEW = {t[0]: t for t in G12.SHAMAN_SPELLS}
+
 GAZ_CLASSES = {
     "dwarf-cleric": dict(
         name="גמד־כוהן", the="הגמד־הכוהן", file="dwarf-cleric.html", gaz=6,
@@ -483,6 +507,34 @@ GAZ_CLASSES = {
             "חצי נזק מכל לחש או יכולת דמוית לחש. ב-2,000,000: אפשרויות הקרב של הלוחם ושתי התקפות בסיבוב; "
             "ב-2,600,000: שלוש. אף פעם לא ארבע, ופירוק מנשק לא עובד מול יצור ענק.",
             "<b>דרישה ראשית:</b> כוח וחוכמה 13 ומעלה: +5% נק״נ; חוכמה 16 ומעלה וכוח 13 ומעלה: +10%.",
+        ],
+    ),
+    # Ethengar shaman, GAZ12 PG pp. 14-16.
+    "ethengar-shaman": dict(
+        name="שאמאן אתנגרי", the="השאמאן האתנגרי", file="ethengar-shaman.html", gaz=12, max_level="36",
+        hd="1ק4+1 לדרגה; מדרגה 10: +1 נק״פ", prime="חוכמה (כמו כוהן)",
+        armor="בלי שריון מתכת ובלי מגן: שריון עור", weapons="נשק של כוהן, וגם חרב",
+        levels=ethengar_levels(), extra=(["פעמים<br>ביום"], lambda r: [str(r["animal"])]),
+        extra_title="שפת החיות", table_hint="דרגות 1–36",
+        spell_levels=7, spells=gaz13_spells(G12.SHAMAN_LISTS, ETHENGAR_NEW),
+        spell_mode="prepared", spell_title="לחשי השאמאן",
+        custom=("מתנות מהרוח־המדריך", "לחש מיוחד שהרוח־המדריך נתנה רק לך"),
+        spell_hint=("הרוח־המדריך נותנת כל לחש ברשימה כשמגיעים לדרגה המתאימה. <b>הכנתי היום:</b> סמנו בעיפרון את "
+                    "הלחשים להיום, לפי הטבלה; לחש שהוטל נמחק. <span class=\"tag light\">רשומון</span> = לחש חדש, "
+                    "בדף אתנגר באתר; השאר כמו באוגדן הכללים."),
+        about=[
+            "<b>כמו כוהן:</b> גלגולי ההצלה וטבלת ההתקפה של הכוהן. דמות שחקן היא נייטרלית. <b>אין כוח על אל-מתים.</b> "
+            "בלי שריון מתכת ובלי מגן; מותר להילחם בחרב.",
+            "<b>רוח־מדריך:</b> רוח של חיה, שרק השאמאן רואה. היא נותנת ידע על עולם הרוחות, את הלחשים, ויכולת לראות "
+            "רוחות לא מוחשיות (בבדיקת ידע רוחות). מגלגלים ק20 בטבלה בעמוד 3: תוספת לתכונה, ומיומנות או יתרון.",
+            "<b>המחלה:</b> כשהרוח מופיעה השאמאן חולה, ונשאר עם מום קל לכל חייו: ק6 בעמוד 3, −1 לתכונה אחת. "
+            "הרוח יכולה להחזיר את הנקודה בנוכחותה, אבל המום נשאר.",
+            "<b>שפת החיות:</b> משוחח עם חיות מהמין של הרוח־המדריך, כמו שיחת חיות, שעה בכל פעם. פעם ביום לכל ארבע "
+            "דרגות (בטבלה). <b>מדרגה 12: שינוי צורה</b> לחיית הרוח־המדריך, בעמוד 3.",
+            "<b>לחשים:</b> מדרגה 2, לפי הטבלה, מרשימות השאמאן (עוצמה 1–7). מטילים בתוף ובשירה רמה.",
+            "<b>המצפון:</b> שאמאן שלא נוהג לפי אמונתו (לא הורגים חיות בלי צורך, לא מתאכזרים אליהן, מפייסים את "
+            "הרוחות) מאבד יתרונות או לחשים, עד שהוא מבצע משימה מסוכנת או מפייס את הרוח־המדריך.",
+            "<b>דרישה ראשית:</b> חוכמה 13–15 נותנת +5% נק״נ, חוכמה 16–18 נותנת +10% (כמו כוהן; הרשומון לא אומר).",
         ],
     ),
     "shadow-elf": SHADOW_ELF,
@@ -783,6 +835,12 @@ def class_box(key, cfg):
                '<div class="write"></div></div>', "מדרגה 2, לפי עמוד 2") + fix(f"""<div class="note-box"><b>אין
                 גירוש אל-מתים.</b> <b>זיוונות</b> עד 20 מ׳. <b>גילוי</b> מלכודות ובנייה: 1–2 בק6.</div>
               <div class="note-box"><b>רשימת הלחשים</b> נמצאת {cfg['spell_where']}.</div>""")
+    if key == "ethengar-shaman":
+        return spells_day_panel(
+            7, '<div class="turn"><span class="label">רוח־המדריך <span class="hint">עמוד 3</span></span>'
+               '<div class="write"></div></div>', "מדרגה 2, לפי עמוד 2") + fix(f"""<div class="note-box"><b>אין
+                כוח על אל-מתים.</b> מטילים רק עם תוף ושירה. <b>שפת החיות</b> לפי עמוד 2.</div>
+              <div class="note-box"><b>רשימת הלחשים</b> נמצאת {cfg['spell_where']}.</div>""")
     if key == "shadow-elf":
         return spells_day_panel(
             9, '<div class="turn"><span class="label">מדרגה 10 <span class="hint">לוחם או קוסם</span></span>'
@@ -880,7 +938,7 @@ def progression_table(cfg):
              + f"<th rowspan=2>נקודות ניסיון</th><th rowspan=2>קוביות<br>פגיעה</th><th rowspan=2>{attack}</th>"
              + '<th class="grp sep" colspan=5>גלגולי הצלה</th>'
              + (f'<th class="grp sep" colspan={n_sp}>לחשים ביום, לפי עוצמה</th>' if n_sp else "")
-             + (f'<th class="grp sep" colspan={len(ex_head)}>יכולות מיסטיקן</th>' if ex_head else "") + "</tr>")
+             + (f'<th class="grp sep" colspan={len(ex_head)}>{cfg.get("extra_title", "יכולות מיסטיקן")}</th>' if ex_head else "") + "</tr>")
     head2 = ("<tr>" + "".join(f'<th{" class=sep" if i == 0 else ""}>{n}</th>' for i, n in enumerate(T.SAVE_SHORT))
              + "".join(f'<th{" class=sep" if i == 0 else ""}>{i + 1}</th>' for i in range(n_sp))
              + "".join(f'<th{" class=sep" if i == 0 else ""}>{h}</th>' for i, h in enumerate(ex_head)) + "</tr>")
@@ -995,7 +1053,34 @@ def page_shaman(cfg, n, total):
     return page(n, total, inner, "השאמאן")
 
 
+def page_spirit(cfg, n, total):
+    """GAZ12 PG pp. 14-15: the spirit guide (1d20), the shaman's illness (1d6), the advantages."""
+    guides = "".join(f'<tr><td class="lv">{r[0]}</td><td class="txt">{r[1]}</td><td>{fix(r[2])}</td>'
+                     f'<td class="txt">{_plain(r[3])}</td></tr>' for r in G12.GUIDES)
+    ill = "".join(f'<tr><td class="lv">{r[0]}</td><td class="txt">{r[1]}</td><td class="txt">{r[2]}</td></tr>'
+                  for r in G12.ILLNESS)
+    adv = "".join(f"<li><b>{he}:</b> {fix(_plain(text))}</li>" for _, he, text in G12.ADVANTAGES)
+    inner = f"""      <header class="hd2">
+        <h1>הרוח־המדריך</h1>
+        {NAME_COPY}
+      </header>
+      <div class="panel"><div class="id-grid xp">{field("רוח החיה")}{field("תוספת לתכונה")}{field("מיומנות או יתרון")}</div>
+        <div class="id-grid xp">{field("המום מהמחלה")}{field("התכונה שירדה")}{field("בשינוי צורה (דרגה 12): דרג״ש ותנועה")}</div></div>
+      <div class="two-up">
+        <div class="panel ref dense"><h2 class="box-title">רוח־מדריך <span class="hint">{dice_in("גלגלו 1ק20, או בחרו באישור השופט")}</span></h2>
+          <table><thead><tr><th>{dice_in("1ק20")}</th><th>רוח החיה</th><th>תכונה</th><th>מיומנות או יתרון</th></tr></thead><tbody>{guides}</tbody></table>
+          <p class="legend">{fix(_plain(G12.GUIDE_NOTE)).split(" שמות המיומנויות")[0].replace("(למטה)", "(ביתרונות השאמאן)")}</p></div>
+        <div class="panel"><h2 class="box-title">יתרונות השאמאן</h2><ul class="bullets">{adv}</ul></div>
+      </div>
+      <div class="panel ref dense"><h2 class="box-title">המחלה <span class="hint">{dice_in("1ק6, ו−1 לתכונה")}</span></h2>
+        <table><thead><tr><th>{dice_in("1ק6")}</th><th>תכונה</th><th>מום</th></tr></thead><tbody>{ill}</tbody></table></div>
+      {lined_panel("הערות: עולם הרוחות, רוחות שפגשתי", grow=True)}"""
+    return page(n, total, inner, "הרוח־המדריך")
+
+
 def page_second(cfg, n, total):
+    if cfg["key"] == "ethengar-shaman":
+        return page_spirit(cfg, n, total)
     if cfg.get("shaman"):
         return page_shaman(cfg, n, total)
     if cfg["key"] == "mystic":
@@ -1171,9 +1256,9 @@ def sheet_pages(key, aac=False):
     cfg = dict(CLASSES[key], key=key)
     if aac:
         cfg.update(aac=True, about=[aac_text(a) for a in cfg["about"]])
-        if "extra" in cfg:
+        if key == "mystic":
             cfg["extra"] = (MYSTIC_HEAD_AAC, mystic_cols_aac)
-    second = key in ("thief", "cleric", "mystic") or cfg.get("shaman")
+    second = key in ("thief", "cleric", "mystic", "ethengar-shaman") or cfg.get("shaman")
     n_inv = 4 if second else 3
     custom_rows = 6 if cfg.get("spell_mode") == "book" else 10
     chunks = spellbook_chunks(cfg["spells"], reserve=custom_rows + 4) if cfg.get("spells") else []
@@ -1272,6 +1357,9 @@ INDEX_INFO = {
     "mystic": ("Mystic", "נזיר שנלחם בידיים חשופות ובלי שריון, ומהיר וקשה לפגיעה יותר בכל דרגה.",
                ["דף דמות", "טבלת דרגות", "יכולות מיסטיקן", "ציוד"]),
     # Classes from the Gazetteers (additions, not from the RC).
+    "ethengar-shaman": ("Ethengar Shaman · GAZ12", "מתווך בין שבטי הערבה לעולם הרוחות: נולד עם רוח־מדריך של חיה, "
+                        "מטיל לחשים בתוף ובשירה ומשתנה לצורת החיה. מהרשומון GAZ12, לא מאוגדן הכללים.",
+                        ["דף דמות", "טבלת דרגות", "הרוח־המדריך", "ציוד", "לחשים"]),
     "dwarf-cleric": ("Dwarf-Cleric · GAZ6", "כוהן סודי של קגיאר מבית־סלע: נלחם בגרזן ובפטיש, מרפא ומטיל לחשי "
                      "כוהנים, בלי גירוש אל-מתים. מהרשומון GAZ6, לא מאוגדן הכללים.",
                      ["דף דמות", "טבלת דרגות", "ציוד", "לחשים"]),

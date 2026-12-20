@@ -1925,7 +1925,7 @@ def gd_rows():
 
 
 GE_PAGE, GE_TITLE = "ref/ethengar.html", "החאן המוזהב של אתנגר"
-GE_LINKS = ProseLinks(calendar="calendar.html", world="world.html#the-ethengar-khanates", adventures="adventures.html",
+GE_LINKS = ProseLinks(**{"sheet-shaman": "../sheets/ethengar-shaman.html"}, calendar="calendar.html", world="world.html#the-ethengar-khanates", adventures="adventures.html",
                       war="war-machine.html", skills="skills.html", creation="creation.html", combat="combat.html",
                       mastery="mastery.html", siege="siege.html", planes="planes.html", turn="cleric.html#turn",
                       ylaruam="ylaruam.html", glantri="glantri.html", rockhome="rockhome.html",
@@ -5543,7 +5543,8 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
                     ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד"), ("sheets/elf.html", "אלף"),
                     ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן"),
                     # Classes from the Gazetteers (additions, built by make_sheets.GAZ_CLASSES).
-                    ("sheets/dwarf-cleric.html", "גמד־כוהן · GAZ6"), ("sheets/shadow-elf.html", "אלף צללים · GAZ13"),
+                    ("sheets/dwarf-cleric.html", "גמד־כוהן · GAZ6"), ("sheets/ethengar-shaman.html", "שאמאן אתנגרי · GAZ12"),
+                    ("sheets/shadow-elf.html", "אלף צללים · GAZ13"),
                     ("sheets/shadow-elf-shaman.html", "שאמאן אלפי הצללים · GAZ13")]
 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
