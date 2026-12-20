@@ -21,6 +21,8 @@ sys.path.insert(0, str(HERE / "data"))
 import spells as SP  # noqa: E402
 import tables as T  # noqa: E402
 import titles as TI  # noqa: E402
+import gaz_rockhome as G6  # noqa: E402
+import gaz_shadow_elves as G13  # noqa: E402
 import combat as CB  # noqa: E402
 import rulers as R  # noqa: E402
 import reference as REF  # noqa: E402
@@ -333,10 +335,175 @@ CLASSES = {
     ),
 }
 
+# ---------------------------------------------------------------- classes from the Gazetteers (additions)
+# Not in the Rules Cyclopedia. The tables are the ones already transcribed for the Gazetteer pages (read from the
+# page images): the dwarf-cleric from GAZ6 pp. 7-8 (data/gaz_rockhome.py), the shadow elf and the shaman from
+# GAZ13 Players' Guide pp. 14-15, 26-27 (data/gaz_shadow_elves.py).
+EN_RANK = {he: en for en, he in T.RANK_HE.items()}
+GAZ_FOOT = {6: "הרשומון <bdi>GAZ6 The Dwarves of Rockhome</bdi>, לא מאוגדן הכללים · דף דמות בעברית",
+            13: "הרשומון <bdi>GAZ13 The Shadow Elves</bdi>, לא מאוגדן הכללים · דף דמות בעברית"}
+
+
+def _num(s):
+    return int(s.replace(",", "").split()[0].rstrip("*"))
+
+
+def dwarf_cleric_levels():
+    """GAZ6 p. 7: levels 1-12 (XP, cleric spells 1-6), then attack ranks C-M (p. 8); the dwarf's saves, 1d6 a level
+    to 9th, then +2 hp a level; attacks in the fighters' column (12th level with a war hammer: 10 to hit AC 3)."""
+    xp_table = [_num(r[1]) for r in G6.CLERIC_XP]
+    spells = {int(r[0].rstrip("*")): [int(v) for v in r[2:] if v != "–"] for r in G6.CLERIC_XP}
+    ranks = [(EN_RANK[r[1]], _num(r[0])) for r in G6.CLERIC_RANKS]
+    return demi_levels(xp_table, 6, 2, T.DWARF_SAVES, ranks, spells)
+
+
+def shadow_elf_levels():
+    """GAZ13 PG p. 15, Table 1: levels 1-20, the attack rank from 10th level and the spells, in one row. After 10th
+    a fighter gains the ranks and ignores the spells, a magic-user the reverse (fighting as a 10th-level elf); the
+    THAC0 shown is the fighter's. The saves are the elf's (PG p. 14: "follow the rules from the Basic Set"), as at
+    10th level from there on. Hit points: 1d6 a level to 9th, then 2 a level (p. 14), on both paths."""
+    rows = []
+    for r in G13.XP:
+        lv, rank_he = int(r[0]), r[2]
+        rank = EN_RANK.get(rank_he)
+        xp_s = r[1].split(" (")[0] + ("*" if lv == 17 else "")  # 2,250,000 in GAZ13; 2,350,000 in the RC and GAZ5
+        rows.append(dict(level=str(lv), rank=rank_he, xp=xp_s, hd=hit_dice(lv, 6, 2),
+                         thac0=T.THAC0_RANK[rank] if rank else T.by_range(T.THAC0_FIGHTER, lv),
+                         saves=T.by_range(T.ELF_SAVES, min(lv, 10)), spells=[int(v) for v in r[3:] if v],
+                         col=0, rank_en=rank))
+    return rows
+
+
+_ONLY = {"הקוסם בלבד", "הכוהן בלבד", "הדרואיד בלבד"}
+_NEW_SPELLS = {t[0]: t for t in G13.MU_SPELLS + G13.SHAMAN_SPELLS + G13.RADIANCE_SPELLS}
+assert len(_NEW_SPELLS) == len(G13.MU_SPELLS + G13.SHAMAN_SPELLS + G13.RADIANCE_SPELLS)
+_RC_SPELLS = {"smu": SP.MU, "scl": SP.CLERIC, "sdr": SP.DRUID}
+
+
+def gaz13_spells(lists):
+    """GAZ13 spell lists {level: [(English, Hebrew, link key, reversible)]} as sheet spells. A spell described in
+    GAZ13 (key "sp-…") takes its range and duration from there and is tagged; the others are the RC spell of the
+    key, with its range and duration (the caster-only ranges as "המטיל בלבד")."""
+    out = {}
+    for lv, spells in lists.items():
+        out[lv] = []
+        for en, he, key, rev in spells:
+            if key.startswith("sp-"):
+                t = _NEW_SPELLS[key[3:]]
+                rng, dur, tag = t[4], t[5], "רשומון"
+            else:
+                kind, name = key.split(":", 1)
+                found = [s for book in [_RC_SPELLS[kind]] + list(_RC_SPELLS.values()) for spl in book.values()
+                         for s in spl if s["en"].lower() == name.lower()]
+                assert found, key
+                rng, dur, tag = found[0]["range"], found[0]["duration"], None
+                rng = "המטיל בלבד" if rng in _ONLY else rng
+            out[lv].append(dict(en=en, he=he, range=rng, duration=dur, reversible=bool(rev), tag=tag))
+    return out
+
+
+def shaman_table():
+    """GAZ13 PG p. 27, Table 3: shaman level, the extra XP, shaman spells by spell level 1-7."""
+    head = ("<tr><th rowspan=2>דרגת<br>שאמאן</th><th rowspan=2>נק״נ נוספות</th>"
+            '<th class="grp sep" colspan=7>לחשי שאמאן ביום, לפי עוצמה</th></tr><tr>'
+            + "".join(f'<th{" class=sep" if i == 0 else ""}>{i + 1}</th>' for i in range(7)) + "</tr>")
+    body = "".join(f'<tr><td class="lv">{r[0]}</td><td>{r[1]}</td>'
+                   + "".join(f'<td{" class=sep" if i == 0 else ""}>{v or "–"}</td>' for i, v in enumerate(r[2:]))
+                   + "</tr>" for r in G13.SHAMAN_XP)
+    return f"<table><thead>{head}</thead><tbody>{body}</tbody></table>"
+
+
+SHAMAN_ABOUT = [  # GAZ13 PG p. 26
+    "<b>מי:</b> רפאל בוחר את השאמאנים ומסמן אותם ב\"אות רפאל\", כתם סגלגל על המצח והעיניים. בלי הסימן אי אפשר "
+    "להיעשות שאמאן. השאמאן הוא אלף צללים, עם הלחימה והלחשים של אלף, ובנוסף מקבל לחשי שאמאן כמו שכוהן מקבל לחשים.",
+    "<b>גביש נשמה:</b> בלי גביש אין לחשי שאמאן. גביש \"של הדרגה הראשונה\" נותן לחשים מעוצמה 1 בלבד; גביש ללחשים "
+    "גבוהים יותר משיגים במסע נוסף. את הגביש הראשון משיגים בהרפתקה שהשופט נותן.",
+    "<b>עלייה בדרגה:</b> השחקן מחלק את הנק״נ כרצונו בין הטבלה של אלף הצללים (עמוד 2) לבין הנק״נ הנוספות של השאמאן "
+    "(כאן), אבל דרגת השאמאן לעולם לא גבוהה מהדרגה הרגילה. דרגת שאמאן 1 דורשת 2,000 נק״נ, אחרי הרפתקאות כאלף צללים "
+    "בדרגה 1. אחרי דרגה 22: 125,000 נק״נ לכל דרגה, בלי לחשים נוספים.",
+    "<b>לחימה:</b> השאמאן לא משתפר בלחימה אחרי דרגה 10: אין לו דרגות התקפה, אפשרויות הקרב של הלוחם או התקפות "
+    "מרובות.",
+    "<b>לחשים:</b> השאמאן מתפלל, ורפאל נותן את הלחשים שלדעתו הרוויח (רשימה בסוף הדף). יכולות נוספות באות עם הדרגות; "
+    "השופט מגלה אותן בזמנן.",
+    "<b>חמולה ומקדש:</b> שאמאן הוא \"חסר חמולה\" ומשרת את כל אלפי הצללים. בדרגה 9 הוא יכול לבנות מקדש רפאל במערה ליד "
+    "ארצות אלפי הצללים.",
+]
+
+SHADOW_ELF = dict(
+    name="אלף צללים", the="אלף הצללים", file="shadow-elf.html", gaz=13,
+    max_level="20 בטבלה; אחרי דרגה 10 לוחם (דרגות התקפה) או קוסם",
+    hd="ק6; מדרגה 10: +2 נק״פ", prime="כוח ותבונה (ותבונה 9 לפחות)", armor="כל שריון ומגן", weapons="כל נשק",
+    levels=shadow_elf_levels(), ranks=True, table_hint="דרגות 1–20; מדרגה 10 דרגות התקפה ללוחם, לחשים לקוסם",
+    spell_levels=9, spells=gaz13_spells(G13.MU_LISTS),
+    spell_mode="book", spell_title="ספר הלחשים",
+    custom=("לחשים מיוחדים", "לחש שמצאתם במגילה או בספר עתיק"),
+    spell_hint=BOOK_HINT + (" לחש המסומן <span class=\"tag light\">רשומון</span> חדש או שונה אצל אלפי הצללים: "
+                            "התיאור בדף אלפי הצללים באתר. השאר כמו לחשי הקוסם באותו שם."),
+    about=[
+        "<b>לוחם וקוסם:</b> לובש כל שריון, נלחם בכל נשק ומטיל לחשים מרשימות אלפי הצללים (עוצמה 1–9), עם ספר לחשים "
+        "כמו של הקוסם. אלה רמות הקסם של אלפי אלפהיים (GAZ5): שואלים את השופט אם הוא מתיר אותן.",
+        "<b>אחרי דרגה 10 בוחרים דרך:</b> <b>לוחם</b> צובר דרגות התקפה ומתעלם מהלחשים החדשים בטבלה; <b>קוסם</b> "
+        "מקבל את הלחשים ונלחם לתמיד כאלף בדרגה 10 (THAC0 13). הנק״נ זהות לשניהם, וגלגולי ההצלה נשארים כמו בדרגה 10.",
+        "<b>לוחם בצבא:</b> ב-850,000 נק״נ אפשרויות הקרב של הלוחם (מכה, הדיפה, פירוק מנשק) ושתי התקפות בסיבוב; "
+        "ב-1,600,000: חצי נזק מכל נשיפה; ב-2,600,000: שלוש התקפות. אף פעם לא ארבע.",
+        "<b>זיוונות</b> עד 30 מ׳. <b>עין חדה:</b> כשמחפשים משהו (לא רק דלת סודית) במקום הנכון, המנחה מגלגלת ק6 "
+        "ומוצאים ב-1–2. <b>חסין</b> לשיתוק של גועל ושל אל-מתים אחרים (שיתוק אחר פועל כרגיל).",
+        "<b>שפות:</b> אלפי הצללים (ניב של האלפית), שפת הנטייה, גנולית, אורקית והובגובלינית. <b>חמולה:</b> כל אלף "
+        "צללים שייך לחמולה, ובדרך כלל היא קובעת את עירו. <b>מבצר:</b> בדרגה 9, במערה ליד ארצות אלפי הצללים.",
+        "<b>* דרגה 17:</b> 2,250,000 נק״נ כך ברשומון; באוגדן הכללים ובאלפהיים 2,350,000.",
+        "<b>דרישה ראשית:</b> כוח ותבונה 13 ומעלה: +5% נק״נ; תבונה 16 ומעלה וכוח 13 ומעלה: +10%.",
+    ],
+)
+
+GAZ_CLASSES = {
+    "dwarf-cleric": dict(
+        name="גמד־כוהן", the="הגמד־הכוהן", file="dwarf-cleric.html", gaz=6,
+        max_level="12, ואחריה דרגות התקפה",
+        hd="ק6; מדרגה 10: +2 נק״פ", prime="כוח וחוכמה (כושר וחוכמה 9 לפחות)", armor="כל שריון ומגן",
+        weapons="גרזן קרב, גרזן יד ופטיש מלחמה",
+        levels=dwarf_cleric_levels(), ranks=True, table_hint="דרגות 1–12 ודרגות התקפה",
+        spell_levels=6, spells={lv: SP.CLERIC[lv] for lv in range(1, 7)},
+        spell_mode="prepared", spell_title="הלחשים שלי",
+        custom=("מתנות מקגיאר", "לחש מיוחד שקגיאר העניק רק לך"),
+        spell_hint=("כמו כוהן: אחרי שינה טובה הגמד־הכוהן מתפלל שעה ומקבל את לחשיו, החל מדרגה 2, מכל לחשי הכוהנים "
+                    "(באישור השופט). <b>הכנתי היום:</b> סמנו בעיפרון את הלחשים שבחרתם להיום, לפי מספר הלחשים ליום "
+                    "בטבלה. לחש שהוטל נעלם, אז מוחקים את הסימון. קגיאר לא אוהב לחשים הרסניים, ובמיוחד לחשים הפוכים."),
+        about=[
+            "<b>סוד:</b> בני אדם לא יודעים שיש כוהנים בין הגמדים. הגמד־הכוהן כמעט אף פעם לא מגלה למי שאינו גמד "
+            "שהוא כוהן, ומרפא מי שאינו גמד רק אם הוא חבר קרוב או כשהחבורה כולה בסכנה. הרשומון מציע שני דפים: "
+            "אחד גלוי (לחימה, נק״פ, דרגה וציוד) ואחד סודי (לחשים ונק״נ אמיתיות).",
+            "<b>לחשים:</b> מדרגה 2, לחשי כוהנים מעוצמה 1–6, כמו כוהן. קגיאר בורא ולא אוהב לחשים הרסניים, ובמיוחד "
+            "לחשים הפוכים: מי שמגזים מקבל נזיפה, ובסוף הופך לגמד רגיל ולא מטיל עוד לחשים. החייאת מתים רק על גמדים.",
+            "<b>אין גירוש אל-מתים.</b> <b>נטייה:</b> דמות שחקן משרתת את קגיאר והיא מסדר.",
+            "<b>נשקים:</b> גרזן קרב, גרזן יד ופטיש מלחמה. עם שליטה בנשק גם פטיש הטלה, הלברד, גרזן מוט, ברדיש וגרזן "
+            "לוכאבר (נשק מוט: −3 להתקפה, הגמד נמוך מדי). בצרה כל נשק של גמד, אבל רק ביכולת של איש רגיל.",
+            "<b>כמו גמד:</b> זיוונות עד 20 מ׳, גילוי מלכודות ובנייה (1–2 בק6, המנחה מגלגלת), השפות הנוספות "
+            "(גמדים, נומים, גובלינים, קובולדים) וגלגולי ההצלה של הגמד. מתקיף בטור הלוחמים.",
+            "<b>אחרי דרגה 12:</b> לא עולה בדרגה, אבל צובר <b>דרגות התקפה</b> שמשפרות את ה-THAC0. ב-1,000,000 נק״נ: "
+            "חצי נזק מכל לחש או יכולת דמוית לחש. ב-2,000,000: אפשרויות הקרב של הלוחם ושתי התקפות בסיבוב; "
+            "ב-2,600,000: שלוש. אף פעם לא ארבע, ופירוק מנשק לא עובד מול יצור ענק. אין שורה של 1,600,000 נק״נ.",
+            "<b>דרישה ראשית:</b> כוח וחוכמה 13 ומעלה: +5% נק״נ; חוכמה 16 ומעלה וכוח 13 ומעלה: +10%.",
+        ],
+    ),
+    "shadow-elf": SHADOW_ELF,
+    "shadow-elf-shaman": dict(
+        SHADOW_ELF, name="שאמאן אלפי הצללים", the="שאמאן אלפי הצללים", file="shadow-elf-shaman.html",
+        prime="חוכמה ותבונה (שתיהן 9 לפחות)", shaman=True,
+        shaman_spells=gaz13_spells(G13.SHAMAN_LISTS),
+        about=SHADOW_ELF["about"][:1] + [
+            "<b>אחרי דרגה 10:</b> השאמאן ממשיך כקוסם: מקבל את הלחשים שבטבלה ונלחם לתמיד כאלף בדרגה 10 (THAC0 13), "
+            "בלי דרגות התקפה. גלגולי ההצלה נשארים כמו בדרגה 10. <b>לחשי שאמאן</b> וטבלה משלהם בעמוד 3."]
+        + SHADOW_ELF["about"][3:-1]
+        + ["<b>דרישה ראשית:</b> חוכמה ותבונה 13 ומעלה: +5% נק״נ; חוכמה 16 ומעלה ותבונה 13 ומעלה: +10%."],
+    ),
+}
+CLASSES.update(GAZ_CLASSES)
+
 # Text written for the new sheets uses plain signs and ranges; fix() wraps them for RTL.
-for _k in ("fighter", "elf", "halfling", "druid", "mystic"):
+for _k in ("fighter", "elf", "halfling", "druid", "mystic", *GAZ_CLASSES):
     CLASSES[_k]["about"] = [fix(a) for a in CLASSES[_k]["about"]]
     CLASSES[_k]["hd"] = fix(CLASSES[_k]["hd"])
+SHAMAN_ABOUT = [fix(a) for a in SHAMAN_ABOUT]
 
 
 # ---------------------------------------------------------------- ascending AC copies (an addition)
@@ -350,6 +517,7 @@ AAC_SWAPS = [
     ("−2</span> לדרג״ש.", "+2</span> לדרג״ש העולה."),
     ("<b>בטבלה:</b> דירוג השריון,", "<b>בטבלה:</b> דירוג השריון העולה,"),
     ("<b>דרג״ש, תנועה, התקפות ונזק בידיים</b>", "<b>דרג״ש עולה, תנועה, התקפות ונזק בידיים</b>"),
+    ("(THAC0 13)", '(תוסף התקפה <span class="num-ltr">+6</span>)'),
 ]
 
 
@@ -609,6 +777,25 @@ def class_box(key, cfg):
               </div>
               <div class="note-box"><b>דרג״ש, תנועה, התקפות ונזק בידיים</b> לפי הדרגה, בעמוד 2.
                 מוסיפים בונוס כוח לנזק.</div>"""
+    if key == "dwarf-cleric":
+        return spells_day_panel(
+            6, '<div class="turn"><span class="label">דרגת התקפה <span class="hint">אחרי דרגה 12</span></span>'
+               '<div class="write"></div></div>', "מדרגה 2, לפי עמוד 2") + fix(f"""<div class="note-box"><b>אין
+                גירוש אל-מתים.</b> <b>זיוונות</b> עד 20 מ׳. <b>גילוי</b> מלכודות ובנייה: 1–2 בק6.</div>
+              <div class="note-box"><b>רשימת הלחשים</b> נמצאת {cfg['spell_where']}.</div>""")
+    if key == "shadow-elf":
+        return spells_day_panel(
+            9, '<div class="turn"><span class="label">מדרגה 10 <span class="hint">לוחם או קוסם</span></span>'
+               '<div class="write"></div></div>', "לפי עמוד 2") + fix(f"""<div class="note-box"><b>ספר הלחשים</b>
+                נמצא {cfg['spell_where']}.</div>
+              <div class="note-box"><b>זיוונות</b> עד 30 מ׳. <b>עין חדה:</b> 1–2 בק6 כשמחפשים.
+                <b>חסין</b> לשיתוק של אל-מתים.</div>""")
+    if key == "shadow-elf-shaman":
+        return spells_day_panel(9, hint="לחשי אלף, לפי עמוד 2") + spells_day_panel(
+            7, '<div class="turn"><span class="label">גביש הנשמה <span class="hint">עד עוצמה</span></span>'
+               '<div class="write"></div></div>', "לחשי שאמאן, לפי עמוד 3").replace(
+                "לחשים ליום <span", "לחשי שאמאן <span") + fix(f"""<div class="note-box"><b>ספר הלחשים</b>
+                {cfg['spell_where']}, <b>לחשי השאמאן</b> {cfg['shaman_where']}.</div>""")
     raise KeyError(key)
 
 
@@ -745,13 +932,14 @@ def page_ref(cfg, total):
     about = "".join(f"<li>{a}</li>" for a in cfg["about"])
     hint = cfg.get("table_hint") or ("דרגות 1–12 ודרגות התקפה" if cfg["key"] == "dwarf" else "דרגות 1–36")
     hint = fix(hint)
+    the = cfg.get("the") or "ה" + cfg["name"]
     inner = f"""      <header class="hd2">
-        <h1>טבלת ה{cfg['name']}</h1>
+        <h1>טבלת {the}</h1>
         <p class="find-row" style="margin:0">מוצאים את השורה של <b>הדרגה שלכם</b> ומעתיקים את המספרים לעמוד 1. כשעולים דרגה, חוזרים לכאן.</p>
       </header>
-      <div class="panel"><h2 class="box-title">מה ה{cfg['name']} יודע לעשות <span class="hint">דרגה מרבית: {cfg['max_level']}</span></h2><ul class="bullets">{about}</ul></div>
+      <div class="panel"><h2 class="box-title">מה {the} יודע לעשות <span class="hint">דרגה מרבית: {cfg['max_level']}</span></h2><ul class="bullets">{about}</ul></div>
       <div class="panel ref dense"><h2 class="box-title">עלייה בדרגה <span class="hint">{hint}</span></h2>{progression_table(cfg)}</div>"""
-    return page(2, total, inner, f"טבלת ה{cfg['name']}")
+    return page(2, total, inner, f"טבלת {the}")
 
 
 # Mystic abilities (p. 31) and unarmed attack equivalents (p. 30), shortened from reference.MYSTIC_ABILITIES.
@@ -790,7 +978,26 @@ def page_mystic(n, total):
     return page(n, total, inner, "יכולות מיסטיקן")
 
 
+def page_shaman(cfg, n, total):
+    """GAZ13 PG pp. 26-27: the shaman's rules and Table 3."""
+    about = "".join(f"<li>{a}</li>" for a in SHAMAN_ABOUT)
+    inner = f"""      <header class="hd2">
+        <h1>השאמאן</h1>
+        {NAME_COPY}
+      </header>
+      <div class="panel"><h2 class="box-title">דרך השאמאן <span class="hint">מדריך השחקנים של GAZ13, עמ׳ {ltr("26–27")}</span></h2>
+        <ul class="bullets">{about}</ul></div>
+      <div class="panel ref dense"><h2 class="box-title">דרגות שאמאן <span class="hint">נק״נ נוספות, על הנק״נ של אלף הצללים</span></h2>
+        {shaman_table()}</div>
+      <div class="panel"><h2 class="box-title">דרגת השאמאן שלי</h2>
+        <div class="id-grid xp">{field("דרגת שאמאן")}{field("נק״נ נוספות")}{field("לדרגה הבאה")}</div></div>
+      {lined_panel("הערות: גבישי נשמה, יכולות ומשימות", grow=True)}"""
+    return page(n, total, inner, "השאמאן")
+
+
 def page_second(cfg, n, total):
+    if cfg.get("shaman"):
+        return page_shaman(cfg, n, total)
     if cfg["key"] == "mystic":
         return page_mystic(n, total)
     if cfg["key"] == "thief":
@@ -907,7 +1114,8 @@ def page_spell_list(n, total, cfg, levels, first, last, custom_rows):
         rows += f'<tr class="group"><td colspan="{ncols}">לחשים מעוצמה {lv}</td></tr>'
         for s in sorted(cfg["spells"][lv], key=lambda s: s["he"]):
             tags = (' <span class="tag light">הפיך</span>' if s["reversible"] else "") + (
-                ' <span class="tag light">דרואיד</span>' if s.get("druid") else "")
+                ' <span class="tag light">דרואיד</span>' if s.get("druid") else "") + (
+                f' <span class="tag light">{s["tag"]}</span>' if s.get("tag") else "")
             boxes = '<td class="chk"><i></i></td>' * (2 if book else 1)
             rows += (f'<tr>{boxes}<td class="sname">{s["he"]}{tags}</td>'
                      f'<td>{dice_in(s["range"])}</td><td>{dice_in(s["duration"])}</td></tr>')
@@ -965,14 +1173,26 @@ def sheet_pages(key, aac=False):
         cfg.update(aac=True, about=[aac_text(a) for a in cfg["about"]])
         if "extra" in cfg:
             cfg["extra"] = (MYSTIC_HEAD_AAC, mystic_cols_aac)
-    second = key in ("thief", "cleric", "mystic")
+    second = key in ("thief", "cleric", "mystic") or cfg.get("shaman")
     n_inv = 4 if second else 3
-    custom_rows = 6 if key in ("mu", "elf") else 10
+    custom_rows = 6 if cfg.get("spell_mode") == "book" else 10
     chunks = spellbook_chunks(cfg["spells"], reserve=custom_rows + 4) if cfg.get("spells") else []
-    total = n_inv + len(chunks)
+    # The shaman's spells (GAZ13) are a second list after the spellbook, prayed for like a cleric's.
+    scfg = dict(cfg, spells=cfg["shaman_spells"], spell_mode="prepared", spell_title="לחשי שאמאן",
+                custom=("מתנות מרפאל", "לחש מיוחד שרפאל העניק רק לך"),
+                spell_hint=fix("השאמאן מתפלל, ורפאל נותן לו את הלחשים שלדעתו הרוויח, לפי דרגת השאמאן (עמוד 3) ועד "
+                               "העוצמה של גביש הנשמה. <b>הכנתי היום:</b> סמנו בעיפרון את הלחשים שקיבלתם היום. "
+                               "לחש המסומן <span class=\"tag light\">רשומון</span> מתואר בדף אלפי הצללים באתר; השאר "
+                               "כמו בלחשי הכוהן, הדרואיד או הקוסם באותו שם.")) if cfg.get("shaman") else None
+    schunks = spellbook_chunks(scfg["spells"], reserve=14) if scfg else []
+    total = n_inv + len(chunks) + len(schunks)
+
+    def where(first, n):
+        return f"בעמודים {first}–{first + n - 1}" if n > 1 else f"בעמוד {first}"
     if chunks:
-        first = n_inv + 1
-        cfg["spell_where"] = f"בעמודים {first}–{total}" if len(chunks) > 1 else f"בעמוד {first}"
+        cfg["spell_where"] = where(n_inv + 1, len(chunks))
+    if schunks:
+        cfg["shaman_where"] = where(n_inv + len(chunks) + 1, len(schunks))
     pages = [page_one(cfg, total), page_ref(cfg, total)]
     if aac:
         pages = [aac_text(pg) for pg in pages]
@@ -981,6 +1201,10 @@ def sheet_pages(key, aac=False):
     pages.append(page_inventory(n_inv, total))
     pages += [page_spell_list(n_inv + 1 + i, total, cfg, lv, i == 0, i == len(chunks) - 1, custom_rows)
               for i, lv in enumerate(chunks)]
+    pages += [page_spell_list(n_inv + len(chunks) + 1 + i, total, scfg, lv, i == 0, i == len(schunks) - 1, 10)
+              for i, lv in enumerate(schunks)]
+    if cfg.get("gaz"):
+        pages = [pg.replace(FOOT, GAZ_FOOT[cfg["gaz"]]) for pg in pages]
     return pages
 
 
@@ -1047,6 +1271,16 @@ INDEX_INFO = {
               ["דף דמות", "טבלת דרגות מדרגה 9", "ציוד", "לחשים"]),
     "mystic": ("Mystic", "נזיר שנלחם בידיים חשופות ובלי שריון, ומהיר וקשה לפגיעה יותר בכל דרגה.",
                ["דף דמות", "טבלת דרגות", "יכולות מיסטיקן", "ציוד"]),
+    # Classes from the Gazetteers (additions, not from the RC).
+    "dwarf-cleric": ("Dwarf-Cleric · GAZ6", "כוהן סודי של קגיאר מבית־סלע: נלחם בגרזן ובפטיש, מרפא ומטיל לחשי "
+                     "כוהנים, בלי גירוש אל-מתים. מהרשומון GAZ6, לא מאוגדן הכללים.",
+                     ["דף דמות", "טבלת דרגות", "ציוד", "לחשים"]),
+    "shadow-elf": ("Shadow Elf · GAZ13", "אלף לבן מעיר הכוכבים שמתחת לאדמה: לוחם וקוסם עם לחשי סלע ומערות, "
+                   "ואחרי דרגה 10 לוחם או קוסם. מהרשומון GAZ13, לא מאוגדן הכללים.",
+                   ["דף דמות", "טבלת דרגות", "ציוד", "ספר לחשים"]),
+    "shadow-elf-shaman": ("Shadow Elf Shaman · GAZ13", "אלף צללים שרפאל סימן: לחשי אלף, ובנוסף לחשי שאמאן "
+                          "מגביש הנשמה. מהרשומון GAZ13, לא מאוגדן הכללים.",
+                          ["דף דמות", "טבלת דרגות", "השאמאן", "ציוד", "ספר לחשים", "לחשי שאמאן"]),
 }
 
 
@@ -1062,7 +1296,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(exist_ok=True)
     links, aac_links = [], []
-    for key in ["cleric", "fighter", "mu", "thief", "dwarf", "elf", "halfling", "druid", "mystic"]:  # book order
+    for key in ["cleric", "fighter", "mu", "thief", "dwarf", "elf", "halfling", "druid", "mystic",  # book order
+                *GAZ_CLASSES]:
         cfg = CLASSES[key]
         pages = sheet_pages(key)
         twin = (f' · <a href="{aac_file(cfg["file"])}">אותו דף בדרג״ש עולה ובתוסף התקפה</a> '

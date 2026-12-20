@@ -54,7 +54,7 @@ Dice are written Hebrew style: `2ק6`, `1ק8+2`.
 ## Layout and files
 | File | Role |
 |---|---|
-| `make_sheets.py` | Builds `sheets/*.html` (one character sheet per class, `CLASSES`; demihumans' attack ranks via `demi_levels()`), then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. |
+| `make_sheets.py` | Builds `sheets/*.html` (one character sheet per class, `CLASSES`; demihumans' attack ranks via `demi_levels()`), then calls `reference.write_pages(character_rows, ruler_rows)`. Run after any change. `GAZ_CLASSES` are the classes from the Gazetteers (dwarf-cleric, shadow elf, shadow elf shaman), built from the tables in `data/gaz_rockhome.py` and `data/gaz_shadow_elves.py`; their footer is `GAZ_FOOT`. |
 | `data/tables.py`, `data/spells.py` | Transcribed class tables and spell lists (with page numbers). |
 | `rulers.py` / `rulers.js` / `rulers.css` | Dominion and army sheets: HTML builder, live calculations, styles. `write_pages()` returns the index rows. |
 | `reference.py` | Builds the home page `index.html`, the web reference `ref/*.html` (classes, spells, equipment) and `search-index.js`. `MENU` is the sidebar in book chapter order; `home_sections()` the home page; `search_index()` the search rows. Screen-first pages with their own inline CSS, not A4 sheets. |

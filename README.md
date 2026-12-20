@@ -4,7 +4,8 @@
 
 A Hebrew web reference for the D&D Rules Cyclopedia (TSR 1071, 1991), plus printable A4 record sheets:
 character sheets for all nine classes (cleric, fighter, magic-user, thief, dwarf, elf, halfling, druid, mystic,
-each with its level table) and dominion and army sheets.
+each with its level table), three more from the Gazetteers (dwarf-cleric, shadow elf, shadow elf shaman) and
+dominion and army sheets.
 
 `index.html` is the home page. Every page has the same sidebar: a search box, a "כלים למנחה" (referee tools) folder, a "כלים לשחקן" (player tools) folder, a "דפי דמות" (character sheets) folder, a "פרקי הספר" (the book's chapters) folder, a "תוספות" folder and a "רשומונים" folder.
 Every page sits in a folder, none at the top level (the owner's choice); a folder is closed unless the page shown is
@@ -21,7 +22,7 @@ The tools folder (`reference.TOOLS`, a `<details>` at the top of the menu, open 
 monster cards, referee screen, turn tracker, and the army and dominion sheets. Tools are listed only in their tools
 folder, not under their chapter (the owner's choice); the home page has a
 "כלים למנחה" section, a "כלים לשחקן" section (`reference.PLAYER_TOOLS`, `PLAYER_TOOLS_HEAD`: the character
-creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets from
+creation wizard, the encumbrance calculator and the spell cards), then a "דפי דמות" section (`SHEETS_HEAD`, the nine character sheets and the three Gazetteer classes from
 `reference.CHARACTER_SHEETS`, also a menu folder, with two subheadings like the chapters in "פרקי הספר":
 "THAC0 · כמו בספר" and "דרג״ש עולה", the `-aac` copies), before the additions.
 On wide screens (84rem and up) a second menu, "בדף זה", sits on the left with the current page's sections and
@@ -697,6 +698,29 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
 | Halfling | sheet, level table (1-8 and attack ranks), inventory |
 | Druid | sheet, level table (9-36, the cleric's), inventory, 3 spell pages |
 | Mystic | sheet, level table (with AC, move, attacks, unarmed damage, new ability), mystic abilities, inventory |
+| Dwarf-cleric (GAZ6) | sheet, level table (1-12 and attack ranks, spells per day 1-6), inventory, 2 spell pages (cleric spells 1-6) |
+| Shadow elf (GAZ13) | sheet, level table (1-20, attack ranks from 10th, spells per day 1-9), inventory, 3 spellbook pages (the GAZ13 lists) |
+| Shadow elf shaman (GAZ13) | as the shadow elf, plus the shaman page (rules, Table 3, shaman level) after the level table and 2 shaman spell pages |
+
+**Classes from the Gazetteers** (an addition, not from the RC; `make_sheets.GAZ_CLASSES`): the tables are the ones
+on the Gazetteer pages (`data/gaz_rockhome.py`, `data/gaz_shadow_elves.py`), read from the page images. The footer
+names the Gazetteer instead of the RC. On the shadow elf spell pages a spell described in GAZ13 (new, or changed from
+the RC spell of the same name) is tagged "רשומון", with GAZ13's range and duration; the others are the RC spell's.
+Interpretations, for the referee:
+- **Dwarf-cleric saves** are the dwarf's (GAZ6 p. 7); after 12th level hit dice, saves and spells stay as at 12th, as
+  for the dwarf. The book has no row for 1,600,000 XP (1,400,000 is followed by 1,800,000); the sheet keeps that.
+- **Dwarf-cleric spells**: every cleric spell of levels 1-6 is listed, since GAZ6 allows any human cleric spell "with
+  the DM's approval"; no turning undead page.
+- **Shadow elf saves** are the elf's (GAZ13 says to follow the Basic rules except where it differs), as at 10th level
+  from there on, on both paths.
+- **Shadow elf hit points**: 2 a level after 9th on both paths, since Table 1 counts levels 11-20 for both.
+- **Shadow elf THAC0** in the table is the fighter's (attack ranks from 10th); a magic-user stays at 13 (the text
+  says so). Breath damage halved at 1,600,000 XP is put with the fighter path, as the RC elf's is an attack rank
+  ability. Note (a) at 600,000 XP, "same as a Fighter of levels 22-24", says nothing about in what, and is left off the
+  sheet. Level 17 keeps GAZ13's 2,250,000 XP with a star (2,350,000 in the RC and GAZ5).
+- **Shadow elf infravision** is 30 m (90' / 3, the RC's conversion); the GAZ13 page said 27 m and was fixed.
+- **Shaman**: a separate sheet, since only a marked shadow elf can be one; it fights as a magic-user shadow elf after
+  10th level (no attack ranks, GAZ13 p. 26).
 
 Under the current hit points the player circles "נותרו" (hit points left) or "נזק שספג" (damage taken so far),
 whichever way they keep count; on screen a click circles it and it is saved and printed. Page 1 has a small "החבורה" panel under the saving throws (three rows: character, class, player) for the rest of

@@ -1743,6 +1743,7 @@ GR_LINKS = ProseLinks(calendar="calendar.html", world="world.html#rockhome", adv
                       war="war-machine.html", strongholds="strongholds.html", making="magic-making.html",
                       siege="siege.html", skills="skills.html", dwarf="dwarf.html", cleric="cleric.html",
                       mastery="mastery.html", titles="titles.html", alfheim="alfheim.html", thorns="#groups",
+                      **{"sheet-dwarf-cleric": "../sheets/dwarf-cleric.html"},
                       **{"dwarf-levels": "dwarf.html#levels", "fighter-options": "fighter.html#abilities",
                          "glantri-crafts": "glantri.html#crafts", "w-halberd": "mastery.html#w-halberd",
                          "kidnaping": "#p-kidnaping", "underside": "#p-underside", "metal-amok": "#p-metal-amok"},
@@ -1971,6 +1972,8 @@ GH_PAGE, GH_TITLE = "ref/shadow-elves.html", "אלפי הצללים"
 GH_LINKS = ProseLinks(calendar="calendar.html", world="world.html#caverns-of-the-shadow-elves",
                       adventures="adventures.html", war="war-machine.html", movement="movement.html",
                       mastery="mastery.html", climbing="procedures.html#climbing", elf="elf.html",
+                      **{"sheet-shadow-elf": "../sheets/shadow-elf.html",
+                         "sheet-shaman": "../sheets/shadow-elf-shaman.html"},
                       ranks="elf.html#levels", options="fighter.html#abilities", thief="thief.html#abilities",
                       **{"strongholds-se": "strongholds.html#authorities", "alfheim-magic": "alfheim.html#magic",
                          "hollow-world": "world.html#hollow", "radiance-glantri": "glantri.html#radiance",
@@ -5538,7 +5541,10 @@ CLASS_LINKS = [("ref/classes.html", "במבט אחד")] + [("ref/" + c["file"], 
 # Character sheets (built by make_sheets.py), book order of the classes.
 CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", "לוחם"), ("sheets/magic-user.html", "קוסם"),
                     ("sheets/thief.html", "גנב"), ("sheets/dwarf.html", "גמד"), ("sheets/elf.html", "אלף"),
-                    ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן")]
+                    ("sheets/halfling.html", "זוטון"), ("sheets/druid.html", "דרואיד"), ("sheets/mystic.html", "מיסטיקן"),
+                    # Classes from the Gazetteers (additions, built by make_sheets.GAZ_CLASSES).
+                    ("sheets/dwarf-cleric.html", "גמד־כוהן · GAZ6"), ("sheets/shadow-elf.html", "אלף צללים · GAZ13"),
+                    ("sheets/shadow-elf-shaman.html", "שאמאן אלפי הצללים · GAZ13")]
 
 # The tools at the table: calculators, generators and printable aids (all additions, not from the book). They are
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
