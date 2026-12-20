@@ -92,7 +92,7 @@ year, and links the Commons file. Pages that show a cover (the home page, the Ga
 `python tools/art.py [id ...]` downloads and crops the files (run by hand when `data/art.py` changes). Black-ink
 drawings are blended into the paper and inverted in dark mode; colour and tone pictures are shown as they are.
 
-Every Gazetteer page has a "מפה" section (two maps on the Orcs of Thar page) after its first section: Thorfinn Tait's
+Every Gazetteer page has a "מפה" section (two maps on the Orcs of Thar and Shadow Elves pages) after its first section: Thorfinn Tait's
 replica of the Gazetteer's poster map from the [Atlas of Mystara](https://atlasofmystara.com/), with the place names
 in Hebrew (`images/maps/<id>.webp`, `reference.gaz_map()`). Tait's maps are under CC BY-NC-SA 4.0, so ours are too:
 the caption credits him, links his page and the license, and says the Hebrew names were added here; his title block
@@ -680,8 +680,10 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   and "Names 2"; the conversion example's "fourth month"; gestation 12 months or 28 weeks; Aengmor finished 1332 BC
   (timeline) or 1352 BC (DM p. 44, GAZ10), first contact 130 or 131; the cavern's height; the skinwing's 7-9 HD
   flying speed; two places where the text breaks off (the acolyte rite, DM p. 13, and Stone Door); GAZ5's Chaotic
-  alignment, which the DM's Guide calls untrue; and the reference to "GAZ 3, The Elves of Alfheim" (GAZ5).
-  Interpretations: the surface dates of the shadow elf months are ours, from the book's rule (1 Gathering = 1
+  alignment, which the DM's Guide calls untrue; the reference to "GAZ 3, The Elves of Alfheim" (GAZ5); and the towns
+  Dendronel and Pilinyl in the text, Dendromel and Piliny on the poster maps (the text's names are used on our maps).
+  Two maps: the territories and the City of the Stars cavern, both from the Atlas of Mystara; names that appear only
+  on the maps are our transliteration. Interpretations: the surface dates of the shadow elf months are ours, from the book's rule (1 Gathering = 1
   Nuwmont); both versions of Call Upon Souls are given, for the referee to choose; the skinwing row as printed; the
   "Radiance" as GAZ3's "הקרינה"; the druj, dusanu and elemental drakes of the adventures, and the book's giant shroud
   spider (no stats given), left as plain names since the RC has no such monsters; "low" and "high" Expert in the

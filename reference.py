@@ -2012,7 +2012,7 @@ def gh_sections():
         return prose_sections(GH.SECTIONS, note(
             "לא מתוך אוגדן הכללים: סיכום שלנו של הרשומון GAZ13, <span lang=\"en\" dir=\"ltr\">The Shadow "
             "Elves (TSR 9287, Carl Sargent and Gary Thomas, 1990)</span>. הטבלאות והחוקים מתורגמים, השאר מקוצר; "
-            "מספרי העמודים בקוד הם של הרשומון."))
+            "מספרי העמודים בקוד הם של הרשומון."), maps="shadow-elves")
     finally:
         PROSE_LINKS = keep
 
