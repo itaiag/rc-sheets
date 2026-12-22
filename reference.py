@@ -2817,7 +2817,7 @@ def thief_option_rows():
 
 
 HR_PAGE, HR_TITLE = "ref/house-rules.html", "חוקי הבית"
-HR_LINKS = {"aac": "ascending-ac.html", "xp": "experience.html", "xpgoals": "experience.html#goals", "enc": "encumbrance.html", "vr": "variant-rules.html", "saves": "combat.html#magic", "rate": "experience.html#rate", "magic": "treasure.html#magic", "troll": "treasure-roller.html", "npc": "npc-generator.html", "shops": "shops.html", "gk": "karameikos.html#guilds", "luck": "#luck", "carousing": "#carousing", "death": "#death", "reputation": "#reputation", "xp-treasure": "#xp-treasure", "xp-tenth": "#xp-tenth"}
+HR_LINKS = {"aac": "ascending-ac.html", "xp": "experience.html", "xpgoals": "experience.html#goals", "enc": "encumbrance.html", "vr": "variant-rules.html", "saves": "combat.html#magic", "rate": "experience.html#rate", "magic": "treasure.html#magic", "troll": "treasure-roller.html", "npc": "npc-generator.html", "shops": "shops.html", "gk": "karameikos.html#guilds", "luck": "#luck", "carousing": "#carousing", "death": "#death", "reputation": "#reputation", "xp-treasure": "#xp-treasure", "xp-tenth": "#xp-tenth", "xprole": "experience.html#role-playing"}
 HR_JS = (HERE / "houserules.js").read_text(encoding="utf-8")
 
 

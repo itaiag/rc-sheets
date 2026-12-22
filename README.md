@@ -144,7 +144,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
   only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
   Two rules are translated from Shadowdark RPG (The Arcane Library), not from the RC or the referee's document.
-  (A rule listed in `PROPOSED` starts off and is marked "הצעה"; the set is empty now.)
+  (A rule listed in `PROPOSED` starts off and is marked "הצעה"; now only `bonds`.)
   - **הילולה (carousing, Shadowdark pp. 91-93)**: seven events (30-1,800 gp, bonus +0 to +6), 1d8 + bonus on the
     outcome table. Our changes and interpretations: XP is a share of the cost each character paid (Shadowdark's flat
     2/3/4/5/6 XP become 50/75/100/125/150%, rounded down), because Shadowdark needs only 10 × level XP per level and
@@ -161,6 +161,12 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
     the new result, may be given to a companion, 2-3 per player per session in a heroic game). Ours: only the
     player's own rolls during play (not ability scores, level-up hit points or the referee's rolls), no second
     reroll of the same roll; Shadowdark's Bless source is not imported (the RC Bless differs).
+  - **קשרים בין הדמויות (character bonds, proposed)**: requested by the owner; the idea, and resolving a bond with the
+    other player's agreement, from Dungeon World. Two bonds per character; a bond that changed what the character did,
+    or that was resolved in play, earns a luck token, at most one reward per session. Eighty bonds of our own, 1d8
+    theme and 1d10 bond (`BONDS`). The referee may give XP instead of the token (owner); the amount is our choice: the
+    RC role-playing bonus (p. 127, 1/20 of the XP to the next level, once per session), on the tenth table when that
+    rule is on.
 - `ref/thief-options.html` (addition, text in `data/thief_options.py`): the forum complaint that the RC thief is too
   weak (low skills at level 1, the table spread over 36 levels, d4 hit dice, a backstab that never grows) and the
   book's answer (fastest XP, reading languages and scrolls, the referee need not roll, p. 151); common house rules
