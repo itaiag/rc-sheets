@@ -144,7 +144,7 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   link with `?on=<ids>` that gives anyone who opens it the same choice. Our edits to the referee's text are wording
   only: RC terms (זוטון, התאמת הכושר, דרישה ראשית, מט׳, the save "קרן מוות"), metres instead of feet.
   Two rules are translated from Shadowdark RPG (The Arcane Library), not from the RC or the referee's document.
-  (A rule listed in `PROPOSED` starts off and is marked "הצעה"; now only `bonds`.)
+  (A rule listed in `PROPOSED` starts off and is marked "הצעה"; now `bonds` and `principle-flaw`.)
   - **הילולה (carousing, Shadowdark pp. 91-93)**: seven events (30-1,800 gp, bonus +0 to +6), 1d8 + bonus on the
     outcome table. Our changes and interpretations: XP is a share of the cost each character paid (Shadowdark's flat
     2/3/4/5/6 XP become 50/75/100/125/150%, rounded down), because Shadowdark needs only 10 × level XP per level and
@@ -167,6 +167,11 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
     theme and 1d10 bond (`BONDS`). The referee may give XP instead of the token (owner); the amount is our choice: the
     RC role-playing bonus (p. 127, 1/20 of the XP to the next level, once per session), on the tenth table when that
     rule is on.
+  - **עיקרון וחולשה (principle and flaw, proposed)**: requested by the owner; inspired by the Ideal and the Flaw of
+    D&D 5th edition (2014). One of each per character. Acting on either at a real cost (the referee judges it) earns
+    a luck token at once, one per session for both together and apart from the bonds reward. The player always
+    chooses; there is no roll to resist (owner). Ours: harming a companion needs that player's agreement, the rule
+    works only with the luck token rule, and two 1d20 lists (`PRINCIPLE_LIST`, `FLAW_LIST`).
 - `ref/thief-options.html` (addition, text in `data/thief_options.py`): the forum complaint that the RC thief is too
   weak (low skills at level 1, the table spread over 36 levels, d4 hit dice, a backstab that never grows) and the
   book's answer (fastest XP, reading languages and scrolls, the referee need not roll, p. 151); common house rules
