@@ -58,6 +58,7 @@ import gaz_darokin as GD
 import gaz_ethengar as GE
 import gaz_shadow_elves as GH
 import adnd as AD
+import mini_games as MG
 import campaign as CA
 import weapons_armor as WA
 import siege as SG
@@ -3031,6 +3032,91 @@ def npcgen_sections():
     return [("gen", "הדמות", gen), ("saved", "הרשימה השמורה", saved), ("source", "מאיפה זה בא", source)]
 
 
+# ---------------------------------------------------------------- additions: tavern games (minigames.js)
+
+MG_PAGE, MG_TITLE = "ref/mini-games.html", "משחקי פונדק ותחרויות"
+MG_LEAD = ("שמונה משחקים קצרים לפונדק, ליריד ולפגישות בדרך: הורדות ידיים, משחק קוביות, תחרות שתייה, הטלת סכינים, קרב "
+           "עלבונות, חידות, משחק לוח ומרוץ. לכל משחק כללים בכמה שורות, שלושה יריבים מוכנים וכפתורים שמגלגלים עבורם.")
+MG_JS = (HERE / "minigames.js").read_text(encoding="utf-8")
+MG_LINKS = {"skills": "skills.html#rules", "gambling": "skills.html#skill-gambling",
+            "cheating": "skills.html#skill-cheating", "riding": "skills.html#skill-riding",
+            "endurance": "skills.html#skill-endurance", "mastery": "mastery.html"}
+# The buttons of each game: (action, label, primary).
+MG_BUTTONS = {
+    "arm": [("roll", "סיבוב", 1), ("all", "הכול או כלום", 0)],
+    "twelve": [("deal", "יד חדשה", 1), ("raise", "השחקן מעלה", 0), ("reveal", "חשיפה", 0)],
+    "drink": [("cup", "עוד כוס", 1), ("quit", "השחקן פורש", 0)],
+    "knives": [("easy", "מטרה קלה", 1), ("hard", "מטרה קשה", 0)],
+    "insults": [("roll", "סיבוב", 1)],
+    "riddles": [("ask", "חידה", 1), ("hint", "גלגול לרמז", 0), ("right", "החבורה פתרה", 0),
+                ("wrong", "לא פתרה", 0), ("back", "חידה בחזרה", 0)],
+    "board": [("0", "התקפה", 0), ("1", "הגנה", 0), ("2", "מלכודת", 0)],
+    "race": [("safe", "דרך בטוחה", 1), ("short", "קיצור מסוכן", 0), ("sprint", "הכרעה", 0)],
+}
+
+
+def mg_text(text):
+    """linked() with our links, keeping <b>."""
+    return linked(text, MG_LINKS).replace("&lt;b&gt;", "<b>").replace("&lt;/b&gt;", "</b>")
+
+
+def mg_data():
+    return {"games": {g["id"]: {"foes": [{"name": n, "score": score, **x} for n, _, score, _, x in g["foes"]]}
+                      for g in MG.GAMES},
+            "riddles": MG.RIDDLES, "retorts": MG.RETORTS}
+
+
+def mg_game(g):
+    def select(cls, label, opts):
+        return (f'<label>{label} <select class="{cls}">'
+                + "".join(f'<option value="{v}">{t}</option>' for v, t in opts) + "</select></label>")
+    ability = g["ability"]
+    ctl = select("mg-foe", "יריב", [(i, f[0]) for i, f in enumerate(g["foes"])])
+    if ability:
+        ctl += (f'<label>{ability} של השחקן <input class="mg-score" type="number" min="3" max="20" value="12" '
+                'inputmode="numeric"></label>'
+                '<label>הגלגול של השחקן <input class="mg-roll" type="number" min="1" max="20" placeholder="אקראי" '
+                'inputmode="numeric"></label>')
+    if g["id"] == "insults":
+        ctl += select("mg-kind", "סוג", [(k, k) for k in MG.RETORTS])
+        ctl += select("mg-bonus", "בונוס לשורה", [(i, i) for i in range(4)])
+    if g["id"] == "riddles":
+        ctl += select("mg-diff", "חידה בחזרה", [(0, "רגילה"), (2, "טובה"), (4, "מצוינת")])
+    buttons = "".join(f'<button type="button" data-act="{a}"{" class=primary" if main else ""}>{t}</button>'
+                      for a, t, main in MG_BUTTONS[g["id"]])
+    widget = (f'<div class="mg" data-game="{g["id"]}"><div class="npc-ctl">{ctl}</div>'
+              '<p class="mg-state" aria-live="polite"></p><div class="mg-extra"></div>'
+              f'<div class="npc-ctl mg-act">{buttons}<button type="button" data-act="new">מההתחלה</button></div>'
+              '<ol class="mg-log"></ol></div>')
+    head = ["יריב", "מי זה"] + ([ability] if ability else []) + ["על מה משחקים"]
+    foes = [[f"<b>{n}</b>", fix(who)] + ([str(score)] if ability else []) + [fix(stake)]
+            for n, who, score, stake, _ in g["foes"]]
+    more = ""
+    if g["id"] == "riddles":
+        more = ('<details class="npc-secret"><summary>כל החידות, הרמזים והתשובות (למנחה)</summary>'
+                + table(["חידה", "רמז", "תשובה"], [[fix(q), fix(h), f"<b>{a}</b>"] for q, a, h in MG.RIDDLES])
+                + "</details>")
+    return (f'<p>{mg_text(g["lead"])}</p><ul class="bullets">'
+            + "".join(f"<li>{mg_text(r)}</li>" for r in g["rules"]) + "</ul>" + table(head, foes) + widget + more)
+
+
+def mg_sections():
+    how = (note("משחקים כאלה טובים מדי פעם, כשיש על מה לשחק. אם התוצאה לא תשנה כלום, מספיק לספר מה קרה.")
+           + '<dl class="rules">' + "".join(f"<dt>{t}</dt><dd>{mg_text(x)}</dd>" for t, x in MG.HOW) + "</dl>")
+    stakes = ("<p>זהב הוא ההימור הפשוט ביותר. אלה מקדמים את ההרפתקה:</p>"
+              + table(["1ק8", "ההימור"], [[str(i), fix(t)] for i, t in enumerate(MG.STAKES, 1)]))
+    source = rules([
+        ("מהספר", "גלגול מול תכונה או מיומנות, 1 ו־20 טבעיים, שתי מיומנויות זו מול זו, מיומנות ההימורים והרמאות "
+                  "(פרק 5, מיומנויות כלליות). הספר משתמש בכלל הזה למיומנויות; ההרחבה לתכונות עצמן בתחרויות – שלנו."),
+        ("שלנו", "שמונת המשחקים, הצעדים, הנקודות והעונשים, היריבים והסגנון שלהם, העלבונות וההימורים. החידות "
+                 "ברובן עממיות, בניסוח שלנו."),
+    ])
+    data = json.dumps(mg_data(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return ([("how", "איך משחקים", how)] + [(g["id"], g["title"], mg_game(g)) for g in MG.GAMES]
+            + [("stakes", "על מה מהמרים", stakes),
+               ("source", "מאיפה זה בא", source + f"<script>window.MG_DATA={data};</script><script>{MG_JS}</script>")])
+
+
 # ---------------------------------------------------------------- additions: settlement generator (settlement.js)
 
 SETTLE_PAGE, SETTLE_TITLE = "ref/settlement-generator.html", "מחולל יישובים"
@@ -5570,6 +5656,16 @@ button.link { font:inherit; color:var(--accent); background:none; border:0; padd
 .dg-stats[open] { display:block; margin:.3rem 0; }
 .dg-wh { margin:1.2rem 0 .3rem; }
 @media print { #dg-out .rr, .dg-stats summary { display:none; } .dg-stats { display:block; margin:.3rem 0; } }
+/* Tavern games (minigames.js) */
+.mg { border-top:1.5px solid var(--rule); border-bottom:1px solid var(--line); padding:.6rem 0 .8rem; margin:1.2rem 0; }
+.mg input { font:inherit; font-size:.95rem; color:var(--ink); background:var(--paper); border:1px solid var(--rule);
+  border-radius:0; padding:.3rem .5rem; width:6rem; }
+.mg button:disabled { opacity:.4; cursor:default; }
+.mg-state { margin:.7rem 0; font-size:1.05rem; }
+.mg-riddle { font-size:1.15rem; margin:.4rem 0; }
+.mg-log { list-style:none; margin:.6rem 0 0; padding:0; font-size:.92rem; color:var(--muted); }
+.mg-log li { margin:.15rem 0; }
+@media print { .mg { display:none; } }
 /* Settlement generator (settlement.js) */
 .set-ul { margin:0; padding-inline-start:1.1rem; }
 .set-ul li { margin:.1rem 0; }
@@ -5617,7 +5713,7 @@ CHARACTER_SHEETS = [("sheets/cleric.html", "כוהן"), ("sheets/fighter.html", 
 # listed only here (not under their chapters: the owner's choice), shown as a folder at the top of the menu.
 TOOLS = [(CAL_PAGE, CAL_TITLE), (EROLL_PAGE, EROLL_TITLE), (TROLL_PAGE, TROLL_TITLE), (NPCGEN_PAGE, NPCGEN_TITLE),
          (SETTLE_PAGE, SETTLE_TITLE), (AG_PAGE, AG_TITLE), (DG_PAGE, DG_TITLE),
-         (SH_PAGE, SH_TITLE), (RT_PAGE, RT_TITLE),
+         (SH_PAGE, SH_TITLE), (RT_PAGE, RT_TITLE), (MG_PAGE, MG_TITLE),
          ("sheets/monster-cards.html", "קלפי מפלצות"),
          ("sheets/referee-screen.html", "מסך שליט המבוך"), ("sheets/turn-tracker.html", "מעקב זמן במבוך"),
          ("sheets/army.html", "דף הצבא"), ("sheets/dominion.html", "דומיניון")]
@@ -6144,6 +6240,8 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
             "חדרים · מפלצות ונתונים · מלכודות · מיוחדים · אוצר לא שמור · משוטטים · הדפסה", "מחולל")
     shopgen = (SH_PAGE, SH_TITLE, "Shops and Taverns", SH_LEAD,
                "חנות ומלאי במחירי הספר · מסבאה ותפריט · מי בחדר · מחפשי עבודה · שמועות", "מחולל")
+    minigames = (MG_PAGE, MG_TITLE, "Tavern Games and Contests", MG_LEAD,
+                 "הורדות ידיים · קוביות · שתייה · סכינים · עלבונות · חידות · לוח · מרוץ", "משחקים")
     experience = (XP_PAGE, XP_TITLE, "Experience", XP_LEAD,
                   "נק״נ למפלצות · כוכביות · אוצר · נקודות פגיעה מרביות · דמויות מדרגה גבוהה", "דף אחד")
     chapters = [
@@ -6181,7 +6279,7 @@ def home_sections(character_rows, ruler_rows, aac_rows=()):
         ("tools", TOOLS_HEAD,
          note("מחשבונים, מחוללים ודפים להדפסה לשימוש ליד השולחן. אינם חלק מאוגדן הכללים, אבל מגלגלים לפי טבלאות "
               "הספר.")
-         + lst([cal, eroll, troll, npcgen, rtgen, settle, shopgen, advgen, dgen, rulers["sheets/monster-cards.html"],
+         + lst([cal, eroll, troll, npcgen, rtgen, settle, shopgen, minigames, advgen, dgen, rulers["sheets/monster-cards.html"],
                 rulers["sheets/referee-screen.html"], rulers["sheets/turn-tracker.html"]])
          + note("דפים מחושבים: הצבא והדומיניון מתעדכנים תוך כדי הקלדה.")
          + lst([rulers["sheets/army.html"], rulers["sheets/dominion.html"]])),
@@ -6314,6 +6412,7 @@ def write_pages(character_rows, ruler_rows, aac_rows=()):
     pages.append((SETTLE_PAGE, SETTLE_TITLE, "Settlement Generator", EXTRAS, SETTLE_LEAD, settle_sections()))
     pages.append((AG_PAGE, AG_TITLE, "Adventure Seed Generator", EXTRAS, AG_LEAD, advgen_sections()))
     pages.append((DG_PAGE, DG_TITLE, "Dungeon Stocker", EXTRAS, DG_LEAD, dg_sections()))
+    pages.append((MG_PAGE, MG_TITLE, "Tavern Games and Contests", EXTRAS, MG_LEAD, mg_sections()))
     pages.append((SH_PAGE, SH_TITLE, "Shops and Taverns", EXTRAS, SH_LEAD, shop_sections()))
     pages.append((RT_PAGE, RT_TITLE, "Retainer Generator", EXTRAS, RT_LEAD, rt_sections()))
     pages.append((ENCCALC_PAGE, ENCCALC_TITLE, "Encumbrance Calculator", EXTRAS, ENCCALC_LEAD, enccalc_sections()))

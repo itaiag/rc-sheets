@@ -202,6 +202,13 @@ counted only on `itaiag.github.io` (not from disk or a local server); `GSC_TOKEN
   (p. 6) with adjustments (p. 9), hit dice + Constitution (p. 7), height/weight rows (p. 12), the reaction bands
   (p. 92). Ours: names, looks, marks, habits, secrets, rumours, age bands (scaled to the maximum ages, p. 143),
   race weights (70% human), 25% adventurers, adventurer level 1d6, pocket money. Gendered Hebrew is "{m|f}".
+- `ref/mini-games.html` (addition, text in `data/mini_games.py`, script `minigames.js`): eight tavern games and contests
+  for the referee: arm wrestling, a dice game (תריסר), drinking, knife throwing, insults and boasts, riddles, a board
+  game and a race. Each has short rules, three ready opponents with stakes, and buttons that roll for the opponent and
+  keep score; the player's real die can be typed in, an empty field rolls. Nothing is saved. From the book: 1d20 equal
+  or under, 1 always and 20 never succeeds, and in a contest of skills the lower successful roll wins (chapter 5);
+  the Gambling and Cheating skills. Ours: using that contest for bare abilities, and everything else (steps, points,
+  penalties, opponents, riddles, lines, stakes).
 - `ref/settlement-generator.html` (addition, tables in `data/settlement.py`, script `settlement.js`): one click makes a
   village, town or city: size and population, water and site, age and buildings, walls, government and ruler, places,
   people and businesses (with a named tavern), languages, history, notable NPCs with hidden secrets, specialists for
